@@ -349,7 +349,7 @@ public final class RouletteHud {
 		int y = height - 21;
 		g.fill(x, y, x + 44, y + 20, 0x90000000);
 		g.renderItem(current, x + 2, y + 1);
-		int seconds = Mth.positiveCeil(untilNext / 20f);
+		int seconds = Mth.ceil(untilNext / 20f);
 		g.drawString(Minecraft.getInstance().font, Component.translatable("randomweapon.hud.next", seconds),
 			x + 21, y + 5, 0xFFFFFFFF);
 		int bar = Math.round(40 * Mth.clamp(untilNext / (float) intervalTicks, 0f, 1f));
