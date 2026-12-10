@@ -1,7 +1,18 @@
 {
-  "randomweapon.hud.title": "★ RANDOM WEAPON ★",
+  "randomweapon.hud.title": "RANDOM AMMO ROULETTE",
   "randomweapon.hud.rolling": "Rolling...",
   "randomweapon.hud.wrench": "Sharpness V Wrench!",
-  "randomweapon.hud.legendary": "JACKPOT! %s",
-  "randomweapon.hud.next": "%ss"
+  "randomweapon.hud.legendary": "%s",
+  "randomweapon.hud.next": "%ss",
+  "randomweapon.hud.jackpot": "JACKPOT!!",
+  "randomweapon.hud.bigwin": "BIG WIN!",
+  "randomweapon.hud.suspense": "Here it comes...!",
+  "randomweapon.subtitle.lever": "Slot lever pulled",
+  "randomweapon.subtitle.tick": "Reel clicks",
+  "randomweapon.subtitle.stop": "Reel stops",
+  "randomweapon.subtitle.riser": "Suspense builds",
+  "randomweapon.subtitle.win_small": "Slot win",
+  "randomweapon.subtitle.win_big": "Big slot win",
+  "randomweapon.subtitle.jackpot": "Jackpot!",
+  "randomweapon.subtitle.coin": "Coins clink"
 }

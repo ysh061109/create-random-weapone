@@ -5,7 +5,7 @@ plugins {
 
 group = 'com.ysh061109'
 version = mod_version
-base.archivesName = "create-random-weapon-${minecraft_version}"
+base.archivesName = "random-ammo-roulette-${minecraft_version}"
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 // Tests live in their own source set so they never end up in the released jar.
@@ -40,6 +40,7 @@ legacyForge {
             client()
             sourceSet = sourceSets.gametest
             systemProperty 'randomweapon.screenshots', 'true'
+            programArguments.addAll '--width', '1280', '--height', '720'
         }
         gameTestServer {
             type = 'gameTestServer'

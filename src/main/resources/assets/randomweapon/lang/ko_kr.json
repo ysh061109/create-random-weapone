@@ -1,7 +1,18 @@
 {
-  "randomweapon.hud.title": "★ 랜덤 무기 룰렛 ★",
+  "randomweapon.hud.title": "랜덤 탄약 룰렛",
   "randomweapon.hud.rolling": "두구두구…",
   "randomweapon.hud.wrench": "날카로움 V 렌치!",
-  "randomweapon.hud.legendary": "대박! %s",
-  "randomweapon.hud.next": "%s초"
+  "randomweapon.hud.legendary": "%s",
+  "randomweapon.hud.next": "%s초",
+  "randomweapon.hud.jackpot": "잭팟!!",
+  "randomweapon.hud.bigwin": "대박!",
+  "randomweapon.hud.suspense": "과연...!",
+  "randomweapon.subtitle.lever": "슬롯 레버를 당김",
+  "randomweapon.subtitle.tick": "릴이 돌아감",
+  "randomweapon.subtitle.stop": "릴이 멈춤",
+  "randomweapon.subtitle.riser": "긴장감 고조",
+  "randomweapon.subtitle.win_small": "당첨",
+  "randomweapon.subtitle.win_big": "큰 당첨",
+  "randomweapon.subtitle.jackpot": "잭팟!",
+  "randomweapon.subtitle.coin": "동전 소리"
 }

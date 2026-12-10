@@ -31,7 +31,7 @@ public final class Roulette {
 	public static final String AMMO_KEY = "RandomWeaponAmmo";
 	public static final String CANNON_KEY = "RandomWeaponCannon";
 	public static final ResourceLocation WRENCH_ID = new ResourceLocation("create", "wrench");
-	public static final int SPIN_TICKS = 50;
+	public static final int SPIN_TICKS = 60;
 
 	/** {@code id} is the ammo item, or {@link #WRENCH_ID}. */
 	public record Result(ResourceLocation id) {

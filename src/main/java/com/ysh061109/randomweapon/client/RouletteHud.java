@@ -1,13 +1,13 @@
 package com.ysh061109.randomweapon.client;
 
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.ysh061109.randomweapon.ClientConfig;
 import com.ysh061109.randomweapon.Roulette;
+import com.ysh061109.randomweapon.Sounds;
 import com.ysh061109.randomweapon.Tier;
 import com.ysh061109.randomweapon.net.SpinPacket;
 
@@ -17,63 +17,71 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraftforge.registries.RegistryObject;
 
 /** The on-screen slot machine and the small "next roll" timer. */
 public final class RouletteHud {
+	// Machine layout in its own coordinates: x = 0 is the middle, y = 0 the top of the sign.
 	private static final int REELS = 3;
-	private static final int REEL_W = 40, REEL_H = 52, GAP = 6, SPACING = 30;
-	private static final int PANEL_W = REELS * REEL_W + (REELS - 1) * GAP + 28;
-	private static final int PANEL_H = REEL_H + 34;
-	private static final int HOLD_TICKS = 40, FADE_TICKS = 8;
-	/** Fraction of the spin at which each reel stops. */
-	private static final float[] STOPS = {0.60f, 0.78f, 1.0f};
+	private static final int REEL_W = 52, REEL_H = 62, GAP = 7, SPACING = 36;
+	private static final int REELS_TOP = 36, REEL_CY = REELS_TOP + REEL_H / 2;
+	private static final int HALF_W = (REELS * REEL_W + (REELS - 1) * GAP) / 2 + 18;
+	private static final int BODY_TOP = 24, BODY_BOTTOM = REELS_TOP + REEL_H + 30;
+	private static final int HOLD_TICKS = 44, FADE_TICKS = 10;
+	/** Fraction of the spin at which each reel stops. The last one keeps you waiting. */
+	private static final float[] STOPS = {0.48f, 0.64f, 1.0f};
+	private static final int GOLD = 0xFFFFC83D;
 
 	private static final Random RANDOM = new Random();
-	private static final List<Spark> SPARKS = new ArrayList<>();
 	private static final ItemStack[][] STRIPS = new ItemStack[REELS][];
+	private static final int[] lastIndex = new int[REELS];
 
 	private static boolean active;
 	private static int age, spinTicks, intervalTicks, untilNext;
 	private static ItemStack result = ItemStack.EMPTY;
 	private static ItemStack current = ItemStack.EMPTY;
 	private static Tier tier = Tier.COMMON;
-	private static final int[] lastIndex = new int[REELS];
 
-	private static final class Spark {
-		float x, y, vx, vy;
-		int life, color;
+	/** Set by the capture tool in CI so that it can step the animation frame by frame. */
+	public static boolean manual;
+	/** Hears every sound the machine plays (also for the capture tool). */
+	public static SoundListener listener = (name, pitch, volume) -> {};
+
+	public interface SoundListener {
+		void played(String name, float pitch, float volume);
 	}
 
 	private RouletteHud() {}
 
 	public static void start(SpinPacket packet) {
-		List<ItemStack> pool = packet.items().stream().map(id -> icon(id.toString())).toList();
-		result = icon(packet.result().toString());
+		List<ItemStack> pool = packet.items().stream().map(RouletteHud::icon).toList();
+		result = icon(packet.result());
 		tier = Tier.of(packet.result());
 		spinTicks = Math.max(10, packet.spinTicks());
 		intervalTicks = packet.intervalTicks();
 		untilNext = spinTicks + intervalTicks;
 		age = 0;
 		active = true;
-		SPARKS.clear();
+		Fx.clear();
 		for (int reel = 0; reel < REELS; reel++) {
-			int length = 16 + reel * 8;
+			int length = 20 + reel * 10;
 			STRIPS[reel] = new ItemStack[length + 3];
 			for (int i = 0; i < STRIPS[reel].length; i++)
 				STRIPS[reel][i] = pool.get(RANDOM.nextInt(pool.size()));
 			STRIPS[reel][length] = result;
 			lastIndex[reel] = 0;
 		}
+		play(Sounds.LEVER, 1f, 1f);
 	}
 
-	private static ItemStack icon(String id) {
-		ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation(id)));
-		if (Roulette.WRENCH_ID.toString().equals(id))
+	private static ItemStack icon(ResourceLocation id) {
+		ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(id));
+		if (Roulette.WRENCH_ID.equals(id))
 			stack.enchant(Enchantments.SHARPNESS, 5);
 		return stack;
 	}
@@ -82,23 +90,20 @@ public final class RouletteHud {
 		active = false;
 		current = ItemStack.EMPTY;
 		untilNext = 0;
-		SPARKS.clear();
+		Fx.clear();
 	}
 
 	// ------------------------------------------------------------------ logic (20 tps)
 
+	public static void clientTick() {
+		if (!manual)
+			tick();
+	}
+
 	public static void tick() {
 		if (untilNext > 0)
 			untilNext--;
-		for (Iterator<Spark> it = SPARKS.iterator(); it.hasNext(); ) {
-			Spark s = it.next();
-			s.x += s.vx;
-			s.y += s.vy;
-			s.vy += 0.35f;
-			s.vx *= 0.96f;
-			if (--s.life <= 0)
-				it.remove();
-		}
+		Fx.tick();
 		if (!active)
 			return;
 		age++;
@@ -107,72 +112,91 @@ public final class RouletteHud {
 		for (int reel = REELS - 1; reel >= 0; reel--) {
 			int stopAt = stopTick(reel);
 			if (age == stopAt) {
-				play(SoundEvents.NOTE_BLOCK_BASS.value(), 0.8f + reel * 0.2f, 0.9f);
-				play(SoundEvents.NOTE_BLOCK_PLING.value(), 0.9f + reel * 0.25f, 0.5f);
-				burst((reel - 1) * (REEL_W + GAP), 0, 8, tier.color);
+				play(Sounds.STOP, 0.9f + reel * 0.12f, 1f);
+				float x = reelX(reel) + REEL_W / 2f;
+				Fx.sparks(x, REEL_CY + REEL_H / 2f, 14, GOLD);
+				Fx.coins(x, REEL_CY + 20, 3);
 			}
 			int index = (int) position(reel, age);
 			if (age < stopAt && index != lastIndex[reel] && !clicked) {
-				play(SoundEvents.NOTE_BLOCK_HAT.value(), 1.2f + 0.6f * age / spinTicks, 0.45f);
+				play(Sounds.TICK, 0.85f + 0.5f * age / spinTicks, 0.7f);
 				clicked = true;
 			}
 			lastIndex[reel] = index;
 		}
+		if (age == stopTick(1)) {
+			float seconds = (spinTicks - age) / 20f;
+			play(Sounds.RISER, Mth.clamp(1.05f / Math.max(0.2f, seconds), 0.6f, 1.8f), 0.9f);
+		}
+		if (age < spinTicks && age % 3 == 0)
+			Fx.star(RANDOM.nextInt(HALF_W * 2) - HALF_W, RANDOM.nextInt(BODY_BOTTOM), 0xFFFFF3A0);
 
 		if (age == spinTicks) {
 			current = result;
 			celebrate();
 		}
-		if (tier == Tier.LEGENDARY && age > spinTicks && age < spinTicks + 24 && age % 4 == 0)
-			burst(RANDOM.nextInt(PANEL_W) - PANEL_W / 2, RANDOM.nextInt(40) - 20, 14, rainbow(age * 0.07f));
+		if (age > spinTicks && age < spinTicks + HOLD_TICKS)
+			afterglow(age - spinTicks);
 		if (age >= spinTicks + HOLD_TICKS + FADE_TICKS)
 			active = false;
 	}
 
 	private static void celebrate() {
+		Fx.ring(0, REEL_CY, accent(age));
 		switch (tier) {
 			case LEGENDARY -> {
-				play(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 0.8f);
-				play(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1f, 1f);
-				burst(0, 0, 70, tier.color);
+				play(Sounds.JACKPOT, 1f, 1f);
+				Fx.sparks(0, REEL_CY, 110, GOLD);
+				Fx.coins(0, REEL_CY, 60);
+				Fx.confetti(HALF_W + 80, 110);
 			}
 			case EPIC -> {
-				play(SoundEvents.PLAYER_LEVELUP, 1.3f, 0.8f);
-				burst(0, 0, 40, tier.color);
+				play(Sounds.WIN_BIG, 1f, 1f);
+				Fx.sparks(0, REEL_CY, 70, tier.color);
+				Fx.coins(0, REEL_CY, 30);
+				Fx.confetti(HALF_W + 40, 55);
 			}
 			case RARE -> {
-				play(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8f, 1f);
-				play(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.4f, 1f);
-				burst(0, 0, 24, tier.color);
+				play(Sounds.WIN_BIG, 1.2f, 0.7f);
+				Fx.sparks(0, REEL_CY, 45, tier.color);
+				Fx.coins(0, REEL_CY, 16);
+				Fx.confetti(HALF_W, 25);
 			}
 			default -> {
-				play(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.1f, 1f);
-				burst(0, 0, 14, tier.color);
+				play(Sounds.WIN_SMALL, 1f, 0.9f);
+				Fx.sparks(0, REEL_CY, 26, tier.color);
+				Fx.coins(0, REEL_CY, 8);
 			}
 		}
 	}
 
-	private static void play(SoundEvent sound, float pitch, float volume) {
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+	private static void afterglow(int since) {
+		if (since % 2 == 0)
+			Fx.star(RANDOM.nextInt(HALF_W * 2 + 30) - HALF_W - 15, RANDOM.nextInt(BODY_BOTTOM + 10) - 5,
+				accent(age + since));
+		if (tier == Tier.LEGENDARY && since % 5 == 0 && since < 36) {
+			Fx.sparks(RANDOM.nextInt(HALF_W * 2) - HALF_W, RANDOM.nextInt(70), 22, rainbow(since * 0.06f));
+			Fx.coins(RANDOM.nextInt(HALF_W * 2) - HALF_W, BODY_BOTTOM - 10, 7);
+			if (since % 10 == 0) {
+				Fx.ring(0, REEL_CY, rainbow(since * 0.04f));
+				play(Sounds.COIN, 0.9f + RANDOM.nextFloat() * 0.4f, 0.7f);
+			}
+		}
 	}
 
-	private static void burst(int x, int y, int count, int color) {
-		for (int i = 0; i < count; i++) {
-			Spark s = new Spark();
-			double angle = RANDOM.nextDouble() * Math.PI * 2;
-			float speed = 1.5f + RANDOM.nextFloat() * 4.5f;
-			s.x = x;
-			s.y = y;
-			s.vx = (float) Math.cos(angle) * speed;
-			s.vy = (float) Math.sin(angle) * speed - 2f;
-			s.life = 12 + RANDOM.nextInt(14);
-			s.color = RANDOM.nextInt(4) == 0 ? 0xFFFFFFFF : color;
-			SPARKS.add(s);
-		}
+	private static void play(RegistryObject<SoundEvent> sound, float pitch, float volume) {
+		float scaled = volume * ClientConfig.VOLUME.get().floatValue();
+		listener.played(sound.getId().getPath(), pitch, scaled);
+		if (scaled > 0f)
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound.get(), pitch, scaled));
 	}
 
 	private static int stopTick(int reel) {
 		return Math.round(spinTicks * STOPS[reel]);
+	}
+
+	private static int reelX(int reel) {
+		return -(REELS * REEL_W + (REELS - 1) * GAP) / 2 + reel * (REEL_W + GAP);
 	}
 
 	/** Reel position in items: fast at first, slows down, then bounces slightly past the result. */
@@ -192,153 +216,306 @@ public final class RouletteHud {
 			renderMachine(g, partialTick, width, height);
 	}
 
+	private static int accent(float time) {
+		if (age < spinTicks)
+			return GOLD;
+		return tier == Tier.LEGENDARY ? rainbow(time * 0.05f) : tier.color;
+	}
+
 	private static void renderMachine(GuiGraphics g, float partialTick, int width, int height) {
-		Font font = Minecraft.getInstance().font;
 		float time = age + partialTick;
-		float in = Mth.clamp(time / 6f, 0f, 1f);
+		float in = Mth.clamp(time / 7f, 0f, 1f);
 		float out = Mth.clamp((time - spinTicks - HOLD_TICKS) / FADE_TICKS, 0f, 1f);
 		boolean done = age >= spinTicks;
+		boolean suspense = !done && age >= stopTick(1);
 		float since = Math.max(0f, time - spinTicks);
-		int accent = done ? (tier == Tier.LEGENDARY ? rainbow(time * 0.05f) : tier.color) : 0xFFFFC83D;
+		int accent = accent(time);
+		boolean flashy = ClientConfig.FLASH.get();
 
-		// slides down from above the screen, and back up when finished
-		float slide = (1f - (1f - in) * (1f - in)) * (1f - out * out);
-		int restY = Math.max(14, height / 10);
-		int top = Math.round(Mth.lerp(slide, -PANEL_H - 40f, restY));
-		int cx = width / 2;
-		int cy = top + 22 + REEL_H / 2;
-		if (done && since < 5f && tier.ordinal() >= Tier.EPIC.ordinal())
-			cx += Math.round(Mth.sin(since * 7f) * (5f - since));
-
-		if (done && tier != Tier.COMMON && out < 1f)
-			drawRays(g, cx, cy, time, withAlpha(accent, (int) (46 * (1f - out))));
-
-		int left = cx - PANEL_W / 2;
-		g.fill(left - 4, top - 4, left + PANEL_W + 4, top + PANEL_H + 4, 0x60000000);
-		g.fill(left - 2, top - 2, left + PANEL_W + 2, top + PANEL_H + 2, accent);
-		g.fillGradient(left, top, left + PANEL_W, top + PANEL_H, 0xFF5A1620, 0xFF24070E);
-		drawBulbs(g, left, top, done, time);
-		g.drawCenteredString(font, Component.translatable("randomweapon.hud.title"), cx, top + 8, 0xFFFFE9A8);
-
-		int reelsLeft = cx - (REELS * REEL_W + (REELS - 1) * GAP) / 2;
-		for (int reel = 0; reel < REELS; reel++)
-			drawReel(g, reel, reelsLeft + reel * (REEL_W + GAP), top + 22, time, done, accent);
-
-		// win line pointers
-		for (int i = 0; i < 5; i++) {
-			g.fill(reelsLeft - 9 + i, cy - 4 + i, reelsLeft - 8 + i, cy + 5 - i, accent);
-			int rx = cx + (cx - reelsLeft) + 8 - i;
-			g.fill(rx, cy - 4 + i, rx + 1, cy + 5 - i, accent);
+		float scale = Mth.clamp(height / 330f, 0.68f, 1.15f);
+		// drops in with a bounce, and leaves upwards
+		float t = in - 1f;
+		float drop = 1f + 2.7f * t * t * t + 1.7f * t * t;
+		float restY = Math.max(5f, height * 0.025f);
+		float top = Mth.lerp(drop, -(BODY_BOTTOM + 30) * scale, restY) - out * out * (BODY_BOTTOM + 40) * scale;
+		float cx = width / 2f;
+		if (flashy && suspense)
+			cx += Mth.sin(time * 5.5f) * 1.6f * (time - stopTick(1)) / (spinTicks - stopTick(1));
+		if (flashy && done && since < 8f && tier.ordinal() >= Tier.EPIC.ordinal()) {
+			cx += Mth.sin(since * 7f) * (8f - since) * 0.8f;
+			top += Mth.cos(since * 9f) * (8f - since) * 0.5f;
 		}
 
-		// result name, popping in under the machine
+		// glow around the edges of the screen
+		float fade = 1f - out;
+		int glow = (int) ((done ? 105 + 45 * Mth.sin(time * 0.7f) : suspense ? 80 + 50 * Mth.sin(time * 1.3f) : 45) * fade);
+		edgeGlow(g, width, height, suspense ? 0xFFFF3030 : accent, glow);
+
 		PoseStack pose = g.pose();
 		pose.pushPose();
-		pose.translate(cx, top + PANEL_H + 14, 300);
-		if (done) {
-			float pop = Mth.clamp(since / 5f, 0f, 1f);
-			float scale = 1.35f + (1f - pop) * 1.1f;
-			pose.scale(scale, scale, 1f);
-		}
-		g.drawCenteredString(font, label(done), 0, -4, done ? accent : 0xFFBBBBBB);
-		pose.popPose();
+		pose.translate(cx, top, 0);
+		pose.scale(scale, scale, 1f);
 
-		if (done && since < 4f)
-			g.fill(0, 0, width, height, withAlpha(accent, (int) ((tier == Tier.LEGENDARY ? 90 : 40) * (1f - since / 4f))));
+		if (done && out < 1f) {
+			int alpha = (int) ((tier == Tier.COMMON ? 30 : 60) * fade);
+			drawRays(g, REEL_CY, time * 3f, 16, withAlpha(accent, alpha));
+			if (tier.ordinal() >= Tier.EPIC.ordinal())
+				drawRays(g, REEL_CY, -time * 2f + 11f, 9, withAlpha(0xFFFFFFFF, (int) (38 * fade)));
+		}
+
+		drawBody(g, time, done, accent);
+		drawLever(g, time, accent);
+		drawSign(g, time, done, accent);
+		for (int reel = 0; reel < REELS; reel++)
+			drawReel(g, reel, time, done, accent, cx, top, scale);
+		drawPointers(g, time, accent);
+		drawDisplay(g, time, done, suspense, since, accent);
 
 		pose.pushPose();
 		pose.translate(0, 0, 400);
-		for (Spark s : SPARKS) {
-			int x = Math.round(cx + s.x + s.vx * partialTick);
-			int y = Math.round(cy + s.y + s.vy * partialTick);
-			int size = s.life > 8 ? 3 : 2;
-			g.fill(x, y, x + size, y + size, s.color);
+		Fx.render(g, partialTick);
+		pose.popPose();
+		pose.popPose();
+
+		if (flashy && done && since < 5f)
+			g.fill(0, 0, width, height,
+				withAlpha(accent, (int) ((tier == Tier.LEGENDARY ? 100 : 45) * (1f - since / 5f))));
+		if (done && since > 4f)
+			drawFlyingItem(g, time, out, cx, top + REEL_CY * scale, width, height, accent);
+	}
+
+	private static void edgeGlow(GuiGraphics g, int width, int height, int color, int alpha) {
+		if (alpha <= 0)
+			return;
+		int bands = 10, size = 5;
+		for (int i = 0; i < bands; i++) {
+			int c = withAlpha(color, alpha * (bands - i) * (bands - i) / (bands * bands));
+			int a = i * size, b = a + size;
+			g.fill(a, a, width - a, b, c);
+			g.fill(a, height - b, width - a, height - a, c);
+			g.fill(a, b, b, height - b, c);
+			g.fill(width - b, b, width - a, height - b, c);
+		}
+	}
+
+	private static void drawRays(GuiGraphics g, int cy, float angle, int count, int color) {
+		PoseStack pose = g.pose();
+		for (int i = 0; i < count; i++) {
+			pose.pushPose();
+			pose.translate(0, cy, 0);
+			pose.mulPose(Axis.ZP.rotationDegrees(i * 360f / count + angle));
+			for (int seg = 0; seg < 16; seg++) {
+				int half = 2 + seg;
+				g.fill(seg * 14, -half, seg * 14 + 14, half, color);
+			}
+			pose.popPose();
+		}
+	}
+
+	/** Rectangle with cut corners. */
+	private static void plate(GuiGraphics g, int x0, int y0, int x1, int y1, int top, int bottom) {
+		g.fill(x0 + 3, y0, x1 - 3, y0 + 1, top);
+		g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 3, top);
+		g.fillGradient(x0, y0 + 3, x1, y1 - 3, top, bottom);
+		g.fill(x0 + 1, y1 - 3, x1 - 1, y1 - 1, bottom);
+		g.fill(x0 + 3, y1 - 1, x1 - 3, y1, bottom);
+	}
+
+	private static void drawBody(GuiGraphics g, float time, boolean done, int accent) {
+		plate(g, -HALF_W - 6, BODY_TOP - 3, HALF_W + 6, BODY_BOTTOM + 6, 0x70000000, 0x70000000);
+		plate(g, -HALF_W - 3, BODY_TOP - 3, HALF_W + 3, BODY_BOTTOM + 3, 0xFF2A1400, 0xFF2A1400);
+		plate(g, -HALF_W - 2, BODY_TOP - 2, HALF_W + 2, BODY_BOTTOM + 2, 0xFFFFF0A8, 0xFFB87414);
+		plate(g, -HALF_W + 2, BODY_TOP + 2, HALF_W - 2, BODY_BOTTOM - 2, accent, accent);
+		plate(g, -HALF_W + 4, BODY_TOP + 4, HALF_W - 4, BODY_BOTTOM - 4, 0xFF8E1830, 0xFF2C0612);
+		int index = 0;
+		int phase = (int) (time / (done ? 3f : 2f));
+		for (int x = -HALF_W + 6; x < HALF_W - 8; x += 9)
+			bulb(g, x, BODY_BOTTOM - 6, index++, phase, done);
+		for (int y = BODY_BOTTOM - 14; y > BODY_TOP + 4; y -= 9)
+			bulb(g, HALF_W - 9, y, index++, phase, done);
+		for (int y = BODY_BOTTOM - 14; y > BODY_TOP + 4; y -= 9)
+			bulb(g, -HALF_W + 5, y, index++, phase, done);
+	}
+
+	private static void bulb(GuiGraphics g, int x, int y, int index, int phase, boolean done) {
+		boolean lit = done ? (index + phase) % 2 == 0 : Math.floorMod(index - phase, 3) == 0;
+		int color = !lit ? 0xFF7A4A18 : done && tier == Tier.LEGENDARY ? rainbow(index * 0.07f) : 0xFFFFF6B0;
+		if (lit)
+			g.fill(x - 1, y - 1, x + 5, y + 5, withAlpha(color, 80));
+		g.fill(x, y + 1, x + 4, y + 3, color);
+		g.fill(x + 1, y, x + 3, y + 4, color);
+	}
+
+	/** The marquee on top, with the name of the game; it turns into the win banner. */
+	private static void drawSign(GuiGraphics g, float time, boolean done, int accent) {
+		int half = HALF_W - 14;
+		plate(g, -half - 2, -2, half + 2, 30, 0xFF2A1400, 0xFF2A1400);
+		plate(g, -half, 0, half, 28, 0xFFFFF0A8, 0xFFB87414);
+		plate(g, -half + 3, 3, half - 3, 25, 0xFF4A0A5A, 0xFF16022A);
+		int index = 0;
+		int phase = (int) (time / 2f);
+		for (int x = -half + 5; x < half - 7; x += 9, index++) {
+			bulb(g, x, -1, index, phase, done);
+			bulb(g, x, 25, index + 2, phase, done);
+		}
+
+		Component text = Component.translatable("randomweapon.hud.title");
+		boolean banner = done && tier.ordinal() >= Tier.EPIC.ordinal();
+		if (banner)
+			text = Component.translatable(tier == Tier.LEGENDARY ? "randomweapon.hud.jackpot" : "randomweapon.hud.bigwin");
+		float size = banner ? 2.0f + 0.2f * Mth.sin(time * 0.9f) : 1.35f;
+		wavyText(g, text.getString(), 0, 14, size, time, banner);
+	}
+
+	/** Centred text drawn letter by letter, so each letter can hop and change colour. */
+	private static void wavyText(GuiGraphics g, String text, int x, int y, float scale, float time, boolean wild) {
+		Font font = Minecraft.getInstance().font;
+		PoseStack pose = g.pose();
+		pose.pushPose();
+		pose.translate(x, y, 250);
+		pose.scale(scale, scale, 1f);
+		int cursor = -font.width(text) / 2;
+		for (int i = 0; i < text.length(); i++) {
+			String letter = String.valueOf(text.charAt(i));
+			int hop = Math.round(Mth.sin(time * (wild ? 0.9f : 0.35f) - i * 0.7f) * (wild ? 2.2f : 1f));
+			int color = wild ? rainbow(time * 0.06f + i * 0.08f)
+				: rainbow(0.12f + 0.04f * Mth.sin(time * 0.3f - i * 0.5f));
+			g.drawString(font, letter, cursor, -4 + hop, color, true);
+			cursor += font.width(letter);
 		}
 		pose.popPose();
 	}
 
-	private static Component label(boolean done) {
-		if (!done)
-			return Component.translatable("randomweapon.hud.rolling");
-		if (Roulette.WRENCH_ID.equals(BuiltInRegistries.ITEM.getKey(result.getItem())))
-			return Component.translatable("randomweapon.hud.wrench");
-		if (tier == Tier.LEGENDARY)
-			return Component.translatable("randomweapon.hud.legendary", result.getHoverName());
-		return result.getHoverName();
+	private static void drawLever(GuiGraphics g, float time, int accent) {
+		// pulled down during the first few ticks, then springs back
+		float pull = time < 5f ? time / 5f : time < 14f ? 1f - (time - 5f) / 9f : 0f;
+		int x = HALF_W + 8;
+		int pivot = REEL_CY + 16;
+		int knob = Math.round(Mth.lerp(pull, pivot - 52, pivot + 20));
+		g.fill(HALF_W + 2, pivot - 9, x + 6, pivot + 9, 0xFF2A1400);
+		g.fillGradient(HALF_W + 3, pivot - 8, x + 5, pivot + 8, 0xFFFFE080, 0xFF9A6010);
+		g.fill(x, Math.min(knob, pivot), x + 4, Math.max(knob, pivot), 0xFFC8C8D0);
+		g.fill(x, Math.min(knob, pivot), x + 1, Math.max(knob, pivot), 0xFFFFFFFF);
+		plate(g, x - 5, knob - 8, x + 9, knob + 6, 0xFFFF6060, 0xFF8A0010);
+		g.fill(x - 2, knob - 6, x + 2, knob - 3, 0xFFFFD0D0);
 	}
 
-	private static void drawReel(GuiGraphics g, int reel, int x, int y, float time, boolean done, int accent) {
+	private static void drawReel(GuiGraphics g, int reel, float time, boolean done, int accent,
+		float cx, float top, float scale) {
+		int x = reelX(reel), y = REELS_TOP;
 		int stopAt = stopTick(reel);
 		boolean stopped = time >= stopAt;
-		g.fill(x - 1, y - 1, x + REEL_W + 1, y + REEL_H + 1, stopped ? accent : 0xFF8A6A2A);
-		g.fillGradient(x, y, x + REEL_W, y + REEL_H, 0xFFF8F1DC, 0xFFE4D8B4);
+		boolean hot = reel == REELS - 1 && !done && age >= stopTick(1);
+		int frame = hot ? ((int) (time / 2) % 2 == 0 ? 0xFFFF2020 : 0xFFFFFFFF) : stopped ? accent : 0xFF8A6A2A;
+		if (hot)
+			g.fill(x - 5, y - 5, x + REEL_W + 5, y + REEL_H + 5, 0x70FF3030);
+		g.fill(x - 3, y - 3, x + REEL_W + 3, y + REEL_H + 3, 0xFF2A1400);
+		g.fill(x - 2, y - 2, x + REEL_W + 2, y + REEL_H + 2, frame);
+		g.fillGradient(x, y, x + REEL_W, y + REEL_H / 2, 0xFFD8CBA6, 0xFFFFFBEF);
+		g.fillGradient(x, y + REEL_H / 2, x + REEL_W, y + REEL_H, 0xFFFFFBEF, 0xFFD8CBA6);
 
 		float pos = position(reel, time);
 		float speed = Math.abs(position(reel, time + 0.5f) - position(reel, time - 0.5f));
-		int cy = y + REEL_H / 2;
-		g.enableScissor(x, y, x + REEL_W, y + REEL_H);
+		// scissoring ignores the pose, so work out the window on screen
+		g.enableScissor(Mth.floor(cx + x * scale), Mth.floor(top + y * scale),
+			Mth.ceil(cx + (x + REEL_W) * scale), Mth.ceil(top + (y + REEL_H) * scale));
 		ItemStack[] strip = STRIPS[reel];
 		for (int i = (int) pos - 1; i <= (int) pos + 2; i++) {
 			if (i < 0 || i >= strip.length)
 				continue;
 			float offset = (pos - i) * SPACING;
-			float scale = 1.75f - Math.min(Math.abs(offset) / SPACING, 1f) * 0.45f;
+			float size = 2.4f - Math.min(Math.abs(offset) / SPACING, 1f) * 0.8f;
 			if (done && i == strip.length - 3)
-				scale *= 1f + 0.08f * Mth.sin(time * 0.6f);
+				size *= 1f + 0.13f * Mth.sin(time * 0.7f);
 			PoseStack pose = g.pose();
 			pose.pushPose();
-			pose.translate(x + REEL_W / 2f, cy + offset, 0);
+			pose.translate(x + REEL_W / 2f, REEL_CY + offset, 0);
 			// stretched vertically while moving fast, as a cheap motion blur
-			pose.scale(scale, scale * (1f + Math.min(speed, 1.2f) * 0.35f), 1f);
+			pose.scale(size, size * (1f + Math.min(speed, 1.2f) * 0.35f), 1f);
 			g.renderItem(strip[i], -8, -8);
 			pose.popPose();
 		}
 		g.disableScissor();
 
-		// shading at the top and bottom makes the strip look like a drum
 		PoseStack pose = g.pose();
 		pose.pushPose();
 		pose.translate(0, 0, 250);
-		g.fillGradient(x, y, x + REEL_W, y + 14, 0xC0200A04, 0x00200A04);
-		g.fillGradient(x, y + REEL_H - 14, x + REEL_W, y + REEL_H, 0x00200A04, 0xC0200A04);
+		g.fillGradient(x, y, x + REEL_W, y + 16, 0xC0200A04, 0x00200A04);
+		g.fillGradient(x, y + REEL_H - 16, x + REEL_W, y + REEL_H, 0x00200A04, 0xC0200A04);
+		g.fill(x + 4, y, x + 8, y + REEL_H, 0x38FFFFFF); // glass reflection
 		float flash = time - stopAt;
-		if (flash >= 0f && flash < 4f)
-			g.fill(x, y, x + REEL_W, y + REEL_H, withAlpha(0xFFFFFFFF, (int) (170 * (1f - flash / 4f))));
+		if (flash >= 0f && flash < 5f)
+			g.fill(x, y, x + REEL_W, y + REEL_H, withAlpha(0xFFFFFFFF, (int) (200 * (1f - flash / 5f))));
 		pose.popPose();
 	}
 
-	private static void drawBulbs(GuiGraphics g, int left, int top, boolean done, float time) {
-		int step = 10;
-		int index = 0;
-		int phase = (int) (time / (done ? 3f : 2f));
-		for (int x = left + 3; x < left + PANEL_W - 4; x += step, index++) {
-			bulb(g, x, top + 1, index, phase, done);
-			bulb(g, x, top + PANEL_H - 4, index + 1, phase, done);
-		}
-		for (int y = top + 12; y < top + PANEL_H - 8; y += step, index++) {
-			bulb(g, left + 2, y, index, phase, done);
-			bulb(g, left + PANEL_W - 5, y, index + 1, phase, done);
-		}
-	}
-
-	private static void bulb(GuiGraphics g, int x, int y, int index, int phase, boolean done) {
-		boolean lit = done ? (phase % 2 == 0) : Math.floorMod(index - phase, 3) == 0;
-		int color = !lit ? 0xFF6E4A1C : done && tier == Tier.LEGENDARY ? rainbow(index * 0.09f) : 0xFFFFF3A0;
-		g.fill(x, y, x + 3, y + 3, color);
-	}
-
-	private static void drawRays(GuiGraphics g, int cx, int cy, float time, int color) {
+	/** Arrows and the win line. */
+	private static void drawPointers(GuiGraphics g, float time, int accent) {
 		PoseStack pose = g.pose();
-		for (int i = 0; i < 12; i++) {
-			pose.pushPose();
-			pose.translate(cx, cy, 0);
-			pose.mulPose(Axis.ZP.rotationDegrees(i * 30f + time * 2.5f));
-			for (int seg = 0; seg < 12; seg++) {
-				int half = 2 + seg;
-				g.fill(seg * 12, -half, seg * 12 + 12, half, color);
-			}
-			pose.popPose();
+		pose.pushPose();
+		pose.translate(0, 0, 260);
+		int edge = -reelX(0);
+		int nudge = Math.round(Math.abs(Mth.sin(time * 0.6f)) * 2);
+		for (int i = 0; i < 8; i++) {
+			g.fill(-edge - 11 + i + nudge, REEL_CY - 7 + i, -edge - 10 + i + nudge, REEL_CY + 8 - i, accent);
+			g.fill(edge + 10 - i - nudge, REEL_CY - 7 + i, edge + 11 - i - nudge, REEL_CY + 8 - i, accent);
 		}
+		if (age >= spinTicks && (int) (time / 3) % 2 == 0)
+			g.fill(-edge, REEL_CY, edge, REEL_CY + 1, withAlpha(accent, 200));
+		pose.popPose();
+	}
+
+	/** The little screen under the reels, where the name of the result appears. */
+	private static void drawDisplay(GuiGraphics g, float time, boolean done, boolean suspense, float since, int accent) {
+		int y = REELS_TOP + REEL_H + 7;
+		g.fill(-HALF_W + 14, y - 1, HALF_W - 14, y + 17, accent);
+		g.fill(-HALF_W + 15, y, HALF_W - 15, y + 16, 0xFF120408);
+		Component text;
+		if (!done) {
+			text = Component.translatable(suspense ? "randomweapon.hud.suspense" : "randomweapon.hud.rolling");
+		} else if (Roulette.WRENCH_ID.equals(BuiltInRegistries.ITEM.getKey(result.getItem()))) {
+			text = Component.translatable("randomweapon.hud.wrench");
+		} else {
+			text = result.getHoverName();
+		}
+		Font font = Minecraft.getInstance().font;
+		float fit = Math.min(1.3f, (HALF_W * 2 - 36f) / Math.max(1, font.width(text)));
+		float pop = done ? 1f + Math.max(0f, 1f - since / 5f) * 0.8f : 1f;
+		PoseStack pose = g.pose();
+		pose.pushPose();
+		pose.translate(0, y + 8, 300);
+		pose.scale(fit * pop, fit * pop, 1f);
+		g.drawCenteredString(font, text, 0, -4, done ? accent : suspense ? 0xFFFF7070 : 0xFFBBBBBB);
+		pose.popPose();
+	}
+
+	/** The prize leaps out of the machine and flies into the hotbar. */
+	private static void drawFlyingItem(GuiGraphics g, float time, float out, float fromX, float fromY,
+		int width, int height, int accent) {
+		if (out <= 0f)
+			return;
+		Minecraft mc = Minecraft.getInstance();
+		int slot = mc.player == null ? 4 : mc.player.getInventory().selected;
+		float toX = width / 2f - 91 + 11 + slot * 20, toY = height - 11;
+		float f = out * out;
+		float x = Mth.lerp(f, fromX, toX) + Mth.sin((float) Math.PI * f) * 40f;
+		float y = Mth.lerp(f, fromY, toY);
+		float size = Mth.lerp(f, 3.5f, 1f);
+		PoseStack pose = g.pose();
+		for (int i = 1; i <= 6; i++) { // trail
+			float e = Math.max(0f, out - i * 0.045f);
+			e *= e;
+			int px = Math.round(Mth.lerp(e, fromX, toX) + Mth.sin((float) Math.PI * e) * 40f);
+			int py = Math.round(Mth.lerp(e, fromY, toY));
+			int r = 7 - i;
+			g.fill(px - r, py - r, px + r, py + r, withAlpha(accent, 190 - i * 28));
+		}
+		pose.pushPose();
+		pose.translate(x, y, 450);
+		pose.scale(size, size, 1f);
+		pose.mulPose(Axis.ZP.rotationDegrees(Mth.sin(time * 0.8f) * 18f));
+		g.renderItem(result, -8, -8);
+		pose.popPose();
 	}
 
 	/** Icon and countdown next to the hotbar while a roulette weapon is held. */
@@ -353,7 +530,7 @@ public final class RouletteHud {
 		g.drawString(Minecraft.getInstance().font, Component.translatable("randomweapon.hud.next", seconds),
 			x + 21, y + 5, 0xFFFFFFFF);
 		int bar = Math.round(40 * Mth.clamp(untilNext / (float) intervalTicks, 0f, 1f));
-		g.fill(x + 2, y + 17, x + 2 + bar, y + 19, seconds <= 3 ? 0xFFFF5555 : 0xFFFFC83D);
+		g.fill(x + 2, y + 17, x + 2 + bar, y + 19, seconds <= 3 ? 0xFFFF5555 : GOLD);
 	}
 
 	private static int rainbow(float hue) {

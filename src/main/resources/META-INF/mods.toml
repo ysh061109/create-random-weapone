@@ -5,7 +5,7 @@ license="MIT"
 [[mods]]
 modId="randomweapon"
 version="${version}"
-displayName="Create: Random Weapon"
+displayName="랜덤 탄약 룰렛"
 authors="ysh061109"
 description='''
 The Create potato cannon rolls a random ammo every 10 seconds, with a slot machine on screen.

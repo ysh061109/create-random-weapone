@@ -1,0 +1,50 @@
+{
+  "lever": {
+    "subtitle": "randomweapon.subtitle.lever",
+    "sounds": [
+      "randomweapon:lever"
+    ]
+  },
+  "tick": {
+    "subtitle": "randomweapon.subtitle.tick",
+    "sounds": [
+      "randomweapon:tick"
+    ]
+  },
+  "stop": {
+    "subtitle": "randomweapon.subtitle.stop",
+    "sounds": [
+      "randomweapon:stop"
+    ]
+  },
+  "riser": {
+    "subtitle": "randomweapon.subtitle.riser",
+    "sounds": [
+      "randomweapon:riser"
+    ]
+  },
+  "win_small": {
+    "subtitle": "randomweapon.subtitle.win_small",
+    "sounds": [
+      "randomweapon:win_small"
+    ]
+  },
+  "win_big": {
+    "subtitle": "randomweapon.subtitle.win_big",
+    "sounds": [
+      "randomweapon:win_big"
+    ]
+  },
+  "jackpot": {
+    "subtitle": "randomweapon.subtitle.jackpot",
+    "sounds": [
+      "randomweapon:jackpot"
+    ]
+  },
+  "coin": {
+    "subtitle": "randomweapon.subtitle.coin",
+    "sounds": [
+      "randomweapon:coin"
+    ]
+  }
+}

@@ -5,6 +5,7 @@ import com.ysh061109.randomweapon.net.Network;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 @Mod(RandomWeapon.ID)
 public class RandomWeapon {
@@ -12,6 +13,8 @@ public class RandomWeapon {
 
 	public RandomWeapon() {
 		ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+		ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+		Sounds.register(FMLJavaModLoadingContext.get().getModEventBus());
 		Network.register();
 	}
 }

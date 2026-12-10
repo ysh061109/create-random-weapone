@@ -43,7 +43,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: create-random-weapon-jar
+          name: random-ammo-roulette-jar
           path: build/libs/*.jar
 
       # Keeps the jar, logs and screenshots of the latest run in the ci-output branch.

@@ -1,6 +1,6 @@
-# Create: Random Weapon (1.20.1 Forge)
+# 랜덤 탄약 룰렛 (1.20.1 Forge)
 
-Create의 **감자포**가 10초마다 랜덤한 탄으로 바뀌는 모드입니다. 화면 위에 슬롯머신이 내려와 결과를 보여줍니다.
+Create의 **감자포**가 10초마다 랜덤한 탄으로 바뀌는 모드입니다. 화면 위에 슬롯머신이 내려와 레버, 릴, 당첨 효과음과 함께 결과를 보여줍니다.
 
 ## 설치
 Minecraft 1.20.1 + Forge 47 + [Create 6.0.x](https://modrinth.com/mod/create) 에서 `dist/`의 jar를 `mods` 폴더에 넣으세요.
@@ -15,3 +15,5 @@ Minecraft 1.20.1 + Forge 47 + [Create 6.0.x](https://modrinth.com/mod/create) �
 
 ## 설정 (`config/randomweapon-common.toml`)
 `intervalSeconds`(간격), `wrenchChance`(렌치 확률), `ammo`(탄 목록).
+
+`config/randomweapon-client.toml`: `screenFlash`(번쩍임·흔들림 끄기), `slotVolume`(효과음 크기). 효과음은 `tools/make_sounds.py`로 직접 합성한 것입니다.
