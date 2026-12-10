@@ -13,7 +13,7 @@ public class Config {
 	static {
 		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 		INTERVAL_SECONDS = builder.comment("Seconds between rolls / 룰렛 간격(초)")
-			.defineInRange("intervalSeconds", 10, 4, 3600);
+			.defineInRange("intervalSeconds", 15, 4, 3600);
 		WRENCH_CHANCE = builder.comment("Chance of the Sharpness V wrench / 렌치가 나올 확률 (0~1)")
 			.defineInRange("wrenchChance", 0.1, 0.0, 1.0);
 		AMMO = builder.comment("Ammo pool / 룰렛에 나오는 탄. Items of mods that are not installed are skipped.")
