@@ -49,9 +49,16 @@ legacyForge {
     }
 }
 
+// Each mod repository only serves its own groups, so one of them being down cannot break the rest.
 repositories {
-    maven { url = 'https://maven.createmod.net' }
-    maven { url = 'https://maven.ithundxr.dev/mirror' }
+    maven {
+        url = 'https://maven.createmod.net'
+        content { includeGroupByRegex 'com\\.simibubi.*|net\\.createmod.*|dev\\.engine-room.*' }
+    }
+    maven {
+        url = 'https://maven.ithundxr.dev/mirror'
+        content { includeGroup 'com.tterrag.registrate' }
+    }
     mavenCentral()
 }
 
