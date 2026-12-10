@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import com.simibubi.create.api.equipment.potatoCannon.PotatoCannonProjectileType;
+import com.simibubi.create.api.registry.CreateRegistries;
 import com.simibubi.create.content.equipment.potatoCannon.PotatoCannonItem;
 import com.ysh061109.randomweapon.net.Network;
 import com.ysh061109.randomweapon.net.SpinPacket;
@@ -21,10 +21,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
 
 /** Server side roulette. One timer per player; every potato cannon they carry shows the same result. */
 public final class Roulette {
@@ -79,7 +79,7 @@ public final class Roulette {
 			state.pending = roll(pool, player.getRandom(), Config.WRENCH_CHANCE.get());
 			if (state.pending != null && player instanceof ServerPlayer serverPlayer)
 				Network.sendTo(serverPlayer, new SpinPacket(reelItems(pool), state.pending.id(),
-					Math.max(1, state.ticksLeft), intervalTicks()));
+					Math.max(1, state.ticksLeft), intervalTicks(), null, Tier.of(state.pending.id()).ordinal()));
 		}
 
 		if (state.ticksLeft <= 0) {
@@ -107,19 +107,24 @@ public final class Roulette {
 		return false;
 	}
 
-	/** Configured ammo that exists in this game and that the potato cannon can actually fire. */
+	/** Every item the potato cannon can fire in this world, whichever mod or datapack added it. */
+	public static List<ResourceLocation> allAmmo(Level level) {
+		return level.registryAccess().registryOrThrow(CreateRegistries.POTATO_PROJECTILE_TYPE).stream()
+			.flatMap(type -> type.items().stream())
+			.map(holder -> holder.value())
+			.filter(item -> item != Items.AIR)
+			.map(BuiltInRegistries.ITEM::getKey)
+			.distinct()
+			.sorted()
+			.toList();
+	}
+
+	/** The ammo the roulette picks from. */
 	public static List<ResourceLocation> pool(Player player) {
-		List<ResourceLocation> pool = new ArrayList<>();
-		for (String name : Config.AMMO.get()) {
-			ResourceLocation id = ResourceLocation.tryParse(name);
-			if (id == null)
-				continue;
-			Item item = BuiltInRegistries.ITEM.getOptional(id).orElse(Items.AIR);
-			if (item != Items.AIR && PotatoCannonProjectileType
-				.getTypeForItem(player.level().registryAccess(), item).isPresent())
-				pool.add(id);
-		}
-		return pool;
+		List<? extends String> disabled = Config.DISABLED_AMMO.get();
+		return allAmmo(player.level()).stream()
+			.filter(id -> !disabled.contains(id.toString()))
+			.toList();
 	}
 
 	private static Result roll(List<ResourceLocation> pool, RandomSource random, double wrenchChance) {

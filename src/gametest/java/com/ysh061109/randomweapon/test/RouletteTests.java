@@ -3,9 +3,10 @@ package com.ysh061109.randomweapon.test;
 import java.util.List;
 
 import com.simibubi.create.content.equipment.potatoCannon.PotatoProjectileEntity;
-import com.ysh061109.randomweapon.Config;
+import com.ysh061109.randomweapon.EnchantRoll;
 import com.ysh061109.randomweapon.RandomWeapon;
 import com.ysh061109.randomweapon.Roulette;
+
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -44,13 +46,94 @@ public class RouletteTests {
 	}
 
 	@GameTest(template = "empty")
-	public static void poolContainsEveryInstalledAmmo(GameTestHelper helper) {
-		List<ResourceLocation> pool = Roulette.pool(playerWithCannon(helper));
-		List<String> expected = Config.AMMO.get().stream().map(String::valueOf)
-			.filter(s -> !s.startsWith("farmersdelight:")).toList();
-		check(helper, pool.stream().map(ResourceLocation::toString).toList().equals(expected),
-			"pool " + pool + " expected " + expected);
+	public static void poolContainsAllCannonAmmo(GameTestHelper helper) {
+		List<String> pool = Roulette.pool(playerWithCannon(helper)).stream().map(ResourceLocation::toString).toList();
+		System.out.println("AMMOPOOL " + pool.size() + " " + pool);
+		for (String id : List.of("minecraft:enchanted_golden_apple", "create:chocolate_glazed_berries",
+			"farmersdelight:cabbage", "farmersdelight:tomato", "minecraft:melon", "minecraft:pumpkin",
+			"minecraft:pumpkin_pie", "minecraft:salmon", "minecraft:suspicious_stew", "create:blaze_cake"))
+			check(helper, pool.contains(id), id + " missing from " + pool);
 		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void chipEnchantsUntilEverythingIsMaxed(GameTestHelper helper) {
+		Player player = playerWithCannon(helper);
+		ItemStack cannon = player.getMainHandItem();
+		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(com.ysh061109.randomweapon.Items.ENCHANT_CHIP.get(), 16));
+		for (int i = 0; i < 40 && !EnchantRoll.available(cannon).isEmpty(); i++) {
+			ItemStack chips = player.getOffhandItem();
+			if (chips.isEmpty())
+				player.setItemInHand(InteractionHand.OFF_HAND, chips = new ItemStack(com.ysh061109.randomweapon.Items.ENCHANT_CHIP.get(), 16));
+			int before = chips.getCount();
+			chips.use(helper.getLevel(), player, InteractionHand.OFF_HAND);
+			check(helper, chips.getCount() == before - 1, "chip not used up");
+		}
+		for (EnchantRoll.Option option : EnchantRoll.ALL)
+			check(helper, cannon.getEnchantmentLevel(option.get()) == option.get().getMaxLevel(),
+				option.enchantment() + " not maxed");
+		ItemStack spare = new ItemStack(com.ysh061109.randomweapon.Items.ENCHANT_CHIP.get(), 3);
+		player.setItemInHand(InteractionHand.OFF_HAND, spare);
+		spare.use(helper.getLevel(), player, InteractionHand.OFF_HAND);
+		check(helper, spare.getCount() == 3, "chip wasted on a maxed cannon");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void chipReachesTheCannonInsideAWrench(GameTestHelper helper) {
+		Player player = playerWithCannon(helper);
+		Roulette.apply(player, new Roulette.Result(Roulette.WRENCH_ID));
+		ItemStack chip = new ItemStack(com.ysh061109.randomweapon.Items.ENCHANT_CHIP.get());
+		player.setItemInHand(InteractionHand.OFF_HAND, chip);
+		chip.use(helper.getLevel(), player, InteractionHand.OFF_HAND);
+		Roulette.apply(player, new Roulette.Result(new ResourceLocation("carrot")));
+		check(helper, !player.getMainHandItem().getEnchantmentTags().isEmpty(), "enchantment lost");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void multishotFiresThree(GameTestHelper helper) {
+		Player player = playerWithCannon(helper);
+		ItemStack cannon = player.getMainHandItem();
+		cannon.enchant(Enchantments.MULTISHOT, 1);
+		Roulette.apply(player, new Roulette.Result(new ResourceLocation("carrot")));
+		cannon.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+		helper.runAfterDelay(2, () -> {
+			int shots = helper.getLevel().getEntitiesOfClass(PotatoProjectileEntity.class,
+				new AABB(player.blockPosition()).inflate(12), p -> p.getOwner() == player).size();
+			check(helper, shots == 3, "projectiles: " + shots);
+			helper.succeed();
+		});
+	}
+
+	/** Fires a melon block straight down onto stone and reports whether a melon appeared. */
+	private static void melonShot(GameTestHelper helper, boolean free) {
+		for (int x = 0; x < 3; x++)
+			for (int z = 0; z < 3; z++)
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+		Player player = playerWithCannon(helper);
+		player.setXRot(90);
+		if (free)
+			Roulette.apply(player, new Roulette.Result(new ResourceLocation("melon")));
+		else
+			player.getInventory().setItem(1, new ItemStack(Items.MELON, 4));
+		player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+		helper.runAfterDelay(30, () -> {
+			boolean placed = BlockPos.betweenClosedStream(new BlockPos(0, 0, 0), new BlockPos(2, 3, 2))
+				.anyMatch(pos -> helper.getBlockState(pos).is(Blocks.MELON));
+			check(helper, placed != free, "melon placed: " + placed + ", free: " + free);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(template = "empty")
+	public static void freeMelonPlacesNothing(GameTestHelper helper) {
+		melonShot(helper, true);
+	}
+
+	@GameTest(template = "empty", batch = "paid")
+	public static void paidMelonStillPlaces(GameTestHelper helper) {
+		melonShot(helper, false);
 	}
 
 	@GameTest(template = "empty")

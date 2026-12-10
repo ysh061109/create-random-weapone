@@ -46,6 +46,8 @@ public final class RouletteHud {
 	private static ItemStack result = ItemStack.EMPTY;
 	private static ItemStack current = ItemStack.EMPTY;
 	private static Tier tier = Tier.COMMON;
+	/** Name of the enchantment while the machine spins for one, otherwise null. */
+	private static Component enchant;
 
 	/** Set by the capture tool in CI so that it can step the animation frame by frame. */
 	public static boolean manual;
@@ -60,13 +62,22 @@ public final class RouletteHud {
 
 	public static void start(SpinPacket packet) {
 		List<ItemStack> pool = packet.items().stream().map(RouletteHud::icon).toList();
+		if (packet.isEnchant())
+			pool.forEach(RouletteHud::glint);
+		if (active && enchant == null && age < spinTicks)
+			current = result; // an unfinished ammo spin is cut short: still show what it gave
+		enchant = packet.label();
 		result = icon(packet.result());
-		tier = Tier.of(packet.result());
+		tier = Tier.values()[Mth.clamp(packet.tier(), 0, Tier.values().length - 1)];
 		spinTicks = Math.max(10, packet.spinTicks());
-		intervalTicks = packet.intervalTicks();
-		untilNext = spinTicks + intervalTicks;
+		if (!packet.isEnchant()) {
+			intervalTicks = packet.intervalTicks();
+			untilNext = spinTicks + intervalTicks;
+		}
 		age = 0;
 		active = true;
+		if (enchant != null)
+			glint(result);
 		Fx.clear();
 		for (int reel = 0; reel < REELS; reel++) {
 			int length = 20 + reel * 10;
@@ -84,6 +95,11 @@ public final class RouletteHud {
 		if (Roulette.WRENCH_ID.equals(id))
 			stack.enchant(Enchantments.SHARPNESS, 5);
 		return stack;
+	}
+
+	private static void glint(ItemStack stack) {
+		stack.getOrCreateTag().putBoolean("randomweapon_glint", true);
+		stack.enchant(Enchantments.UNBREAKING, 1);
 	}
 
 	public static void reset() {
@@ -132,7 +148,8 @@ public final class RouletteHud {
 			Fx.star(RANDOM.nextInt(HALF_W * 2) - HALF_W, RANDOM.nextInt(BODY_BOTTOM), 0xFFFFF3A0);
 
 		if (age == spinTicks) {
-			current = result;
+			if (enchant == null)
+				current = result;
 			celebrate();
 		}
 		if (age > spinTicks && age < spinTicks + HOLD_TICKS)
@@ -359,7 +376,7 @@ public final class RouletteHud {
 			bulb(g, x, 25, index + 2, phase, done);
 		}
 
-		Component text = Component.translatable("randomweapon.hud.title");
+		Component text = Component.translatable(enchant == null ? "randomweapon.hud.title" : "randomweapon.hud.enchant_title");
 		boolean banner = done && tier.ordinal() >= Tier.EPIC.ordinal();
 		if (banner)
 			text = Component.translatable(tier == Tier.LEGENDARY ? "randomweapon.hud.jackpot" : "randomweapon.hud.bigwin");
@@ -473,6 +490,8 @@ public final class RouletteHud {
 		Component text;
 		if (!done) {
 			text = Component.translatable(suspense ? "randomweapon.hud.suspense" : "randomweapon.hud.rolling");
+		} else if (enchant != null) {
+			text = enchant;
 		} else if (Roulette.WRENCH_ID.equals(BuiltInRegistries.ITEM.getKey(result.getItem()))) {
 			text = Component.translatable("randomweapon.hud.wrench");
 		} else {

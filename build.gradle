@@ -60,6 +60,14 @@ repositories {
         url = 'https://maven.ithundxr.dev/mirror'
         content { includeGroup 'com.tterrag.registrate' }
     }
+    maven {
+        url = 'https://maven.isxander.dev/releases'
+        content { includeGroupByRegex 'dev\\.isxander.*|org\\.quiltmc.*' }
+    }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
     mavenCentral()
 }
 
@@ -70,6 +78,10 @@ dependencies {
     modRuntimeOnly "dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}"
     modImplementation "com.tterrag.registrate:Registrate:${registrate_version}"
     implementation "io.github.llamalad7:mixinextras-forge:${mixin_extras_version}"
+    // optional at runtime: the settings screen
+    modImplementation("dev.isxander:yet-another-config-lib:${yacl_version}") { transitive = false }
+    // only so that the tests can check the cabbage and tomato ammo
+    modRuntimeOnly("maven.modrinth:farmers-delight:${farmersdelight_version}")
 }
 
 tasks.withType(JavaCompile).configureEach {

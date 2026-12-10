@@ -3,7 +3,10 @@ package com.ysh061109.randomweapon.test;
 import java.util.List;
 import java.util.Locale;
 
+import com.ysh061109.randomweapon.EnchantRoll;
 import com.ysh061109.randomweapon.RandomWeapon;
+import com.ysh061109.randomweapon.Tier;
+import com.ysh061109.randomweapon.client.YaclScreen;
 import com.ysh061109.randomweapon.client.RouletteHud;
 import com.ysh061109.randomweapon.net.SpinPacket;
 
@@ -11,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.TickEvent;
@@ -21,18 +25,30 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = RandomWeapon.ID, value = Dist.CLIENT)
 public class Screenshots {
 	private static final boolean ENABLED = Boolean.getBoolean("randomweapon.screenshots");
-	private static final String[] RESULTS = {"create:wrench", "minecraft:pumpkin_pie"};
+	private static final String[] RESULTS = {"create:wrench", "minecraft:pumpkin_pie", "enchant"};
 	private static final int FRAMES = 58;
-	private static int result = 0, frame = -1, tick = 0, wait = 40;
+	private static int result = 0, frame = -1, tick = 0, wait = 40, configTicks = 0, stopIn = 0;
 
 	@SubscribeEvent
 	public static void onTick(TickEvent.ClientTickEvent event) {
 		Minecraft mc = Minecraft.getInstance();
-		if (!ENABLED || event.phase != TickEvent.Phase.END || !(mc.screen instanceof TitleScreen) || mc.getOverlay() != null)
+		if (!ENABLED || event.phase != TickEvent.Phase.END || mc.getOverlay() != null)
+			return;
+		if (stopIn > 0 && --stopIn == 0)
+			mc.stop();
+		if (!(mc.screen instanceof TitleScreen) && configTicks == 0)
 			return;
 		if (wait > 0 && --wait == 0) {
 			if (result == RESULTS.length) {
-				mc.stop();
+				if (configTicks++ == 0) {
+					mc.setScreen(YaclScreen.create(mc.screen, List.of()));
+					wait = 40;
+				} else {
+					Screenshot.grab(mc.gameDirectory, "config.png", mc.getMainRenderTarget(), c -> {});
+					System.out.println("CONFIGSCREEN " + mc.screen.getClass().getName());
+					wait = 0;
+					stopIn = 40;
+				}
 				return;
 			}
 			if (result == 0) {
@@ -48,7 +64,12 @@ public class Screenshots {
 			List<ResourceLocation> pool = List.of("minecraft:potato", "minecraft:carrot", "minecraft:golden_apple",
 				"create:blaze_cake", "minecraft:pumpkin_pie", "create:wrench").stream().map(ResourceLocation::new).toList();
 			tick = 0;
-			RouletteHud.start(new SpinPacket(pool, new ResourceLocation(RESULTS[result]), 60, 200));
+			RouletteHud.start(result < 2
+				? new SpinPacket(pool, new ResourceLocation(RESULTS[result]), 60, 300, null,
+					Tier.of(new ResourceLocation(RESULTS[result])).ordinal())
+				: new SpinPacket(EnchantRoll.ALL.stream().map(EnchantRoll.Option::icon).toList(),
+					new ResourceLocation("crossbow"), 60, 0, Enchantments.MULTISHOT.getFullname(1),
+					Tier.LEGENDARY.ordinal()));
 			frame = 0;
 		}
 	}
