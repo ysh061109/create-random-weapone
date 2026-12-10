@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="randomweapon"
+version="${version}"
+displayName="Create: Random Weapon"
+authors="ysh061109"
+description='''
+The Create potato cannon rolls a random ammo every 10 seconds, with a slot machine on screen.
+'''
+
+[[dependencies.randomweapon]]
+modId="forge"
+mandatory=true
+versionRange="[47.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.randomweapon]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.randomweapon]]
+modId="create"
+mandatory=true
+versionRange="[6.0.0,6.1.0)"
+ordering="AFTER"
+side="BOTH"
