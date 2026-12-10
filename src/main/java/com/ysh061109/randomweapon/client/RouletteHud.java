@@ -331,7 +331,7 @@ public final class RouletteHud {
 		PoseStack pose = g.pose();
 		for (int i = 0; i < 12; i++) {
 			pose.pushPose();
-			pose.translate(cx, cy, -50);
+			pose.translate(cx, cy, 0);
 			pose.mulPose(Axis.ZP.rotationDegrees(i * 30f + time * 2.5f));
 			for (int seg = 0; seg < 12; seg++) {
 				int half = 2 + seg;
