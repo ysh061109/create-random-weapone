@@ -372,7 +372,7 @@ public final class RouletteHud {
 		Font font = Minecraft.getInstance().font;
 		PoseStack pose = g.pose();
 		pose.pushPose();
-		pose.translate(x, y, 250);
+		pose.translate(x, y, 480); // above the coins
 		pose.scale(scale, scale, 1f);
 		int cursor = -font.width(text) / 2;
 		for (int i = 0; i < text.length(); i++) {
@@ -483,7 +483,7 @@ public final class RouletteHud {
 		float pop = done ? 1f + Math.max(0f, 1f - since / 5f) * 0.8f : 1f;
 		PoseStack pose = g.pose();
 		pose.pushPose();
-		pose.translate(0, y + 8, 300);
+		pose.translate(0, y + 8, 480);
 		pose.scale(fit * pop, fit * pop, 1f);
 		g.drawCenteredString(font, text, 0, -4, done ? accent : suspense ? 0xFFFF7070 : 0xFFBBBBBB);
 		pose.popPose();
@@ -511,7 +511,7 @@ public final class RouletteHud {
 			g.fill(px - r, py - r, px + r, py + r, withAlpha(accent, 190 - i * 28));
 		}
 		pose.pushPose();
-		pose.translate(x, y, 450);
+		pose.translate(x, y, 500);
 		pose.scale(size, size, 1f);
 		pose.mulPose(Axis.ZP.rotationDegrees(Mth.sin(time * 0.8f) * 18f));
 		g.renderItem(result, -8, -8);
