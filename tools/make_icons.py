@@ -264,3 +264,16 @@ preview = Image.new("RGBA", (5 * 200, 3 * 200), (248, 241, 220, 255))
 for i, img in enumerate(sheet):
     preview.alpha_composite(img.resize((192, 192), Image.LANCZOS), ((i % 5) * 200 + 4, (i // 5) * 200 + 4))
 preview.save("/tmp/icons.png")
+
+# the jackpot ticket's item texture: a golden ticket with three red marks, one per reel
+ticket = Image.new("RGBA", (16, 16))
+d = ImageDraw.Draw(ticket)
+d.rectangle([0, 3, 15, 12], fill=INK)
+d.rectangle([1, 4, 14, 11], fill=(255, 196, 40, 255))
+d.line([2, 5, 13, 5], fill=(255, 240, 160, 255))
+d.line([2, 10, 13, 10], fill=(184, 116, 20, 255))
+for x in (3, 7, 11):
+    d.rectangle([x, 7, x + 1, 8], fill=(200, 20, 40, 255))
+for x in (0, 15):  # the punched notches
+    d.rectangle([x, 7, x, 8], fill=(0, 0, 0, 0))
+ticket.save(OUT.parent.parent / "item/jackpot_ticket.png", optimize=True)

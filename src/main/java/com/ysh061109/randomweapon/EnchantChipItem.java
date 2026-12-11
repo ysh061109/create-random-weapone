@@ -1,6 +1,9 @@
 package com.ysh061109.randomweapon;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -24,6 +27,19 @@ import net.minecraft.world.level.Level;
 /** Right click: a slot machine picks an enchantment for the potato cannon you carry. */
 public class EnchantChipItem extends Item {
 
+	private static final class Pending {
+		final EnchantRoll.Pick pick;
+		int ticksLeft;
+
+		Pending(EnchantRoll.Pick pick, int ticksLeft) {
+			this.pick = pick;
+			this.ticksLeft = ticksLeft;
+		}
+	}
+
+	/** One spin per player at a time. */
+	private static final Map<UUID, Pending> PENDING = new HashMap<>();
+
 	public EnchantChipItem(Properties properties) {
 		super(properties);
 	}
@@ -38,28 +54,64 @@ public class EnchantChipItem extends Item {
 		if (slot < 0)
 			return fail(player, chip, "randomweapon.chip.no_cannon");
 
-		Inventory inventory = player.getInventory();
-		ItemStack held = inventory.getItem(slot);
-		boolean wrench = Roulette.isRouletteWrench(held);
-		ItemStack cannon = wrench ? ItemStack.of(held.getTag().getCompound(Roulette.CANNON_KEY)) : held;
-
+		if (PENDING.containsKey(player.getUUID()))
+			return fail(player, chip, "randomweapon.chip.busy");
+		ItemStack cannon = cannonOf(player.getInventory().getItem(slot));
 		List<EnchantRoll.Option> options = EnchantRoll.available(cannon);
-		EnchantRoll.Result result = EnchantRoll.roll(cannon, player.getRandom());
-		if (result == null)
+		if (options.isEmpty())
 			return fail(player, chip, "randomweapon.chip.maxed");
-		if (wrench)
-			held.getTag().put(Roulette.CANNON_KEY, cannon.save(new CompoundTag()));
-		inventory.setChanged();
 
 		if (!player.getAbilities().instabuild)
 			chip.shrink(1);
-		player.getCooldowns().addCooldown(this, Roulette.SPIN_TICKS + 40);
+		boolean ticket = Reels.takeTicket(player);
+		List<EnchantRoll.Pick> stops = Reels.plan(() -> EnchantRoll.draw(cannon, options, player.getRandom()),
+			ticket ? 0 : Reels.misses(player.getRandom()));
+		EnchantRoll.Pick winner = stops.get(stops.size() - 1);
+		int duration = Reels.duration(stops);
+		PENDING.put(player.getUUID(), new Pending(winner, duration));
+		player.getCooldowns().addCooldown(this, duration + 40);
 		if (player instanceof ServerPlayer serverPlayer)
-			Network.sendTo(serverPlayer, new SpinPacket(
-				EnchantRoll.reelIcons(options),
-				result.option().icon(result.level()), Roulette.SPIN_TICKS, 0,
-				result.option().get().getFullname(result.level()), result.tier().ordinal()));
+			Network.sendTo(serverPlayer, new SpinPacket(EnchantRoll.reelIcons(options),
+				stops.stream().map(EnchantRoll.Pick::icon).toList(), duration, 0,
+				winner.option().get().getFullname(winner.level()), winner.tier().ordinal(), ticket));
 		return InteractionResultHolder.consume(chip);
+	}
+
+	/** Counts down to the moment the reels match on the player's screen. */
+	static void tick(Player player) {
+		Pending pending = PENDING.get(player.getUUID());
+		if (pending != null && --pending.ticksLeft <= 0)
+			finish(player);
+	}
+
+	/**
+	 * Hands out the enchantment that is still spinning, if there is one. Without a cannon to put it on (it was
+	 * dropped, or the player died) it waits for one.
+	 */
+	public static void finish(Player player) {
+		Pending pending = PENDING.get(player.getUUID());
+		if (pending == null || !player.isAlive())
+			return;
+		int slot = findCannon(player, InteractionHand.OFF_HAND);
+		if (slot < 0)
+			return;
+		Inventory inventory = player.getInventory();
+		ItemStack held = inventory.getItem(slot);
+		ItemStack cannon = cannonOf(held);
+		EnchantRoll.apply(cannon, pending.pick);
+		if (cannon != held)
+			held.getTag().put(Roulette.CANNON_KEY, cannon.save(new CompoundTag()));
+		inventory.setChanged();
+		PENDING.remove(player.getUUID());
+	}
+
+	static void clear() {
+		PENDING.clear();
+	}
+
+	/** The cannon itself, also while the roulette has turned it into a wrench. */
+	private static ItemStack cannonOf(ItemStack held) {
+		return Roulette.isRouletteWrench(held) ? ItemStack.of(held.getTag().getCompound(Roulette.CANNON_KEY)) : held;
 	}
 
 	private static InteractionResultHolder<ItemStack> fail(Player player, ItemStack chip, String key) {

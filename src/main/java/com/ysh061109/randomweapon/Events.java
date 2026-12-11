@@ -19,7 +19,10 @@ public class Events {
 	@SubscribeEvent
 	public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
 		if (event.phase == TickEvent.Phase.END && !event.player.level().isClientSide)
+		{
 			Roulette.tick(event.player);
+			EnchantChipItem.tick(event.player);
+		}
 	}
 
 	/**
@@ -42,11 +45,13 @@ public class Events {
 
 	@SubscribeEvent
 	public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+		EnchantChipItem.finish(event.getEntity()); // before the player is saved
 		Roulette.forget(event.getEntity().getUUID());
 	}
 
 	@SubscribeEvent
 	public static void onServerStopped(ServerStoppedEvent event) {
 		Roulette.clear();
+		EnchantChipItem.clear();
 	}
 }

@@ -46,7 +46,8 @@ public final class Roulette {
 	}
 
 	private static final class State {
-		int ticksLeft = SPIN_TICKS;
+		int wait = 1; // until the reels start
+		int spinning; // until they match and the prize is handed out
 		Result current;
 		Result pending;
 	}
@@ -77,31 +78,42 @@ public final class Roulette {
 			return; // the timer pauses, so dropping the cannon cannot be used to reroll
 
 		State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
-		state.ticksLeft--;
-
-		if (state.pending == null && state.ticksLeft <= SPIN_TICKS) {
-			List<ResourceLocation> pool = pool(player);
-			state.pending = roll(pool, player.getRandom(), Config.WRENCH_CHANCE.get());
-			if (state.pending != null && player instanceof ServerPlayer serverPlayer)
-				Network.sendTo(serverPlayer, new SpinPacket(reelItems(pool), state.pending.id(),
-					Math.max(1, state.ticksLeft), intervalTicks(), null, Tier.of(state.pending.id()).ordinal()));
+		if (state.pending == null) {
+			if (--state.wait <= 0)
+				spin(player, state);
+		} else if (--state.spinning <= 0) {
+			state.current = state.pending;
+			state.pending = null;
+			apply(player, state.current);
+			onResult(player, state.current);
+			state.wait = waitTicks();
+			return;
 		}
-
-		if (state.ticksLeft <= 0) {
-			if (state.pending != null) {
-				state.current = state.pending;
-				state.pending = null;
-				apply(player, state.current);
-				onResult(player, state.current);
-			}
-			state.ticksLeft = intervalTicks();
-		} else if (state.current != null) {
+		if (state.current != null)
 			apply(player, state.current); // newly picked up cannons follow the current result
-		}
 	}
 
-	private static int intervalTicks() {
-		return Config.INTERVAL_SECONDS.get() * 20;
+	private static void spin(Player player, State state) {
+		List<ResourceLocation> pool = pool(player);
+		double wrenchChance = Config.WRENCH_CHANCE.get();
+		if (pool.isEmpty() && wrenchChance <= 0) {
+			state.wait = waitTicks();
+			return;
+		}
+		boolean ticket = Reels.takeTicket(player);
+		List<ResourceLocation> stops = Reels.plan(() -> symbol(pool, player.getRandom(), wrenchChance),
+			ticket ? 0 : Reels.misses(player.getRandom()));
+		ResourceLocation winner = stops.get(stops.size() - 1);
+		state.pending = new Result(winner);
+		state.spinning = Reels.duration(stops);
+		if (player instanceof ServerPlayer serverPlayer)
+			Network.sendTo(serverPlayer, new SpinPacket(reelItems(pool), stops, state.spinning, waitTicks(), null,
+				Tier.of(winner).ordinal(), ticket));
+	}
+
+	/** From a prize to the next spin: the interval is counted to the end of an instant match. */
+	private static int waitTicks() {
+		return Math.max(1, Config.INTERVAL_SECONDS.get() * 20 - SPIN_TICKS);
 	}
 
 	private static boolean carriesRouletteItem(Player player) {
@@ -132,10 +144,11 @@ public final class Roulette {
 			.toList();
 	}
 
-	private static Result roll(List<ResourceLocation> pool, RandomSource random, double wrenchChance) {
+	/** What one reel stops on. */
+	private static ResourceLocation symbol(List<ResourceLocation> pool, RandomSource random, double wrenchChance) {
 		if (pool.isEmpty() || random.nextDouble() < wrenchChance)
-			return wrenchChance > 0 ? new Result(WRENCH_ID) : null;
-		return new Result(pool.get(random.nextInt(pool.size())));
+			return WRENCH_ID;
+		return pool.get(random.nextInt(pool.size()));
 	}
 
 	private static List<ResourceLocation> reelItems(List<ResourceLocation> pool) {

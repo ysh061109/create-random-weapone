@@ -14,6 +14,7 @@ public class Config {
 	public static final ForgeConfigSpec.BooleanValue FREE_SHOTS_PLACE_BLOCKS;
 	public static final ForgeConfigSpec.IntValue SHOTS_PER_ROLL;
 	public static final ForgeConfigSpec.IntValue MAGNET_RANGE;
+	public static final ForgeConfigSpec.IntValue MAX_RESPINS;
 
 	static {
 		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -33,6 +34,9 @@ public class Config {
 			.defineInRange("shotsPerRoll", 30, 1, 999);
 		MAGNET_RANGE = builder.comment("How far the ammo magnet reaches, in blocks / 탄약 회수 자석 범위(블록)")
 			.defineInRange("magnetRange", 48, 4, 128);
+		MAX_RESPINS = builder.comment("Most spins in a row that may miss before the three reels match (0: always match at once)",
+				"세 칸이 안 맞아서 다시 돌리는 최대 횟수 (0이면 항상 바로 일치)")
+			.defineInRange("maxRespins", 4, 0, 20);
 		SPEC = builder.build();
 	}
 }

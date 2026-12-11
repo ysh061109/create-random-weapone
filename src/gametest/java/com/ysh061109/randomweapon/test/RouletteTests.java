@@ -4,6 +4,9 @@ import java.util.List;
 
 import com.simibubi.create.content.equipment.potatoCannon.PotatoProjectileEntity;
 import com.ysh061109.randomweapon.AmmoDrops;
+import com.ysh061109.randomweapon.Config;
+import com.ysh061109.randomweapon.EnchantChipItem;
+import com.ysh061109.randomweapon.Reels;
 import com.ysh061109.randomweapon.EnchantRoll;
 import com.ysh061109.randomweapon.Magazine;
 import com.ysh061109.randomweapon.RandomWeapon;
@@ -17,6 +20,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -138,6 +143,7 @@ public class RouletteTests {
 			int before = chips.getCount();
 			chips.use(helper.getLevel(), player, InteractionHand.OFF_HAND);
 			check(helper, chips.getCount() == before - 1, "chip not used up");
+			EnchantChipItem.finish(player);
 		}
 		for (EnchantRoll.Option option : EnchantRoll.ALL)
 			check(helper, cannon.getEnchantmentLevel(option.get()) == option.get().getMaxLevel(),
@@ -156,6 +162,7 @@ public class RouletteTests {
 		ItemStack chip = new ItemStack(com.ysh061109.randomweapon.Items.ENCHANT_CHIP.get());
 		player.setItemInHand(InteractionHand.OFF_HAND, chip);
 		chip.use(helper.getLevel(), player, InteractionHand.OFF_HAND);
+		EnchantChipItem.finish(player);
 		Roulette.apply(player, new Roulette.Result(new ResourceLocation("carrot")));
 		check(helper, !player.getMainHandItem().getEnchantmentTags().isEmpty(), "enchantment lost");
 		helper.succeed();
@@ -213,20 +220,78 @@ public class RouletteTests {
 		melonShot(helper, false);
 	}
 
+	private static boolean rolled(Player player) {
+		ItemStack held = player.getMainHandItem();
+		return held.getOrCreateTag().contains(Roulette.AMMO_KEY) || Roulette.isRouletteWrench(held);
+	}
+
+	private static void tick(Player player, int times) {
+		for (int i = 0; i < times; i++)
+			Roulette.tick(player);
+	}
+
 	@GameTest(template = "empty")
-	public static void timerRollsWithinTheSpinTime(GameTestHelper helper) {
+	public static void reelsSpinAgainUntilAllThreeMatch(GameTestHelper helper) {
+		java.util.Random random = new java.util.Random(1);
+		for (int i = 0; i < 500; i++) {
+			List<Integer> stops = Reels.plan(() -> random.nextInt(4), 4);
+			check(helper, stops.size() % 3 == 0 && stops.size() <= 15, "stops " + stops);
+			for (int r = 0; r < stops.size(); r += 3) {
+				boolean match = stops.get(r).equals(stops.get(r + 1)) && stops.get(r).equals(stops.get(r + 2));
+				check(helper, match == (r == stops.size() - 3), "spin " + r / 3 + " of " + stops);
+			}
+		}
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void aMissDelaysThePrize(GameTestHelper helper) {
 		Player player = playerWithCannon(helper);
 		Roulette.forget(player.getUUID());
-		for (int i = 0; i < Roulette.SPIN_TICKS - 1; i++)
-			Roulette.tick(player);
-		ItemStack before = player.getMainHandItem();
-		check(helper, !before.getOrCreateTag().contains(Roulette.AMMO_KEY), "applied before the reels stopped");
-		Roulette.tick(player);
-		ItemStack after = player.getMainHandItem();
-		check(helper, after.getOrCreateTag().contains(Roulette.AMMO_KEY) || Roulette.isRouletteWrench(after),
-			"nothing rolled: " + after);
+		tick(player, Roulette.SPIN_TICKS + 1);
+		// unless the reels matched by luck, at least one respin is still to come
+		check(helper, !rolled(player), "handed out after the first spin");
+		tick(player, Config.MAX_RESPINS.get() * Reels.RESPIN_TICKS);
+		check(helper, rolled(player), "nothing rolled: " + player.getMainHandItem());
 		Roulette.forget(player.getUUID());
 		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void ticketMatchesAtOnceAndIsUsedUp(GameTestHelper helper) {
+		Player player = playerWithCannon(helper);
+		ItemStack tickets = new ItemStack(com.ysh061109.randomweapon.Items.JACKPOT_TICKET.get(), 2);
+		player.getInventory().setItem(8, tickets);
+		Roulette.forget(player.getUUID());
+		tick(player, Roulette.SPIN_TICKS);
+		check(helper, !rolled(player), "applied before the reels stopped");
+		tick(player, 1);
+		check(helper, rolled(player), "ticket did not skip the respins");
+		check(helper, player.getInventory().getItem(8).getCount() == 1, "tickets left: " + tickets.getCount());
+		Roulette.forget(player.getUUID());
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty", batch = "buff")
+	public static void sugarSpeedsUpWhoeverItHits(GameTestHelper helper) {
+		for (int x = 0; x < 3; x++)
+			for (int z = 0; z < 3; z++)
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+		var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 1, 1));
+		Player player = playerWithCannon(helper);
+		BlockPos above = helper.absolutePos(new BlockPos(1, 4, 1));
+		player.setPos(cow.getX(), above.getY(), cow.getZ());
+		player.setXRot(90);
+		for (String id : List.of("sugar", "cookie", "bread", "dried_kelp", "rabbit_foot", "honeycomb",
+			"ghast_tear", "magma_cream"))
+			check(helper, Roulette.pool(player).contains(new ResourceLocation(id)), id + " is not ammo");
+		Roulette.apply(player, new Roulette.Result(new ResourceLocation("sugar")));
+		fire(helper, player);
+		helper.runAfterDelay(20, () -> {
+			check(helper, cow.hasEffect(MobEffects.MOVEMENT_SPEED), "no speed");
+			check(helper, cow.getHealth() == cow.getMaxHealth(), "hurt: " + cow.getHealth());
+			helper.succeed();
+		});
 	}
 
 	@GameTest(template = "empty")

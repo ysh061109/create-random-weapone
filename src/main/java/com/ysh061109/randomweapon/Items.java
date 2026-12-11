@@ -32,6 +32,21 @@ public final class Items {
 			}
 		});
 
+	/** Used up by the next spin to make all three reels match at once. */
+	public static final RegistryObject<Item> JACKPOT_TICKET = REGISTRY.register("jackpot_ticket",
+		() -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.EPIC)) {
+			@Override
+			public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+				tooltip.add(Component.translatable("item.randomweapon.jackpot_ticket.tooltip")
+					.withStyle(ChatFormatting.GRAY));
+			}
+
+			@Override
+			public boolean isFoil(ItemStack stack) {
+				return true;
+			}
+		});
+
 	private Items() {}
 
 	public static void register(IEventBus bus) {
@@ -44,6 +59,7 @@ public final class Items {
 		{
 			event.accept(ENCHANT_CHIP);
 			event.accept(AMMO_MAGNET);
+			event.accept(JACKPOT_TICKET);
 		}
 	}
 }

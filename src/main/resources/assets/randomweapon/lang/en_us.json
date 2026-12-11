@@ -41,5 +41,11 @@
   "randomweapon.config.shots": "Shots per roll",
   "randomweapon.config.shots.desc": "How many shots each roll loads into the cannon.",
   "randomweapon.config.magnet": "Magnet range",
-  "randomweapon.config.magnet.desc": "How far the ammo magnet reaches."
+  "randomweapon.config.magnet.desc": "How far the ammo magnet reaches.",
+  "randomweapon.hud.ticket": "TICKET!",
+  "item.randomweapon.jackpot_ticket": "Jackpot Ticket",
+  "item.randomweapon.jackpot_ticket.tooltip": "While in your inventory, the next spin uses one up and all three reels match at once",
+  "randomweapon.chip.busy": "The enchant roulette is still spinning",
+  "randomweapon.config.respins": "Most respins",
+  "randomweapon.config.respins.desc": "How often the reels may miss before they match. 0 always matches at once."
 }

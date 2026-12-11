@@ -26,7 +26,7 @@ import net.minecraftforge.fml.common.Mod;
 public class Screenshots {
 	private static final boolean ENABLED = Boolean.getBoolean("randomweapon.screenshots");
 	private static final String[] RESULTS = {"create:wrench", "minecraft:pumpkin_pie", "enchant"};
-	private static final int FRAMES = 58;
+	private static int frames;
 	private static int result = 0, frame = -1, tick = 0, wait = 40, configTicks = 0, stopIn = 0;
 
 	@SubscribeEvent
@@ -67,12 +67,23 @@ public class Screenshots {
 				"farmersdelight:cabbage", "farmersdelight:tomato",
 				"create:blaze_cake", "minecraft:pumpkin_pie", "create:wrench").stream().map(ResourceLocation::new).toList();
 			tick = 0;
-			RouletteHud.start(result < 2
-				? new SpinPacket(pool, new ResourceLocation(RESULTS[result]), 60, 300, null,
-					Tier.of(new ResourceLocation(RESULTS[result])).ordinal())
+			// two misses, then a match; a ticket; and an enchant spin with one miss
+			List<String> ammoStops = result == 0
+				? List.of("minecraft:potato", "minecraft:golden_apple", "farmersdelight:cabbage",
+					"create:blaze_cake", "create:blaze_cake", "farmersdelight:tomato",
+					"create:wrench", "create:wrench", "create:wrench")
+				: List.of("minecraft:pumpkin_pie", "minecraft:pumpkin_pie", "minecraft:pumpkin_pie");
+			var power = EnchantRoll.ALL.get(0);
+			var packet = result < 2
+				? new SpinPacket(pool, ammoStops.stream().map(ResourceLocation::new).toList(),
+					result == 0 ? 132 : 60, 240, null, Tier.of(new ResourceLocation(RESULTS[result])).ordinal(),
+					result == 1)
 				: new SpinPacket(EnchantRoll.reelIcons(EnchantRoll.ALL),
-					EnchantRoll.ALL.get(0).icon(5), 60, 0, Enchantments.POWER_ARROWS.getFullname(5),
-					Tier.LEGENDARY.ordinal()));
+					List.of(power.icon(2), EnchantRoll.ALL.get(4).icon(3), EnchantRoll.ALL.get(5).icon(1),
+						power.icon(5), power.icon(5), power.icon(5)),
+					96, 0, Enchantments.POWER_ARROWS.getFullname(5), Tier.LEGENDARY.ordinal(), false);
+			frames = (packet.spinTicks() + 56) / 2;
+			RouletteHud.start(packet);
 			frame = 0;
 		}
 	}
@@ -96,7 +107,7 @@ public class Screenshots {
 			tick++;
 			RouletteHud.tick();
 		}
-		if (++frame == FRAMES) {
+		if (++frame == frames) {
 			frame = -1;
 			result++;
 			wait = 40;

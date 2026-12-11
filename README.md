@@ -10,6 +10,11 @@ Minecraft 1.20.1 + Forge 47 + [Create 6.0.x](https://modrinth.com/mod/create) �
 [YetAnotherConfigLib](https://modrinth.com/mod/yacl) (1.20.1 Forge)를 함께 설치하면 모드 목록 → 랜덤 탄약 룰렛 → 설정에서
 룰렛 시간, 렌치 확률, 탄약·인챈트 켜기/끄기, 번쩍임, 음량을 바꿀 수 있습니다. 없어도 모드는 작동합니다.
 
+## 세 칸 슬롯과 확정권
+세 칸은 각각 따로 멈춥니다. 셋이 같지 않으면 다시 돌고, 같아지면 그 탄을 줍니다. 완전히 운에 맡기면 수백 번이 걸리므로
+1~`maxRespins`(기본 4)번 빗나간 다음에는 맞춰서 멈춥니다. 다시 돌 때마다 지급이 약 2초 늦어집니다.
+**룰렛 확정권**(금 주괴 4 + 다이아몬드 1, 십자 모양)을 지니면 1개를 써서 첫 번에 세 칸이 일치합니다. 인챈트 룰렛도 같습니다.
+
 ## 인챈트 룰렛 칩
 금 주괴 2 + 청금석 2 + 감자 1 (십자 모양) → 2개. 감자포를 가진 채 우클릭하면 힘, 밀어내기, 화염, 약탈, 감자 회수, 다중 발사 중
 하나가 붙거나 한 단계 이상 오릅니다. 릴에는 인챈트와 단계별 그림이 돌아갑니다 (`tools/make_icons.py`).
@@ -21,6 +26,12 @@ Minecraft 1.20.1 + Forge 47 + [Create 6.0.x](https://modrinth.com/mod/create) �
 ## 탄약
 Create와 다른 모드·데이터팩이 감자포에 등록한 탄이 전부 나옵니다. 수박·호박 **블록** 탄은 맞아도 블록이 설치되지 않습니다.
 
+이 모드가 추가한 탄:
+- 약한 탄 (피해 1): 쿠키, 빵, 마른 켈프
+- 맞은 상대를 돕는 탄 (피해 없음): 설탕(신속 II), 토끼 발(점프 강화 II), 벌집 조각(즉시 치유), 가스트의 눈물(재생 II), 마그마 크림(힘)
+
+Create의 황금 사과와 효과가 부여된 황금 사과도 피해 없이 상대에게 버프를 줍니다.
+
 ## 동작
 - 감자포를 가지고 있으면 15초마다 룰렛이 돌아갑니다. 탄이 인벤토리에 없어도, 몇 번을 쏴도 됩니다.
 - 10% 확률로 감자포 대신 **날카로움 V 렌치**가 나옵니다. 다음 룰렛에서 원래 감자포(인챈트·이름·내구도 유지)로 돌아옵니다.
@@ -29,5 +40,5 @@ Create와 다른 모드·데이터팩이 감자포에 등록한 탄이 전부 �
 - 주의: 감자 회수 인챈트는 룰렛으로 받은 탄도 아이템으로 돌려줘서 아이템이 늘어납니다. 원치 않으면 설정에서 끄세요.
 
 ## 설정 파일
-`config/randomweapon-common.toml`: `intervalSeconds`, `wrenchChance`, `disabledAmmo`, `disabledEnchants`, `freeShotsPlaceBlocks`, `shotsPerRoll`, `magnetRange`.
+`config/randomweapon-common.toml`: `intervalSeconds`, `wrenchChance`, `disabledAmmo`, `disabledEnchants`, `freeShotsPlaceBlocks`, `shotsPerRoll`, `magnetRange`, `maxRespins`.
 `config/randomweapon-client.toml`: `screenFlash`, `slotVolume`. 효과음은 `tools/make_sounds.py`로 직접 합성한 것입니다.

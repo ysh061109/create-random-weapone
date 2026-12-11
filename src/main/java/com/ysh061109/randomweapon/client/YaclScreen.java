@@ -50,6 +50,7 @@ public final class YaclScreen {
 			.option(toggle("blocks", false, Config.FREE_SHOTS_PLACE_BLOCKS::get, Config.FREE_SHOTS_PLACE_BLOCKS::set));
 
 		rules.option(slider("shots", 30, 1, 200, "%s발", Config.SHOTS_PER_ROLL::get, Config.SHOTS_PER_ROLL::set))
+			.option(slider("respins", 4, 0, 20, "%s번", Config.MAX_RESPINS::get, Config.MAX_RESPINS::set))
 			.option(slider("magnet", 48, 4, 128, "%s칸", Config.MAGNET_RANGE::get, Config.MAGNET_RANGE::set));
 
 		ConfigCategory.Builder ammoTab = ConfigCategory.createBuilder()

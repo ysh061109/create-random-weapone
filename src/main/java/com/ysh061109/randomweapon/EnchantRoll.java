@@ -34,7 +34,17 @@ public final class EnchantRoll {
 		option("create:potato_recovery", 3),
 		option("minecraft:multishot", 1));
 
-	public record Result(Option option, int level, Tier tier) {}
+	public record Pick(Option option, int level) {
+		public ResourceLocation icon() {
+			return option.icon(level);
+		}
+
+		public Tier tier() {
+			int max = option.get().getMaxLevel();
+			boolean multishot = option.enchantment().getPath().equals("multishot");
+			return multishot || max > 1 && level == max ? Tier.LEGENDARY : level > 1 || max == 1 ? Tier.EPIC : Tier.RARE;
+		}
+	}
 
 	private EnchantRoll() {}
 
@@ -61,23 +71,19 @@ public final class EnchantRoll {
 		return options;
 	}
 
-	/** Adds or upgrades one enchantment, so that a chip is never wasted. */
-	public static Result roll(ItemStack cannon, RandomSource random) {
-		List<Option> options = available(cannon);
-		if (options.isEmpty())
-			return null;
+	/** What one reel stops on: an enchantment and level this cannon could be upgraded to. */
+	public static Pick draw(ItemStack cannon, List<Option> options, RandomSource random) {
 		Option option = options.get(random.nextInt(options.size()));
-		Enchantment enchantment = option.get();
-		int max = enchantment.getMaxLevel();
-		int old = cannon.getEnchantmentLevel(enchantment);
-		int level = Math.min(max, Math.max(old + 1, 1 + random.nextInt(max)));
+		int max = option.get().getMaxLevel();
+		int old = cannon.getEnchantmentLevel(option.get());
+		return new Pick(option, Math.min(max, Math.max(old + 1, 1 + random.nextInt(max))));
+	}
 
+	/** Puts the picked enchantment on the cannon; it never lowers a level. */
+	public static void apply(ItemStack cannon, Pick pick) {
+		Enchantment enchantment = pick.option().get();
 		Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(cannon);
-		enchantments.put(enchantment, level);
+		enchantments.merge(enchantment, pick.level(), Math::max);
 		EnchantmentHelper.setEnchantments(enchantments, cannon);
-
-		boolean multishot = option.enchantment().getPath().equals("multishot");
-		Tier tier = multishot || max > 1 && level == max ? Tier.LEGENDARY : level > 1 || max == 1 ? Tier.EPIC : Tier.RARE;
-		return new Result(option, level, tier);
 	}
 }

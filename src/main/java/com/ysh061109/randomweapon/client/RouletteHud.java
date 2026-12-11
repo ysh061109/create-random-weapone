@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.ysh061109.randomweapon.ClientConfig;
 import com.ysh061109.randomweapon.EnchantRoll;
+import com.ysh061109.randomweapon.Reels;
 import com.ysh061109.randomweapon.Roulette;
 import com.ysh061109.randomweapon.Sounds;
 import com.ysh061109.randomweapon.Tier;
@@ -33,8 +34,10 @@ public final class RouletteHud {
 	private static final int REEL_W = 52, REEL_H = 62, GAP = 7, SPACING = 36;
 	private static final int REELS_TOP = 36, REEL_CY = REELS_TOP + REEL_H / 2;
 	private static final int HALF_W = (REELS * REEL_W + (REELS - 1) * GAP) / 2 + 18;
-	private static final int BODY_TOP = 24, BODY_BOTTOM = REELS_TOP + REEL_H + 30;
+	private static final int BODY_TOP = 24, BODY_BOTTOM = REELS_TOP + REEL_H + 36;
 	private static final int HOLD_TICKS = 44, FADE_TICKS = 10;
+	/** How long a miss stays on screen before the reels start again. */
+	private static final int MISS_TICKS = 10;
 	/** Fraction of the spin at which each reel stops. The last one keeps you waiting. */
 	private static final float[] STOPS = {0.48f, 0.64f, 1.0f};
 	private static final int GOLD = 0xFFFFC83D;
@@ -81,6 +84,11 @@ public final class RouletteHud {
 
 	private static final Icon[][] STRIPS = new Icon[REELS][];
 	private static final int[] lastIndex = new int[REELS];
+	private static List<Icon> pool = List.of();
+	/** Three per spin, as decided by the server. */
+	private static List<Icon> stops = List.of();
+	private static int round, rounds, roundStart;
+	private static boolean ticket;
 
 	private static boolean active;
 	private static int age, spinTicks, intervalTicks, untilNext;
@@ -102,29 +110,50 @@ public final class RouletteHud {
 	private RouletteHud() {}
 
 	public static void start(SpinPacket packet) {
-		List<Icon> pool = packet.items().stream().map(RouletteHud::icon).toList();
 		if (active && enchant == null && age < spinTicks)
 			current = result.item(); // an unfinished ammo spin is cut short: still show what it gave
+		pool = packet.items().stream().map(RouletteHud::icon).toList();
+		stops = packet.stops().stream().map(RouletteHud::icon).toList();
 		enchant = packet.label();
 		result = icon(packet.result());
 		tier = Tier.values()[Mth.clamp(packet.tier(), 0, Tier.values().length - 1)];
 		spinTicks = Math.max(10, packet.spinTicks());
+		ticket = packet.ticket();
 		if (!packet.isEnchant()) {
 			intervalTicks = packet.intervalTicks();
 			untilNext = spinTicks + intervalTicks;
 		}
 		age = 0;
+		round = 0;
+		rounds = stops.size() / REELS;
+		roundStart = 0;
 		active = true;
 		Fx.clear();
+		buildStrips();
+		play(Sounds.LEVER, 1f, 1f);
+	}
+
+	/** Reel contents for the current spin; a respin starts from what the reel is showing. */
+	private static void buildStrips() {
 		for (int reel = 0; reel < REELS; reel++) {
-			int length = 20 + reel * 10;
-			STRIPS[reel] = new Icon[length + 3];
-			for (int i = 0; i < STRIPS[reel].length; i++)
-				STRIPS[reel][i] = pool.get(RANDOM.nextInt(pool.size()));
-			STRIPS[reel][length] = result;
+			int length = round == 0 ? 20 + reel * 10 : 10 + reel * 5;
+			Icon[] strip = new Icon[length + 3];
+			for (int i = 0; i < strip.length; i++)
+				strip[i] = pool.get(RANDOM.nextInt(pool.size()));
+			if (round > 0)
+				strip[0] = stops.get((round - 1) * REELS + reel);
+			strip[length] = stops.get(round * REELS + reel);
+			STRIPS[reel] = strip;
 			lastIndex[reel] = 0;
 		}
-		play(Sounds.LEVER, 1f, 1f);
+	}
+
+	private static boolean lastRound() {
+		return round == rounds - 1;
+	}
+
+	private static int roundTicks() {
+		return round == 0 ? Math.max(10, spinTicks - (rounds - 1) * Reels.RESPIN_TICKS) : Reels.RESPIN_TICKS;
 	}
 
 	private static Icon icon(ResourceLocation id) {
@@ -173,25 +202,32 @@ public final class RouletteHud {
 		if (!active)
 			return;
 		age++;
+		if (!lastRound() && age - roundStart >= roundTicks()) {
+			round++;
+			roundStart = age;
+			buildStrips();
+			play(Sounds.LEVER, 1f + 0.06f * round, 0.8f);
+		}
+		int local = age - roundStart;
 
 		boolean clicked = false;
 		for (int reel = REELS - 1; reel >= 0; reel--) {
 			int stopAt = stopTick(reel);
-			if (age == stopAt) {
+			if (local == stopAt) {
 				play(Sounds.STOP, 0.9f + reel * 0.12f, 1f);
 				float x = reelX(reel) + REEL_W / 2f;
 				Fx.sparks(x, REEL_CY + REEL_H / 2f, 14, GOLD);
 				Fx.coins(x, REEL_CY + 20, 3);
 			}
-			int index = (int) position(reel, age);
-			if (age < stopAt && index != lastIndex[reel] && !clicked) {
-				play(Sounds.TICK, 0.85f + 0.5f * age / spinTicks, 0.7f);
+			int index = (int) position(reel, local);
+			if (local < stopAt && index != lastIndex[reel] && !clicked) {
+				play(Sounds.TICK, 0.85f + 0.5f * local / roundTicks(), 0.7f);
 				clicked = true;
 			}
 			lastIndex[reel] = index;
 		}
-		if (age == stopTick(1)) {
-			float seconds = (spinTicks - age) / 20f;
+		if (local == stopTick(1)) {
+			float seconds = (stopTick(REELS - 1) - local) / 20f;
 			play(Sounds.RISER, Mth.clamp(1.05f / Math.max(0.2f, seconds), 0.6f, 1.8f), 0.9f);
 		}
 		if (age < spinTicks && age % 3 == 0)
@@ -258,8 +294,10 @@ public final class RouletteHud {
 			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound.get(), pitch, scaled));
 	}
 
+	/** When a reel stops, counted from the start of the current spin. */
 	private static int stopTick(int reel) {
-		return Math.round(spinTicks * STOPS[reel]);
+		int window = lastRound() ? roundTicks() : roundTicks() - MISS_TICKS;
+		return Math.round(window * STOPS[reel]);
 	}
 
 	private static int reelX(int reel) {
@@ -294,7 +332,8 @@ public final class RouletteHud {
 		float in = Mth.clamp(time / 7f, 0f, 1f);
 		float out = Mth.clamp((time - spinTicks - HOLD_TICKS) / FADE_TICKS, 0f, 1f);
 		boolean done = age >= spinTicks;
-		boolean suspense = !done && age >= stopTick(1);
+		float local = time - roundStart;
+		boolean suspense = !done && age - roundStart >= stopTick(1) && age - roundStart < stopTick(REELS - 1);
 		float since = Math.max(0f, time - spinTicks);
 		int accent = accent(time);
 		boolean flashy = ClientConfig.FLASH.get();
@@ -307,7 +346,7 @@ public final class RouletteHud {
 		float top = Mth.lerp(drop, -(BODY_BOTTOM + 30) * scale, restY) - out * out * (BODY_BOTTOM + 40) * scale;
 		float cx = width / 2f;
 		if (flashy && suspense)
-			cx += Mth.sin(time * 5.5f) * 1.6f * (time - stopTick(1)) / (spinTicks - stopTick(1));
+			cx += Mth.sin(time * 5.5f) * 1.6f * (local - stopTick(1)) / (stopTick(REELS - 1) - stopTick(1));
 		if (flashy && done && since < 8f && tier.ordinal() >= Tier.EPIC.ordinal()) {
 			cx += Mth.sin(since * 7f) * (8f - since) * 0.8f;
 			top += Mth.cos(since * 9f) * (8f - since) * 0.5f;
@@ -331,12 +370,12 @@ public final class RouletteHud {
 		}
 
 		drawBody(g, time, done, accent);
-		drawLever(g, time, accent);
+		drawLever(g, local, accent);
 		drawSign(g, time, done, accent);
 		for (int reel = 0; reel < REELS; reel++)
-			drawReel(g, reel, time, done, accent, cx, top, scale);
+			drawReel(g, reel, local, done, accent, cx, top, scale);
 		drawPointers(g, time, accent);
-		drawDisplay(g, time, done, suspense, since, accent, cx, top, scale);
+		drawDisplay(g, local, done, since, accent, cx, top, scale);
 
 		pose.pushPose();
 		pose.translate(0, 0, 400);
@@ -426,7 +465,8 @@ public final class RouletteHud {
 			bulb(g, x, 25, index + 2, phase, done);
 		}
 
-		Component text = Component.translatable(enchant == null ? "randomweapon.hud.title" : "randomweapon.hud.enchant_title");
+		Component text = Component.translatable(ticket ? "randomweapon.hud.ticket"
+			: enchant == null ? "randomweapon.hud.title" : "randomweapon.hud.enchant_title");
 		boolean banner = done && tier.ordinal() >= Tier.EPIC.ordinal();
 		if (banner)
 			text = Component.translatable(tier == Tier.LEGENDARY ? "randomweapon.hud.jackpot" : "randomweapon.hud.bigwin");
@@ -472,8 +512,11 @@ public final class RouletteHud {
 		int x = reelX(reel), y = REELS_TOP;
 		int stopAt = stopTick(reel);
 		boolean stopped = time >= stopAt;
-		boolean hot = reel == REELS - 1 && !done && age >= stopTick(1);
-		int frame = hot ? ((int) (time / 2) % 2 == 0 ? 0xFFFF2020 : 0xFFFFFFFF) : stopped ? accent : 0xFF8A6A2A;
+		int localAge = age - roundStart;
+		boolean hot = reel == REELS - 1 && !done && localAge >= stopTick(1) && localAge < stopTick(REELS - 1);
+		boolean missed = !lastRound() && time >= stopTick(REELS - 1);
+		int frame = hot ? ((int) (time / 2) % 2 == 0 ? 0xFFFF2020 : 0xFFFFFFFF)
+			: missed ? 0xFFFF3030 : stopped ? accent : 0xFF8A6A2A;
 		if (hot)
 			g.fill(x - 5, y - 5, x + REEL_W + 5, y + REEL_H + 5, 0x70FF3030);
 		g.fill(x - 3, y - 3, x + REEL_W + 3, y + REEL_H + 3, 0xFF2A1400);
@@ -532,16 +575,17 @@ public final class RouletteHud {
 		pose.popPose();
 	}
 
-	/** The little screen under the reels, where the name of the result appears. */
-	private static void drawDisplay(GuiGraphics g, float time, boolean done, boolean suspense, float since, int accent,
+	/** The little screens under the reels name what each one shows; a match merges them into one. */
+	private static void drawDisplay(GuiGraphics g, float time, boolean done, float since, int accent,
 		float cx, float top, float scale) {
 		int y = REELS_TOP + REEL_H + 7;
-		g.fill(-HALF_W + 14, y - 1, HALF_W - 14, y + 17, accent);
-		g.fill(-HALF_W + 15, y, HALF_W - 15, y + 16, 0xFF120408);
 		if (!done) {
-			rollNames(g, time, y, suspense, cx, top, scale);
+			for (int reel = 0; reel < REELS; reel++)
+				rollNames(g, reel, time, y, accent, cx, top, scale);
 			return;
 		}
+		g.fill(-HALF_W + 14, y - 1, HALF_W - 14, y + 23, accent);
+		g.fill(-HALF_W + 15, y, HALF_W - 15, y + 22, 0xFF120408);
 		Component text;
 		if (enchant != null) {
 			text = Component.literal(enchant.getString());
@@ -550,25 +594,50 @@ public final class RouletteHud {
 		} else {
 			text = Component.translatable("randomweapon.hud.loaded", result.item().getHoverName());
 		}
-		drawName(g, text, y + 8, 1f + Math.max(0f, 1f - since / 5f) * 0.8f, accent);
+		drawName(g, text, y + 11, 1f + Math.max(0f, 1f - since / 5f) * 0.8f, accent);
 	}
 
-	/** The names of what is passing on the last reel, scrolling in step with it. */
-	private static void rollNames(GuiGraphics g, float time, int y, boolean suspense, float cx, float top,
+	/** The names passing on one reel, scrolling in step with it. */
+	private static void rollNames(GuiGraphics g, int reel, float time, int y, int accent, float cx, float top,
 		float scale) {
-		Icon[] strip = STRIPS[REELS - 1];
-		float pos = position(REELS - 1, time);
-		g.enableScissor(Mth.floor(cx - (HALF_W - 15) * scale), Mth.floor(top + y * scale),
-			Mth.ceil(cx + (HALF_W - 15) * scale), Mth.ceil(top + (y + 16) * scale));
+		int x = reelX(reel) - 2, w = REEL_W + 4;
+		boolean stopped = time >= stopTick(reel);
+		boolean missed = !lastRound() && time >= stopTick(REELS - 1);
+		g.fill(x - 1, y - 1, x + w + 1, y + 23, missed ? 0xFFFF3030 : stopped ? accent : 0xFF8A6A2A);
+		g.fill(x, y, x + w, y + 22, 0xFF120408);
+		Icon[] strip = STRIPS[reel];
+		float pos = position(reel, time);
+		g.enableScissor(Mth.floor(cx + x * scale), Mth.floor(top + y * scale),
+			Mth.ceil(cx + (x + w) * scale), Mth.ceil(top + (y + 22) * scale));
 		for (int i = (int) pos - 1; i <= (int) pos + 1; i++) {
 			if (i < 0 || i >= strip.length)
 				continue;
 			// moves the same way as the reel: new names come in from above
-			drawName(g, strip[i].name(), y + 8 + Math.round((pos - i) * 15f), 1f, strip[i].color());
+			wrappedName(g, strip[i].name(), x + w / 2, y + 11 + Math.round((pos - i) * 22f), w - 2,
+				strip[i].color());
 		}
 		g.disableScissor();
-		if (suspense && (int) (time / 2) % 2 == 0)
-			g.fill(-HALF_W + 15, y, HALF_W - 15, y + 1, 0xFFFF4040);
+	}
+
+	/** A name in a narrow window: up to two lines, shrunk if that is not enough. */
+	private static void wrappedName(GuiGraphics g, Component text, int centreX, int centreY, int width, int color) {
+		Font font = Minecraft.getInstance().font;
+		float size = 0.85f;
+		var lines = font.split(text, (int) (width / size));
+		while (lines.size() > 2 && size > 0.45f) {
+			size -= 0.1f;
+			lines = font.split(text, (int) (width / size));
+		}
+		PoseStack pose = g.pose();
+		pose.pushPose();
+		pose.translate(centreX, centreY, 480);
+		pose.scale(size, size, 1f);
+		int line = -lines.size() * 5 + 1;
+		for (var part : lines) {
+			g.drawString(font, part, -font.width(part) / 2, line, color, false);
+			line += 10;
+		}
+		pose.popPose();
 	}
 
 	private static void drawName(GuiGraphics g, Component text, int centreY, float pop, int color) {
