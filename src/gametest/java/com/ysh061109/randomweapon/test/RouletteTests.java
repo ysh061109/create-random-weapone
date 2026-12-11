@@ -57,6 +57,20 @@ public class RouletteTests {
 	}
 
 	@GameTest(template = "empty")
+	public static void nextRollReplacesTheLoadedGoldenApple(GameTestHelper helper) {
+		Player player = playerWithCannon(helper);
+		for (String id : List.of("golden_apple", "enchanted_golden_apple", "carrot")) {
+			Roulette.apply(player, new Roulette.Result(new ResourceLocation(id)));
+			ItemStack loaded = player.getProjectile(player.getMainHandItem());
+			check(helper, BuiltInRegistries.ITEM.getKey(loaded.getItem()).getPath().equals(id), "loaded " + loaded);
+		}
+		// loaded into the cannon only: no apple ever lands in the inventory
+		check(helper, player.getInventory().countItem(Items.GOLDEN_APPLE) == 0
+			&& player.getInventory().countItem(Items.ENCHANTED_GOLDEN_APPLE) == 0, "apple handed out");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
 	public static void chipEnchantsUntilEverythingIsMaxed(GameTestHelper helper) {
 		Player player = playerWithCannon(helper);
 		ItemStack cannon = player.getMainHandItem();

@@ -52,6 +52,8 @@ public class Screenshots {
 				return;
 			}
 			if (result == 0) {
+				for (ResourceLocation icon : EnchantRoll.reelIcons(EnchantRoll.ALL))
+					System.out.println("ICONCHECK " + icon + " " + mc.getResourceManager().getResource(icon).isPresent());
 				for (String name : List.of("lever", "tick", "stop", "riser", "win_small", "win_big", "jackpot", "coin")) {
 					boolean found = mc.getSoundManager()
 						.getSoundEvent(new ResourceLocation(RandomWeapon.ID, name)) != null;
@@ -67,8 +69,8 @@ public class Screenshots {
 			RouletteHud.start(result < 2
 				? new SpinPacket(pool, new ResourceLocation(RESULTS[result]), 60, 300, null,
 					Tier.of(new ResourceLocation(RESULTS[result])).ordinal())
-				: new SpinPacket(EnchantRoll.ALL.stream().map(EnchantRoll.Option::icon).toList(),
-					new ResourceLocation("crossbow"), 60, 0, Enchantments.MULTISHOT.getFullname(1),
+				: new SpinPacket(EnchantRoll.reelIcons(EnchantRoll.ALL),
+					EnchantRoll.ALL.get(0).icon(5), 60, 0, Enchantments.POWER_ARROWS.getFullname(5),
 					Tier.LEGENDARY.ordinal()));
 			frame = 0;
 		}

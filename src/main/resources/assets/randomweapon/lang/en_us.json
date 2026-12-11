@@ -36,5 +36,6 @@
   "randomweapon.config.flash": "Screen flash and shake",
   "randomweapon.config.flash.desc": "Flash and shake on results.",
   "randomweapon.config.volume": "Slot machine volume",
-  "randomweapon.config.volume.desc": "Volume of the slot machine sounds."
+  "randomweapon.config.volume.desc": "Volume of the slot machine sounds.",
+  "randomweapon.hud.loaded": "%s loaded!"
 }

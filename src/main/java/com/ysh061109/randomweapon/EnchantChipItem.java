@@ -56,8 +56,8 @@ public class EnchantChipItem extends Item {
 		player.getCooldowns().addCooldown(this, Roulette.SPIN_TICKS + 40);
 		if (player instanceof ServerPlayer serverPlayer)
 			Network.sendTo(serverPlayer, new SpinPacket(
-				options.stream().map(EnchantRoll.Option::icon).toList(),
-				result.option().icon(), Roulette.SPIN_TICKS, 0,
+				EnchantRoll.reelIcons(options),
+				result.option().icon(result.level()), Roulette.SPIN_TICKS, 0,
 				result.option().get().getFullname(result.level()), result.tier().ordinal()));
 		return InteractionResultHolder.consume(chip);
 	}

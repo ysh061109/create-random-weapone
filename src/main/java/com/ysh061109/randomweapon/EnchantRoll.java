@@ -13,26 +13,42 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 /** The enchantments the chip can put on a potato cannon. */
 public final class EnchantRoll {
-	public record Option(ResourceLocation enchantment, ResourceLocation icon) {
+	/** {@code drawnLevels}: how many levels have their own picture. */
+	public record Option(ResourceLocation enchantment, int drawnLevels) {
 		public Enchantment get() {
 			return BuiltInRegistries.ENCHANTMENT.get(enchantment);
+		}
+
+		/** The picture for one level, shown on the reels. */
+		public ResourceLocation icon(int level) {
+			return new ResourceLocation(RandomWeapon.ID, "textures/gui/enchant/" + enchantment.getPath() + "_"
+				+ Math.max(1, Math.min(level, drawnLevels)) + ".png");
 		}
 	}
 
 	public static final List<Option> ALL = List.of(
-		option("minecraft:power", "minecraft:blaze_powder"),
-		option("minecraft:punch", "minecraft:piston"),
-		option("minecraft:flame", "minecraft:fire_charge"),
-		option("minecraft:looting", "minecraft:emerald"),
-		option("create:potato_recovery", "minecraft:hopper"),
-		option("minecraft:multishot", "minecraft:crossbow"));
+		option("minecraft:power", 5),
+		option("minecraft:punch", 2),
+		option("minecraft:flame", 1),
+		option("minecraft:looting", 3),
+		option("create:potato_recovery", 3),
+		option("minecraft:multishot", 1));
 
 	public record Result(Option option, int level, Tier tier) {}
 
 	private EnchantRoll() {}
 
-	private static Option option(String enchantment, String icon) {
-		return new Option(new ResourceLocation(enchantment), new ResourceLocation(icon));
+	private static Option option(String enchantment, int drawnLevels) {
+		return new Option(new ResourceLocation(enchantment), drawnLevels);
+	}
+
+	/** Every picture of these enchantments, level by level: what the reels spin through. */
+	public static List<ResourceLocation> reelIcons(List<Option> options) {
+		List<ResourceLocation> icons = new ArrayList<>();
+		for (Option option : options)
+			for (int level = 1; level <= option.get().getMaxLevel(); level++)
+				icons.add(option.icon(level));
+		return icons;
 	}
 
 	/** Enchantments that are switched on and not yet at their highest level on this cannon. */

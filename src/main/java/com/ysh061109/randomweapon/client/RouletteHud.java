@@ -3,6 +3,7 @@ package com.ysh061109.randomweapon.client;
 import java.util.List;
 import java.util.Random;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.ysh061109.randomweapon.ClientConfig;
@@ -38,12 +39,24 @@ public final class RouletteHud {
 	private static final int GOLD = 0xFFFFC83D;
 
 	private static final Random RANDOM = new Random();
-	private static final ItemStack[][] STRIPS = new ItemStack[REELS][];
+	/** What a reel can show: an item (ammo) or one of the drawn enchantment pictures. */
+	private record Icon(ItemStack item, ResourceLocation texture) {
+		void draw(GuiGraphics g) {
+			if (texture == null) {
+				g.renderItem(item, -8, -8);
+			} else {
+				RenderSystem.enableBlend();
+				g.blit(texture, -8, -8, 16, 16, 0f, 0f, 32, 32, 32, 32);
+			}
+		}
+	}
+
+	private static final Icon[][] STRIPS = new Icon[REELS][];
 	private static final int[] lastIndex = new int[REELS];
 
 	private static boolean active;
 	private static int age, spinTicks, intervalTicks, untilNext;
-	private static ItemStack result = ItemStack.EMPTY;
+	private static Icon result;
 	private static ItemStack current = ItemStack.EMPTY;
 	private static Tier tier = Tier.COMMON;
 	/** Name of the enchantment while the machine spins for one, otherwise null. */
@@ -61,11 +74,9 @@ public final class RouletteHud {
 	private RouletteHud() {}
 
 	public static void start(SpinPacket packet) {
-		List<ItemStack> pool = packet.items().stream().map(RouletteHud::icon).toList();
-		if (packet.isEnchant())
-			pool.forEach(RouletteHud::glint);
+		List<Icon> pool = packet.items().stream().map(RouletteHud::icon).toList();
 		if (active && enchant == null && age < spinTicks)
-			current = result; // an unfinished ammo spin is cut short: still show what it gave
+			current = result.item(); // an unfinished ammo spin is cut short: still show what it gave
 		enchant = packet.label();
 		result = icon(packet.result());
 		tier = Tier.values()[Mth.clamp(packet.tier(), 0, Tier.values().length - 1)];
@@ -76,12 +87,10 @@ public final class RouletteHud {
 		}
 		age = 0;
 		active = true;
-		if (enchant != null)
-			glint(result);
 		Fx.clear();
 		for (int reel = 0; reel < REELS; reel++) {
 			int length = 20 + reel * 10;
-			STRIPS[reel] = new ItemStack[length + 3];
+			STRIPS[reel] = new Icon[length + 3];
 			for (int i = 0; i < STRIPS[reel].length; i++)
 				STRIPS[reel][i] = pool.get(RANDOM.nextInt(pool.size()));
 			STRIPS[reel][length] = result;
@@ -90,16 +99,13 @@ public final class RouletteHud {
 		play(Sounds.LEVER, 1f, 1f);
 	}
 
-	private static ItemStack icon(ResourceLocation id) {
+	private static Icon icon(ResourceLocation id) {
+		if (id.getPath().startsWith("textures/"))
+			return new Icon(ItemStack.EMPTY, id);
 		ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(id));
 		if (Roulette.WRENCH_ID.equals(id))
 			stack.enchant(Enchantments.SHARPNESS, 5);
-		return stack;
-	}
-
-	private static void glint(ItemStack stack) {
-		stack.getOrCreateTag().putBoolean("randomweapon_glint", true);
-		stack.enchant(Enchantments.UNBREAKING, 1);
+		return new Icon(stack, null);
 	}
 
 	public static void reset() {
@@ -149,7 +155,7 @@ public final class RouletteHud {
 
 		if (age == spinTicks) {
 			if (enchant == null)
-				current = result;
+				current = result.item();
 			celebrate();
 		}
 		if (age > spinTicks && age < spinTicks + HOLD_TICKS)
@@ -436,7 +442,7 @@ public final class RouletteHud {
 		// scissoring ignores the pose, so work out the window on screen
 		g.enableScissor(Mth.floor(cx + x * scale), Mth.floor(top + y * scale),
 			Mth.ceil(cx + (x + REEL_W) * scale), Mth.ceil(top + (y + REEL_H) * scale));
-		ItemStack[] strip = STRIPS[reel];
+		Icon[] strip = STRIPS[reel];
 		for (int i = (int) pos - 1; i <= (int) pos + 2; i++) {
 			if (i < 0 || i >= strip.length)
 				continue;
@@ -449,7 +455,7 @@ public final class RouletteHud {
 			pose.translate(x + REEL_W / 2f, REEL_CY + offset, 0);
 			// stretched vertically while moving fast, as a cheap motion blur
 			pose.scale(size, size * (1f + Math.min(speed, 1.2f) * 0.35f), 1f);
-			g.renderItem(strip[i], -8, -8);
+			strip[i].draw(g);
 			pose.popPose();
 		}
 		g.disableScissor();
@@ -492,10 +498,10 @@ public final class RouletteHud {
 			text = Component.translatable(suspense ? "randomweapon.hud.suspense" : "randomweapon.hud.rolling");
 		} else if (enchant != null) {
 			text = enchant;
-		} else if (Roulette.WRENCH_ID.equals(BuiltInRegistries.ITEM.getKey(result.getItem()))) {
+		} else if (Roulette.WRENCH_ID.equals(BuiltInRegistries.ITEM.getKey(result.item().getItem()))) {
 			text = Component.translatable("randomweapon.hud.wrench");
 		} else {
-			text = result.getHoverName();
+			text = Component.translatable("randomweapon.hud.loaded", result.item().getHoverName());
 		}
 		Font font = Minecraft.getInstance().font;
 		float fit = Math.min(1.3f, (HALF_W * 2 - 36f) / Math.max(1, font.width(text)));
@@ -533,7 +539,7 @@ public final class RouletteHud {
 		pose.translate(x, y, 500);
 		pose.scale(size, size, 1f);
 		pose.mulPose(Axis.ZP.rotationDegrees(Mth.sin(time * 0.8f) * 18f));
-		g.renderItem(result, -8, -8);
+		result.draw(g);
 		pose.popPose();
 	}
 
