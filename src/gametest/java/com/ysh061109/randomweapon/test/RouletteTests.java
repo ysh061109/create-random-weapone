@@ -102,7 +102,7 @@ public class RouletteTests {
 		AABB around = new AABB(player.blockPosition()).inflate(40);
 		System.out.println("MULTISHOT at spawn " + helper.getLevel()
 			.getEntitiesOfClass(PotatoProjectileEntity.class, around, p -> p.getOwner() == player).size());
-		helper.runAfterDelay(3, () -> {
+		helper.runAfterDelay(1, () -> { // before they can hit anything
 			var shots = helper.getLevel()
 				.getEntitiesOfClass(PotatoProjectileEntity.class, around, p -> p.getOwner() == player);
 			shots.forEach(p -> System.out.println("MULTISHOT " + p.position() + " " + p.getDeltaMovement()));
