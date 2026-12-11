@@ -94,14 +94,21 @@ public class RouletteTests {
 	@GameTest(template = "empty")
 	public static void multishotFiresThree(GameTestHelper helper) {
 		Player player = playerWithCannon(helper);
+		player.setXRot(-60); // into the open sky: the neighbouring tests must not be in the way
 		ItemStack cannon = player.getMainHandItem();
 		cannon.enchant(Enchantments.MULTISHOT, 1);
 		Roulette.apply(player, new Roulette.Result(new ResourceLocation("carrot")));
 		cannon.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-		helper.runAfterDelay(2, () -> {
-			int shots = helper.getLevel().getEntitiesOfClass(PotatoProjectileEntity.class,
-				new AABB(player.blockPosition()).inflate(12), p -> p.getOwner() == player).size();
-			check(helper, shots == 3, "projectiles: " + shots);
+		AABB around = new AABB(player.blockPosition()).inflate(40);
+		System.out.println("MULTISHOT at spawn " + helper.getLevel()
+			.getEntitiesOfClass(PotatoProjectileEntity.class, around, p -> p.getOwner() == player).size());
+		helper.runAfterDelay(3, () -> {
+			var shots = helper.getLevel()
+				.getEntitiesOfClass(PotatoProjectileEntity.class, around, p -> p.getOwner() == player);
+			shots.forEach(p -> System.out.println("MULTISHOT " + p.position() + " " + p.getDeltaMovement()));
+			check(helper, shots.size() == 3, "projectiles: " + shots.size());
+			check(helper, shots.stream().map(p -> Math.round(p.getDeltaMovement().x * 100)).distinct().count() == 3,
+				"projectiles do not spread");
 			helper.succeed();
 		});
 	}

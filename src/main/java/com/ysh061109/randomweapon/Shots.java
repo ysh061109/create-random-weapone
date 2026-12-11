@@ -3,6 +3,8 @@ package com.ysh061109.randomweapon;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.joml.Vector3f;
+
 import com.simibubi.create.content.equipment.potatoCannon.AllPotatoProjectileBlockHitActions.PlaceBlockOnGround;
 import com.simibubi.create.content.equipment.potatoCannon.PotatoCannonItem;
 import com.simibubi.create.content.equipment.potatoCannon.PotatoProjectileEntity;
@@ -74,8 +76,10 @@ public class Shots {
 		copy.load(data);
 		copy.setOwner(original.getOwner());
 		copy.getPersistentData().putBoolean(COPY, true);
-		Vec3 motion = original.getDeltaMovement().yRot((float) Math.toRadians(degrees));
-		copy.setDeltaMovement(motion);
+		Vec3 up = original.getOwner() == null ? new Vec3(0, 1, 0) : original.getOwner().getUpVector(1f);
+		Vector3f motion = original.getDeltaMovement().toVector3f()
+			.rotateAxis((float) Math.toRadians(degrees), (float) up.x, (float) up.y, (float) up.z);
+		copy.setDeltaMovement(new Vec3(motion));
 		level.addFreshEntity(copy);
 	}
 
