@@ -17,7 +17,7 @@ public final class DemolishSession extends Session {
 	private static final String[] MACHINES = {"create:mechanical_press", "create:mechanical_mixer",
 		"create:millstone", "create:mechanical_saw", "create:mechanical_drill", "create:deployer",
 		"create:encased_fan", "create:mechanical_crafter", "create:mechanical_piston", "create:mechanical_arm"};
-	private static final float SIZE = 0.4f, REACH = 0.27f;
+	private static final float SIZE = 0.36f, REACH = 0.27f;
 
 	public static final class Machine {
 		public final String item;

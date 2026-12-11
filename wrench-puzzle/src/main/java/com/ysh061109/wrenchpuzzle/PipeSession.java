@@ -59,7 +59,10 @@ public final class PipeSession extends Session {
 		return plane.at(u(i % pipes.size), v(i / pipes.size));
 	}
 
-	/** A shaft is one rod; a gearbox is a small box with a stub towards each side it joins. */
+	/**
+	 * A shaft is one rod; a gearbox is a casing with a stub towards each side it joins. (The gearbox item has stubs of
+	 * its own on two sides, which would look like connections.)
+	 */
 	private List<Part> parts(int i) {
 		int turns = pipes.turns[i];
 		List<Part> parts = new ArrayList<>();
@@ -68,7 +71,7 @@ public final class PipeSession extends Session {
 			parts.add(new Part("create:shaft", new Vector3f(), plane.rotation(turns + 1), cube(cell)));
 			return parts;
 		}
-		parts.add(new Part("create:gearbox", new Vector3f(), plane.rotation(0), cube(cell * 0.5f)));
+		parts.add(new Part("create:andesite_casing", new Vector3f(), plane.rotation(0), cube(cell * 0.46f)));
 		for (int side : new int[] {Pipes.UP, Pipes.RIGHT}) {
 			int to = (side + turns) % 4;
 			Vector3f offset = plane.rotation(to).transform(new Vector3f(0, cell * 0.36f, 0));
