@@ -49,8 +49,11 @@ public final class RouletteHud {
 				layer(g, new ResourceLocation(texture.getNamespace(), texture.getPath().replace(".png", "_bg.png")));
 				PoseStack pose = g.pose();
 				pose.pushPose();
-				pose.translate(-2f, 2f, 0);
-				pose.scale(0.85f, 0.85f, 1f);
+				// turned around so that the muzzle points at the effects in the upper right; a half turn also
+				// flips the depth the item is drawn at, which the z offset makes up for
+				pose.translate(-1.5f, 1.5f, 300f);
+				pose.scale(0.95f, 0.95f, 1f);
+				pose.mulPose(Axis.YP.rotationDegrees(180f));
 				g.renderItem(cannonIcon(), -8, -8);
 				pose.popPose();
 				pose.pushPose();
