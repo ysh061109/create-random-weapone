@@ -1,0 +1,185 @@
+package com.ysh061109.wrenchpuzzle.test;
+
+import java.util.Arrays;
+
+import com.ysh061109.wrenchpuzzle.DemolishSession;
+import com.ysh061109.wrenchpuzzle.Flight;
+import com.ysh061109.wrenchpuzzle.PipeSession;
+import com.ysh061109.wrenchpuzzle.Pipes;
+import com.ysh061109.wrenchpuzzle.PuzzleType;
+import com.ysh061109.wrenchpuzzle.Puzzles;
+import com.ysh061109.wrenchpuzzle.Size;
+import com.ysh061109.wrenchpuzzle.SpeedSession;
+import com.ysh061109.wrenchpuzzle.WrenchPuzzle;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(WrenchPuzzle.ID)
+@PrefixGameTestTemplate(false)
+public class PuzzleTests {
+
+	private static void check(GameTestHelper helper, boolean condition, String message) {
+		if (!condition)
+			helper.fail(message);
+	}
+
+	private static Player engineer(GameTestHelper helper) {
+		Player player = helper.makeMockSurvivalPlayer();
+		BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+		player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+		player.setYRot(0);
+		player.setXRot(0);
+		player.setItemInHand(InteractionHand.MAIN_HAND, item("create:wrench"));
+		player.getInventory().setItem(1, item("create:gearbox"));
+		player.getInventory().setItem(2, item("create:shaft"));
+		Puzzles.resetCooldown(player);
+		return player;
+	}
+
+	private static ItemStack item(String id) {
+		return com.ysh061109.wrenchpuzzle.Ghost.item(id);
+	}
+
+	private static int displays(GameTestHelper helper, Player player) {
+		return helper.getLevel()
+			.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(player.blockPosition()).inflate(4)).size();
+	}
+
+	@GameTest(template = "empty")
+	public static void needsAGearboxAndAShaft(GameTestHelper helper) {
+		Player player = engineer(helper);
+		player.getInventory().setItem(1, ItemStack.EMPTY);
+		check(helper, !Puzzles.start(player), "started without a gearbox");
+		player.getInventory().setItem(1, item("create:gearbox"));
+		player.getInventory().setItem(2, ItemStack.EMPTY);
+		check(helper, !Puzzles.start(player), "started without a shaft");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void everyPipePuzzleStartsOpenAndCanBeSolved(GameTestHelper helper) {
+		RandomSource random = RandomSource.create(7);
+		for (Size size : Size.values())
+			for (int i = 0; i < 400; i++) {
+				Pipes pipes = Pipes.generate(size.grid, random);
+				check(helper, !pipes.solved(), "solved from the start");
+				for (int cell : pipes.path)
+					pipes.turns[cell] = pipes.solution[cell];
+				check(helper, pipes.solved(), "no solution: " + pipes.path + " " + Arrays.toString(pipes.turns));
+				pipes.disturb(random);
+				check(helper, !pipes.solved(), "a disturbance solved it");
+			}
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty", batch = "attack")
+	public static void solvedPipesFlyIntoTheEnemy(GameTestHelper helper) {
+		for (int z = 0; z < 8; z++)
+			helper.setBlock(new BlockPos(1, 1, z), Blocks.STONE);
+		var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 2, 6));
+		Player player = engineer(helper);
+		check(helper, Puzzles.start(player, PuzzleType.PIPES, Size.SMALL), "did not start");
+		check(helper, displays(helper, player) >= 11, "virtual parts: " + displays(helper, player));
+		PipeSession session = (PipeSession) Puzzles.session(player);
+		for (int cell : session.pipes.path)
+			for (int i = 0; i < 4 && Puzzles.session(player) != null
+				&& session.pipes.turns[cell] != session.pipes.solution[cell]; i++) {
+				int before = session.pipes.turns[cell];
+				Aim.cell(player, cell);
+				check(helper, session.pipes.turns[cell] == (before + 1) % 4, "the click missed cell " + cell);
+			}
+		check(helper, Puzzles.session(player) == null, "not solved");
+		check(helper, Puzzles.cooldownTicks(player) > 0, "no cooldown");
+		check(helper, !Puzzles.start(player), "started during the cooldown");
+		helper.runAfterDelay(30, () -> {
+			check(helper, cow.getHealth() <= cow.getMaxHealth() - 7, "cow health " + cow.getHealth());
+			check(helper, Flight.inFlight() == 0, "still flying");
+			check(helper, displays(helper, player) == 0, "parts left behind");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(template = "empty")
+	public static void demolishNeedsTheSneakingWrench(GameTestHelper helper) {
+		Player player = engineer(helper);
+		check(helper, Puzzles.start(player, PuzzleType.DEMOLISH, Size.MEDIUM), "did not start");
+		DemolishSession session = (DemolishSession) Puzzles.session(player);
+		check(helper, session.machines.size() == 7, "machines " + session.machines.size());
+		var first = session.machines.get(0);
+		Aim.click(player, first.u, first.v, false);
+		check(helper, first.standing(), "broke without sneaking");
+		Aim.click(player, first.u, first.v, true);
+		check(helper, !first.standing(), "still standing");
+		session.disturb(player.getRandom());
+		check(helper, first.standing(), "did not come back");
+		for (var machine : session.machines)
+			Aim.click(player, machine.u, machine.v, true);
+		check(helper, Puzzles.session(player) == null && Flight.inFlight() > 0, "not launched");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void speedHasToBeLetGoOnTarget(GameTestHelper helper) {
+		Player player = engineer(helper);
+		check(helper, Puzzles.start(player, PuzzleType.SPEED, Size.SMALL), "did not start");
+		SpeedSession session = (SpeedSession) Puzzles.session(player);
+		Aim.click(player, 0, 0, false);
+		helper.runAfterDelay(90, () -> { // as long as a full sweep takes
+			int wrong = 0, right = 0;
+			while (Math.abs(SpeedSession.gauge(wrong, Size.SMALL.rate) - session.target()) <= 20)
+				wrong++;
+			while (Math.abs(SpeedSession.gauge(right, Size.SMALL.rate) - session.target()) > Size.SMALL.tolerance)
+				right++;
+			Puzzles.release(player, wrong);
+			check(helper, Puzzles.session(player) != null, "solved off target");
+			Aim.click(player, 0, 0, false);
+			int held = right;
+			helper.runAfterDelay(90, () -> {
+				Puzzles.release(player, held);
+				check(helper, Puzzles.session(player) == null, "not solved at " + held);
+				helper.succeed();
+			});
+		});
+	}
+
+	@GameTest(template = "empty")
+	public static void threeHitsFromAnotherPlayerShakeIt(GameTestHelper helper) {
+		Player player = engineer(helper);
+		Player other = helper.makeMockSurvivalPlayer();
+		check(helper, Puzzles.start(player, PuzzleType.PIPES, Size.LARGE), "did not start");
+		PipeSession session = (PipeSession) Puzzles.session(player);
+		int[] before = session.pipes.turns.clone();
+		for (int hit = 1; hit <= 3; hit++) {
+			player.invulnerableTime = 0;
+			player.hurt(helper.getLevel().damageSources().playerAttack(other), 1f);
+			check(helper, session.disturbed == (hit == 3 ? 1 : 0), "after hit " + hit + ": " + session.disturbed);
+		}
+		check(helper, !Arrays.equals(before, session.pipes.turns), "no piece turned");
+		Puzzles.fail(player);
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void runningOutOfTimeFails(GameTestHelper helper) {
+		Player player = engineer(helper);
+		check(helper, Puzzles.start(player, PuzzleType.DEMOLISH, Size.SMALL), "did not start");
+		for (int i = 0; i < Size.SMALL.demolishSeconds * 20; i++)
+			Puzzles.tick(player);
+		check(helper, Puzzles.session(player) == null, "still running");
+		check(helper, displays(helper, player) == 0, "parts left behind");
+		check(helper, Puzzles.cooldownTicks(player) > 0, "no cooldown");
+		helper.succeed();
+	}
+}

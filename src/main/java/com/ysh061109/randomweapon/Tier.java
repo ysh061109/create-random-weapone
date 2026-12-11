@@ -28,9 +28,10 @@ public enum Tier {
 		if (isDud(id))
 			return LEGENDARY;
 		return switch (id.getPath()) {
-			case "wrench" -> LEGENDARY;
-			case "blaze_cake", "golden_carrot" -> EPIC;
-			case "pumpkin_pie", "cake", "chocolate_glazed_berries", "pufferfish", "chorus_fruit" -> RARE;
+			// the strongest: 8 damage or more, and the pufferfish's poison
+			case "wrench", "blaze_cake", "golden_carrot", "pufferfish", "cake", "melon" -> LEGENDARY;
+			case "pumpkin_pie", "cabbage", "honeyed_apple", "apple_pie", "chocolate_pie", "sweet_berry_cheesecake" -> EPIC;
+			case "pumpkin", "chocolate_glazed_berries", "chorus_fruit", "suspicious_stew", "poisonous_potato" -> RARE;
 			default -> COMMON;
 		};
 	}

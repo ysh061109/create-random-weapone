@@ -25,7 +25,7 @@
   "randomweapon.config.category.display": "Screen & sound",
   "randomweapon.config.remote": "These are your files. On a server, the server's settings apply.",
   "randomweapon.config.interval": "Time until the next roll",
-  "randomweapon.config.interval.desc": "Seconds between rolls.",
+  "randomweapon.config.interval.desc": "Time from a prize to the next spin. It stands still while the reels turn.",
   "randomweapon.config.wrench": "Wrench chance",
   "randomweapon.config.wrench.desc": "Chance of a Sharpness V wrench.",
   "randomweapon.config.blocks": "Free shots place blocks",
@@ -48,5 +48,6 @@
   "randomweapon.chip.busy": "The enchant roulette is still spinning",
   "randomweapon.config.respins": "Most respins",
   "randomweapon.config.respins.desc": "How often the reels may miss before they match. 0 always matches at once.",
-  "randomweapon.hud.congrats": "CONGRATS!"
+  "randomweapon.hud.congrats": "CONGRATS!",
+  "itemGroup.randomweapon": "Random Ammo Roulette"
 }

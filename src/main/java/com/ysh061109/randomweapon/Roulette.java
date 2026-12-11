@@ -111,9 +111,9 @@ public final class Roulette {
 				Tier.of(winner).ordinal(), ticket));
 	}
 
-	/** From a prize to the next spin: the interval is counted to the end of an instant match. */
+	/** From a prize to the next spin. It does not run while the reels are turning. */
 	private static int waitTicks() {
-		return Math.max(1, Config.INTERVAL_SECONDS.get() * 20 - SPIN_TICKS);
+		return Config.INTERVAL_SECONDS.get() * 20;
 	}
 
 	private static boolean carriesRouletteItem(Player player) {

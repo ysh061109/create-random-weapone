@@ -1,0 +1,264 @@
+package com.ysh061109.wrenchpuzzle;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import com.ysh061109.wrenchpuzzle.net.Network;
+import com.ysh061109.wrenchpuzzle.net.StatePacket;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** Who is solving what, and the rules around it. */
+@Mod.EventBusSubscriber(modid = WrenchPuzzle.ID)
+public final class Puzzles {
+	private static final String SIZE_KEY = "WrenchPuzzleSize";
+	private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+	private static final Map<UUID, Long> COOLDOWN_UNTIL = new HashMap<>();
+
+	private Puzzles() {}
+
+	private static boolean is(ItemStack stack, String... ids) {
+		ResourceLocation key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+		for (String id : ids)
+			if (key.toString().equals(id))
+				return true;
+		return false;
+	}
+
+	public static boolean isWrench(ItemStack stack) {
+		return is(stack, "create:wrench");
+	}
+
+	/** At least one gearbox and one shaft; they are only needed, never used up. */
+	public static boolean hasMaterials(Player player) {
+		Inventory inventory = player.getInventory();
+		boolean gearbox = false, shaft = false;
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			ItemStack stack = inventory.getItem(i);
+			gearbox |= is(stack, "create:gearbox", "create:vertical_gearbox");
+			shaft |= is(stack, "create:shaft");
+		}
+		return gearbox && shaft;
+	}
+
+	public static Session session(Player player) {
+		return SESSIONS.get(player.getUUID());
+	}
+
+	public static Size size(Player player) {
+		return Size.values()[Math.floorMod(player.getPersistentData().getInt(SIZE_KEY), Size.values().length)];
+	}
+
+	public static long cooldownTicks(Player player) {
+		return Math.max(0, COOLDOWN_UNTIL.getOrDefault(player.getUUID(), 0L) - player.level().getGameTime());
+	}
+
+	public static void resetCooldown(Player player) {
+		COOLDOWN_UNTIL.remove(player.getUUID());
+	}
+
+	/** The skill: a random puzzle appears in front of the player. */
+	public static boolean start(Player player) {
+		return start(player, PuzzleType.values()[player.getRandom().nextInt(PuzzleType.values().length)], size(player));
+	}
+
+	public static boolean start(Player player, PuzzleType type, Size size) {
+		if (SESSIONS.containsKey(player.getUUID()) || !isWrench(player.getMainHandItem()))
+			return false;
+		long wait = cooldownTicks(player);
+		if (wait > 0) {
+			say(player, Component.translatable("wrenchpuzzle.cooldown", (wait + 19) / 20).withStyle(ChatFormatting.RED));
+			return false;
+		}
+		if (!hasMaterials(player)) {
+			say(player, Component.translatable("wrenchpuzzle.materials").withStyle(ChatFormatting.RED));
+			return false;
+		}
+		// 2.4 blocks ahead, closer if there is a wall
+		Plane flat = Plane.facing(Vec3.ZERO, player.getYRot());
+		Vec3 eye = player.getEyePosition().add(0, -0.1, 0);
+		HitResult wall = player.level().clip(new net.minecraft.world.level.ClipContext(eye,
+			eye.add(flat.forward().scale(2.9)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+			net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+		double distance = wall.getType() == HitResult.Type.MISS ? 2.4
+			: Math.max(1.1, wall.getLocation().distanceTo(eye) - 0.5);
+		Plane plane = Plane.facing(eye.add(flat.forward().scale(distance)), player.getYRot());
+
+		Session session = switch (type) {
+			case PIPES -> new PipeSession(player, size, plane);
+			case DEMOLISH -> new DemolishSession(player, size, plane);
+			case SPEED -> new SpeedSession(player, size, plane);
+		};
+		SESSIONS.put(player.getUUID(), session);
+		play(player, SoundEvents.PISTON_EXTEND, 1.2f);
+		send(session, StatePacket.RUNNING);
+		return true;
+	}
+
+	/** A use-key press while solving; the angles are the ones the player saw when pressing. */
+	public static void click(Player player, float yRot, float xRot, boolean sneaking) {
+		Session session = session(player);
+		if (session == null)
+			return;
+		double[] aim = session.plane.aim(player.getEyePosition(), Vec3.directionFromRotation(xRot, yRot));
+		if (aim != null && session.click(aim[0], aim[1], sneaking))
+			changed(session);
+	}
+
+	public static void release(Player player, int heldTicks) {
+		Session session = session(player);
+		if (session != null && session.release(heldTicks))
+			changed(session);
+	}
+
+	private static void changed(Session session) {
+		if (session.solved())
+			succeed(session);
+		else
+			send(session, StatePacket.RUNNING);
+	}
+
+	private static void succeed(Session session) {
+		Player player = session.player;
+		List<Part> contraption = session.contraption();
+		end(session, StatePacket.SUCCESS, Config.COOLDOWN_SECONDS.get());
+		play(player, SoundEvents.PLAYER_LEVELUP, 1.5f);
+		Flight.launch(player, session.size.damage(), contraption);
+	}
+
+	public static void fail(Player player) {
+		Session session = session(player);
+		if (session == null)
+			return;
+		end(session, StatePacket.FAIL, Config.FAIL_COOLDOWN_SECONDS.get());
+		play(player, SoundEvents.ANVIL_LAND, 0.6f);
+	}
+
+	private static void end(Session session, int phase, int cooldownSeconds) {
+		SESSIONS.remove(session.player.getUUID());
+		session.close();
+		COOLDOWN_UNTIL.put(session.player.getUUID(), session.level.getGameTime() + cooldownSeconds * 20L);
+		send(session, phase);
+	}
+
+	/** One hit by another player; enough of them mess the puzzle up. */
+	public static void hit(Player player) {
+		Session session = session(player);
+		if (session == null)
+			return;
+		if (++session.hits >= Config.HITS_TO_DISTURB.get()) {
+			session.hits = 0;
+			session.disturbed++;
+			session.disturb(player.getRandom());
+			play(player, SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, 1.4f);
+			say(player, Component.translatable("wrenchpuzzle.disturbed").withStyle(ChatFormatting.RED));
+		}
+		send(session, StatePacket.RUNNING);
+	}
+
+	public static void tick(Player player) {
+		Session session = session(player);
+		if (session == null)
+			return;
+		if (!player.isAlive() || player.isSpectator() || !isWrench(player.getMainHandItem())
+			|| player.level() != session.level || player.position().distanceToSqr(session.anchor) > 16
+			|| --session.ticksLeft <= 0) {
+			fail(player);
+			return;
+		}
+		session.tick();
+	}
+
+	private static void send(Session session, int phase) {
+		if (session.player instanceof ServerPlayer player)
+			Network.sendTo(player, new StatePacket(phase, session.type().ordinal(), session.size.ordinal(),
+				session.ticksLeft, session.ticksTotal, session.hits, Config.HITS_TO_DISTURB.get(), session.round(),
+				session.rounds(), session.target(), session.size.tolerance, session.size.rate,
+				(int) cooldownTicks(player)));
+	}
+
+	private static void say(Player player, Component message) {
+		player.displayClientMessage(message, true);
+	}
+
+	private static void play(Player player, net.minecraft.sounds.SoundEvent sound, float pitch) {
+		player.level().playSound(null, player.blockPosition(), sound, SoundSource.PLAYERS, 0.8f, pitch);
+	}
+
+	// ------------------------------------------------------------------ events
+
+	/** Right click with the wrench at nothing in reach: start. Sneaking: change the size. */
+	@SubscribeEvent
+	public static void onUse(PlayerInteractEvent.RightClickItem event) {
+		Player player = event.getEntity();
+		if (player.level().isClientSide || event.getHand() != InteractionHand.MAIN_HAND
+			|| !isWrench(event.getItemStack()) || player.isSpectator()
+			|| player.pick(player.isCreative() ? 5 : 4.5, 1f, false).getType() != HitResult.Type.MISS)
+			return;
+		if (player.isShiftKeyDown()) {
+			Size next = size(player).next();
+			player.getPersistentData().putInt(SIZE_KEY, next.ordinal());
+			say(player, Component.translatable("wrenchpuzzle.size", Component.translatable(
+				"wrenchpuzzle.size." + next.ordinal()), next.grid, (int) next.damage() / 2));
+			play(player, SoundEvents.LEVER_CLICK, 0.8f + 0.2f * next.ordinal());
+		} else if (!start(player)) {
+			return;
+		}
+		event.setCancellationResult(InteractionResult.SUCCESS);
+		event.setCanceled(true);
+	}
+
+	@SubscribeEvent
+	public static void onHurt(LivingHurtEvent event) {
+		if (event.getEntity() instanceof Player player && !player.level().isClientSide
+			&& event.getSource().getEntity() instanceof Player attacker && attacker != player && event.getAmount() > 0)
+			hit(player);
+	}
+
+	@SubscribeEvent
+	public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+		if (event.phase == TickEvent.Phase.END && !event.player.level().isClientSide)
+			tick(event.player);
+	}
+
+	@SubscribeEvent
+	public static void onServerTick(TickEvent.ServerTickEvent event) {
+		if (event.phase == TickEvent.Phase.END)
+			Flight.tickAll();
+	}
+
+	@SubscribeEvent
+	public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+		fail(event.getEntity());
+	}
+
+	@SubscribeEvent
+	public static void onStopping(ServerStoppingEvent event) {
+		SESSIONS.values().forEach(Session::close);
+		SESSIONS.clear();
+		COOLDOWN_UNTIL.clear();
+		Flight.clear();
+	}
+}

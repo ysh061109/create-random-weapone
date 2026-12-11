@@ -1,0 +1,54 @@
+name: wrench-puzzle
+
+on:
+  push:
+    branches: [main]
+    paths: ["wrench-puzzle/**", ".github/workflows/puzzle.yml", "!wrench-puzzle/dist/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build jar
+        run: |
+          mkdir -p out
+          ./gradlew -p wrench-puzzle build 2>&1 | tee out/build.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Game tests (real Forge server with Create)
+        run: |
+          ./gradlew -p wrench-puzzle runGameTestServer 2>&1 | tee out/gametest.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Screenshot the puzzles in a world
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+          mkdir -p wrench-puzzle/run
+          printf 'onboardAccessibility:false\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:4\nlang:ko_kr\nguiScale:2\nfullscreen:false\n' > wrench-puzzle/run/options.txt
+          timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -p wrench-puzzle runShots 2>&1 | tee out/client.log
+
+      - name: Publish results
+        if: always()
+        run: |
+          mkdir -p out/jar out/shots
+          cp wrench-puzzle/build/libs/*.jar out/jar/ 2>/dev/null || true
+          cp wrench-puzzle/run/screenshots/*.png out/shots/ 2>/dev/null || true
+          cd out
+          echo "${{ github.sha }} ${{ job.status }}" > status.txt
+          git init -q -b ci-output-puzzle
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "ci: ${{ github.sha }} ${{ job.status }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-output-puzzle

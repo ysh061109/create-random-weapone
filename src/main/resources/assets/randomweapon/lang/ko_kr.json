@@ -25,7 +25,7 @@
   "randomweapon.config.category.display": "화면·소리",
   "randomweapon.config.remote": "서버에서는 서버의 설정이 적용됩니다. 여기 값은 내 컴퓨터에만 저장됩니다.",
   "randomweapon.config.interval": "다음 룰렛 시간",
-  "randomweapon.config.interval.desc": "룰렛이 돌아가는 간격입니다.",
+  "randomweapon.config.interval.desc": "지급부터 다음 룰렛까지의 시간입니다. 룰렛이 도는 동안은 멈춥니다.",
   "randomweapon.config.wrench": "렌치 확률",
   "randomweapon.config.wrench.desc": "날카로움 V 렌치가 나올 확률입니다.",
   "randomweapon.config.blocks": "블록 탄 설치",
@@ -48,5 +48,6 @@
   "randomweapon.chip.busy": "인챈트 룰렛이 아직 돌아가는 중입니다",
   "randomweapon.config.respins": "최대 다시 돌리기",
   "randomweapon.config.respins.desc": "세 칸이 안 맞을 때 다시 돌리는 최대 횟수입니다. 0이면 항상 바로 일치합니다.",
-  "randomweapon.hud.congrats": "축하합니다!"
+  "randomweapon.hud.congrats": "축하합니다!",
+  "itemGroup.randomweapon": "랜덤 탄약 룰렛"
 }

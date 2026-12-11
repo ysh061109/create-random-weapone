@@ -22,15 +22,13 @@ final class Fx {
 	}
 
 	private static final Random RANDOM = new Random();
-	private static final List<P> LIST = new ArrayList<>();
+	private final List<P> list = new ArrayList<>();
 
-	private Fx() {}
-
-	static void clear() {
-		LIST.clear();
+	void clear() {
+		list.clear();
 	}
 
-	private static P add(Kind kind, float x, float y, float vx, float vy, int life, int color) {
+	private P add(Kind kind, float x, float y, float vx, float vy, int life, int color) {
 		P p = new P();
 		p.kind = kind;
 		p.x = x;
@@ -40,11 +38,11 @@ final class Fx {
 		p.life = life;
 		p.color = color;
 		p.spin = RANDOM.nextFloat() * 6.28f;
-		LIST.add(p);
+		list.add(p);
 		return p;
 	}
 
-	static void sparks(float x, float y, int count, int color) {
+	void sparks(float x, float y, int count, int color) {
 		for (int i = 0; i < count; i++) {
 			double angle = RANDOM.nextDouble() * Math.PI * 2;
 			float speed = 2f + RANDOM.nextFloat() * 6f;
@@ -54,29 +52,29 @@ final class Fx {
 	}
 
 	/** Coins spraying up and falling back down. */
-	static void coins(float x, float y, int count) {
+	void coins(float x, float y, int count) {
 		for (int i = 0; i < count; i++)
 			add(Kind.COIN, x + RANDOM.nextInt(40) - 20, y, (RANDOM.nextFloat() - 0.5f) * 11f,
 				-4f - RANDOM.nextFloat() * 7f, 30 + RANDOM.nextInt(20), 0xFFFFC83D);
 	}
 
-	static void confetti(float halfWidth, int count) {
+	void confetti(float halfWidth, int count) {
 		for (int i = 0; i < count; i++)
 			add(Kind.CONFETTI, (RANDOM.nextFloat() * 2 - 1) * halfWidth, -20 - RANDOM.nextInt(70),
 				(RANDOM.nextFloat() - 0.5f) * 3f, RANDOM.nextFloat() * 2f, 40 + RANDOM.nextInt(25),
 				0xFF000000 | Mth.hsvToRgb(RANDOM.nextFloat(), 0.8f, 1f));
 	}
 
-	static void star(float x, float y, int color) {
+	void star(float x, float y, int color) {
 		add(Kind.STAR, x, y, 0, 0, 8 + RANDOM.nextInt(6), color);
 	}
 
-	static void ring(float x, float y, int color) {
+	void ring(float x, float y, int color) {
 		add(Kind.RING, x, y, 0, 0, 12, color);
 	}
 
-	static void tick() {
-		for (Iterator<P> it = LIST.iterator(); it.hasNext(); ) {
+	void tick() {
+		for (Iterator<P> it = list.iterator(); it.hasNext(); ) {
 			P p = it.next();
 			p.x += p.vx;
 			p.y += p.vy;
@@ -91,9 +89,9 @@ final class Fx {
 		}
 	}
 
-	static void render(GuiGraphics g, float partial) {
+	void render(GuiGraphics g, float partial) {
 		PoseStack pose = g.pose();
-		for (P p : LIST) {
+		for (P p : list) {
 			float age = p.age + partial;
 			pose.pushPose();
 			pose.translate(p.x + p.vx * partial, p.y + p.vy * partial, 0);

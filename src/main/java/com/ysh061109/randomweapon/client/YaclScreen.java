@@ -44,7 +44,7 @@ public final class YaclScreen {
 			.name(text("category.rules"));
 		if (mc.level != null && !mc.hasSingleplayerServer())
 			rules.option(LabelOption.create(text("remote")));
-		rules.option(slider("interval", 15, 4, 120, "%s초", Config.INTERVAL_SECONDS::get, Config.INTERVAL_SECONDS::set))
+		rules.option(slider("interval", 30, 4, 120, "%s초", Config.INTERVAL_SECONDS::get, Config.INTERVAL_SECONDS::set))
 			.option(slider("wrench", 10, 0, 100, "%s%%", () -> (int) Math.round(Config.WRENCH_CHANCE.get() * 100),
 				value -> Config.WRENCH_CHANCE.set(value / 100.0)))
 			.option(toggle("blocks", false, Config.FREE_SHOTS_PLACE_BLOCKS::get, Config.FREE_SHOTS_PLACE_BLOCKS::set));

@@ -4,13 +4,14 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -47,19 +48,26 @@ public final class Items {
 			}
 		});
 
+	private static final DeferredRegister<CreativeModeTab> TABS =
+		DeferredRegister.create(Registries.CREATIVE_MODE_TAB, RandomWeapon.ID);
+
+	static {
+		TABS.register("main", () -> CreativeModeTab.builder()
+			.title(Component.translatable("itemGroup.randomweapon"))
+			.icon(() -> new ItemStack(ENCHANT_CHIP.get()))
+			.displayItems((parameters, output) -> {
+				output.accept(ForgeRegistries.ITEMS.getValue(new ResourceLocation("create", "potato_cannon")));
+				output.accept(ENCHANT_CHIP.get());
+				output.accept(JACKPOT_TICKET.get());
+				output.accept(AMMO_MAGNET.get());
+			})
+			.build());
+	}
+
 	private Items() {}
 
 	public static void register(IEventBus bus) {
 		REGISTRY.register(bus);
-		bus.addListener(Items::addToTabs);
-	}
-
-	private static void addToTabs(BuildCreativeModeTabContentsEvent event) {
-		if (event.getTabKey() == CreativeModeTabs.COMBAT || event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES)
-		{
-			event.accept(ENCHANT_CHIP);
-			event.accept(AMMO_MAGNET);
-			event.accept(JACKPOT_TICKET);
-		}
+		TABS.register(bus);
 	}
 }

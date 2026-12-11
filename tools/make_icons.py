@@ -215,16 +215,6 @@ def gem(img, x, y, s):
           (235, 255, 240), outline=0)
 
 
-def looting(level):
-    back, front = blank(), blank()
-    glow(back, 40, 28, 26 + level * 2, TIERS[level - 1][0], 0.8)
-    for x, y, s in [(50, 17, 8), (14, 49, 7), (18, 15, 6)][:level]:
-        gem(front, x, y, s)
-    for i in range(level + 1):
-        sparkle(front, *[(34, 7), (58, 36), (6, 28), (31, 58)][i], 5, (255, 190, 30))
-    return back, front
-
-
 def multishot(level):
     """Three beams fanning out of the muzzle."""
     back, front = blank(), blank()
@@ -247,7 +237,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 for old in OUT.glob("*.png"):
     old.unlink()
 sheet = []
-for name, make, levels in (("power", power, 5), ("punch", punch, 2), ("flame", flame, 1), ("looting", looting, 3),
+for name, make, levels in (("power", power, 5), ("punch", punch, 2), ("flame", flame, 1), 
                            ("potato_recovery", potato_recovery, 3), ("multishot", multishot, 1)):
     for level in range(1, levels + 1):
         back, front = make(level)
@@ -277,3 +267,51 @@ for x in (3, 7, 11):
 for x in (0, 15):  # the punched notches
     d.rectangle([x, 7, x, 8], fill=(0, 0, 0, 0))
 ticket.save(OUT.parent.parent / "item/jackpot_ticket.png", optimize=True)
+
+
+def logo():
+    """The mod list picture: a little slot machine showing three kinds of ammo (all original art)."""
+    img = Image.new("RGBA", (1024, 1024), (30, 8, 36, 255))
+    d = ImageDraw.Draw(img)
+    for i in range(24):  # rays
+        a, b = i * math.tau / 24, i * math.tau / 24 + math.tau / 48
+        d.polygon([(512, 560), (512 + 900 * math.cos(a), 560 + 900 * math.sin(a)),
+                   (512 + 900 * math.cos(b), 560 + 900 * math.sin(b))], fill=(74, 20, 86, 255))
+    d.rounded_rectangle([70, 270, 900, 850], 70, fill=(255, 205, 70, 255), outline=INK, width=18)
+    d.rounded_rectangle([108, 308, 862, 812], 46, fill=(142, 24, 48, 255), outline=INK, width=10)
+    d.rounded_rectangle([170, 90, 800, 300], 50, fill=(74, 10, 90, 255), outline=(255, 205, 70, 255), width=22)
+    for x in range(220, 781, 80):
+        for y in (118, 272):
+            d.ellipse([x - 17, y - 17, x + 17, y + 17], fill=(255, 246, 176, 255))
+    for x in (278, 485, 692):  # sevens-like stars on the sign
+        points = []
+        for k in range(10):
+            r, a = (68 if k % 2 == 0 else 30), -math.pi / 2 + k * math.pi / 5
+            points.append((x + r * math.cos(a), 198 + r * math.sin(a)))
+        d.polygon(points, fill=(255, 200, 40, 255), outline=INK, width=8)
+    for x in (140, 383, 626):
+        d.rounded_rectangle([x, 380, x + 204, 720], 24, fill=(255, 250, 232, 255), outline=INK, width=12)
+    # carrot
+    d.polygon([(190, 520), (290, 520), (262, 650), (236, 678), (214, 640)], fill=(240, 130, 30, 255), outline=INK, width=10)
+    for dx in (-45, 0, 45):
+        d.polygon([(240, 528), (240 + dx - 18, 440), (240 + dx + 18, 432)], fill=(60, 170, 60, 255), outline=INK, width=8)
+    # golden apple
+    d.ellipse([418, 480, 552, 640], fill=(255, 200, 40, 255), outline=INK, width=10)
+    d.rectangle([477, 440, 495, 500], fill=(120, 70, 20, 255))
+    d.ellipse([445, 508, 482, 548], fill=(255, 246, 180, 255))
+    # cabbage
+    d.ellipse([652, 478, 806, 640], fill=(70, 170, 70, 255), outline=INK, width=10)
+    d.ellipse([686, 505, 782, 610], fill=(150, 220, 110, 255), outline=(40, 120, 50, 255), width=8)
+    d.arc([700, 520, 760, 590], 200, 20, fill=(40, 120, 50, 255), width=9)
+    # lever
+    d.rectangle([932, 330, 960, 640], fill=(210, 210, 220, 255), outline=INK, width=6)
+    d.rounded_rectangle([890, 590, 975, 680], 16, fill=(255, 205, 70, 255), outline=INK, width=10)
+    d.ellipse([885, 230, 1008, 353], fill=(220, 30, 50, 255), outline=INK, width=12)
+    d.ellipse([910, 250, 945, 285], fill=(255, 200, 200, 255))
+    for x, y, r in ((190, 900, 52), (330, 940, 40), (700, 925, 56), (840, 890, 36)):  # coins
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 200, 40, 255), outline=INK, width=10)
+        d.rectangle([x - 8, y - r + 20, x + 8, y + r - 20], fill=(255, 240, 160, 255))
+    img.resize((256, 256), Image.LANCZOS).save(OUT.parents[4] / "randomweapon_logo.png", optimize=True)
+
+
+logo()

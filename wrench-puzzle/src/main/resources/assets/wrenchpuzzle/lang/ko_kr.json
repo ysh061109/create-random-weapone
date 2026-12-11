@@ -1,0 +1,20 @@
+{
+  "wrenchpuzzle.pipes": "축·기어박스 연결",
+  "wrenchpuzzle.pipes.how": "우클릭으로 돌려 모터에서 톱니까지 잇기",
+  "wrenchpuzzle.demolish": "기계 해체",
+  "wrenchpuzzle.demolish.how": "Shift+우클릭으로 전부 부수기",
+  "wrenchpuzzle.speed": "회전 속도 맞추기",
+  "wrenchpuzzle.speed.how": "제어기를 꾹 눌렀다가 목표에서 떼기",
+  "wrenchpuzzle.speed.target": "목표 %s RPM  |  현재 %s  (%s/%s)",
+  "wrenchpuzzle.hits": "방해 %s/%s",
+  "wrenchpuzzle.time": "%s초",
+  "wrenchpuzzle.success": "조립 완료! 발사!",
+  "wrenchpuzzle.fail": "조립 실패",
+  "wrenchpuzzle.cooldown": "쿨타임 %s초",
+  "wrenchpuzzle.materials": "인벤토리에 기어박스와 축이 있어야 합니다",
+  "wrenchpuzzle.disturbed": "맞아서 장치가 흐트러졌습니다!",
+  "wrenchpuzzle.size": "퍼즐 크기: %1$s (%2$s×%2$s, 피해 하트 %3$s칸)",
+  "wrenchpuzzle.size.0": "작게",
+  "wrenchpuzzle.size.1": "보통",
+  "wrenchpuzzle.size.2": "크게"
+}

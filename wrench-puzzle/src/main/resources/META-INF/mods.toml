@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="wrenchpuzzle"
+version="${version}"
+displayName="렌치 퍼즐 공격"
+authors="ysh061109"
+description='''
+Solve a quick virtual puzzle with the Create wrench, then launch what you built at your enemy.
+'''
+
+[[dependencies.wrenchpuzzle]]
+modId="forge"
+mandatory=true
+versionRange="[47.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.wrenchpuzzle]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.wrenchpuzzle]]
+modId="create"
+mandatory=true
+versionRange="[6.0.0,6.1.0)"
+ordering="AFTER"
+side="BOTH"

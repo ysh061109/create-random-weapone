@@ -1,10 +1,14 @@
 # 랜덤 탄약 룰렛 (1.20.1 Forge)
 
-Create의 **감자포**가 15초마다 랜덤한 탄으로 바뀌는 모드입니다. 화면 위에 슬롯머신이 내려와 레버, 릴, 당첨 효과음과 함께 결과를 보여줍니다.
+Create의 **감자포**가 30초마다 랜덤한 탄으로 바뀌는 모드입니다. 화면 위에 슬롯머신이 내려와 레버, 릴, 당첨 효과음과 함께 결과를 보여줍니다.
 
 ## 설치
 Minecraft 1.20.1 + Forge 47 + [Create 6.0.x](https://modrinth.com/mod/create) 에서 `dist/`의 jar를 `mods` 폴더에 넣으세요.
 멀티플레이는 서버와 클라이언트 모두 필요합니다. 양배추·토마토는 [Farmer's Delight](https://modrinth.com/mod/farmers-delight)가 있을 때만 나옵니다.
+
+크리에이티브에서는 **랜덤 탄약 룰렛** 탭에 감자포와 이 모드의 아이템이 모여 있습니다.
+30초는 탄을 받은 뒤부터 세며, 룰렛이 도는 동안에는 흐르지 않습니다. 탄약 룰렛은 화면 왼쪽, 인챈트 룰렛은 오른쪽에 뜹니다.
+블레이즈 케이크, 황금 당근, 복어, 케이크, 수박 블록, 렌치는 잭팟 연출입니다.
 
 ## 설정 메뉴
 [YetAnotherConfigLib](https://modrinth.com/mod/yacl) (1.20.1 Forge)를 함께 설치하면 모드 목록 → 랜덤 탄약 룰렛 → 설정에서
@@ -16,7 +20,7 @@ Minecraft 1.20.1 + Forge 47 + [Create 6.0.x](https://modrinth.com/mod/create) �
 **룰렛 확정권**(금 주괴 4 + 다이아몬드 1, 십자 모양)을 지니면 1개를 써서 첫 번에 세 칸이 일치합니다. 인챈트 룰렛도 같습니다.
 
 ## 인챈트 룰렛 칩
-금 주괴 2 + 청금석 2 + 감자 1 (십자 모양) → 2개. 감자포를 가진 채 우클릭하면 힘, 밀어내기, 화염, 약탈, 감자 회수, 다중 발사 중
+금 주괴 2 + 청금석 2 + 감자 1 (십자 모양) → 2개. 감자포를 가진 채 우클릭하면 힘, 밀어내기, 화염, 감자 회수, 다중 발사 중
 하나가 붙거나 한 단계 이상 오릅니다. 릴에는 인챈트와 단계별 그림이 돌아갑니다 (`tools/make_icons.py`).
 
 ## 탄 수와 자석
@@ -34,12 +38,12 @@ Create의 황금 사과와 효과가 부여된 황금 사과도 피해 없이 �
 위의 약한 탄과 버프 탄이 걸리면 슬롯머신이 잭팟급 효과와 함께 "축하합니다!"를 띄웁니다.
 
 ## 동작
-- 감자포를 가지고 있으면 15초마다 룰렛이 돌아갑니다. 탄이 인벤토리에 없어도, 몇 번을 쏴도 됩니다.
+- 감자포를 가지고 있으면 30초마다 룰렛이 돌아갑니다. 탄이 인벤토리에 없어도, 몇 번을 쏴도 됩니다.
 - 10% 확률로 감자포 대신 **날카로움 V 렌치**가 나옵니다. 다음 룰렛에서 원래 감자포(인챈트·이름·내구도 유지)로 돌아옵니다.
 - 일반 렌치는 영향을 받지 않습니다. 감자포를 안 가지고 있으면 타이머가 멈춥니다.
 - 감자포 내구도는 원래대로 닳습니다 (구리 백탱크를 입으면 아낄 수 있습니다).
 - 주의: 감자 회수 인챈트는 룰렛으로 받은 탄도 아이템으로 돌려줘서 아이템이 늘어납니다. 원치 않으면 설정에서 끄세요.
 
 ## 설정 파일
-`config/randomweapon-common.toml`: `intervalSeconds`, `wrenchChance`, `disabledAmmo`, `disabledEnchants`, `freeShotsPlaceBlocks`, `shotsPerRoll`, `magnetRange`, `maxRespins`.
+`config/randomweapon-common.toml`: `rollIntervalSeconds`, `wrenchChance`, `disabledAmmo`, `disabledEnchants`, `freeShotsPlaceBlocks`, `shotsPerRoll`, `magnetRange`, `maxRespins`.
 `config/randomweapon-client.toml`: `screenFlash`, `slotVolume`. 효과음은 `tools/make_sounds.py`로 직접 합성한 것입니다.

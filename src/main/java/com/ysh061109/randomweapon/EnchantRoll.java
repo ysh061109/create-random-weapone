@@ -30,7 +30,6 @@ public final class EnchantRoll {
 		option("minecraft:power", 5),
 		option("minecraft:punch", 2),
 		option("minecraft:flame", 1),
-		option("minecraft:looting", 3),
 		option("create:potato_recovery", 3),
 		option("minecraft:multishot", 1));
 

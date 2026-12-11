@@ -82,21 +82,30 @@ public final class RouletteHud {
 		return cannonIcon;
 	}
 
-	private static final Icon[][] STRIPS = new Icon[REELS][];
-	private static final int[] lastIndex = new int[REELS];
-	private static List<Icon> pool = List.of();
+	private final Icon[][] strips = new Icon[REELS][];
+	private final int[] lastIndex = new int[REELS];
+	private final Fx fx = new Fx();
+	private List<Icon> pool = List.of();
 	/** Three per spin, as decided by the server. */
-	private static List<Icon> stops = List.of();
-	private static int round, rounds, roundStart;
-	private static boolean ticket;
+	private List<Icon> stops = List.of();
+	private int round, rounds, roundStart;
+	private boolean ticket;
 
-	private static boolean active;
-	private static int age, spinTicks, intervalTicks, untilNext;
-	private static Icon result;
-	private static ItemStack current = ItemStack.EMPTY;
-	private static Tier tier = Tier.COMMON;
+	private boolean active;
+	private int age, spinTicks;
+	private Icon result;
+	private Tier tier = Tier.COMMON;
 	/** Name of the enchantment while the machine spins for one, otherwise null. */
-	private static Component enchant;
+	private Component enchant;
+	/** -1: the ammo machine stands left of the middle; 1: the enchant machine stands right of it. */
+	private final int side;
+
+	/** The two never cover each other. */
+	private static final RouletteHud AMMO = new RouletteHud(-1), ENCHANT = new RouletteHud(1);
+
+	// the little timer next to the hotbar
+	private static int intervalTicks, untilNext;
+	private static ItemStack current = ItemStack.EMPTY;
 
 	/** Set by the capture tool in CI so that it can step the animation frame by frame. */
 	public static boolean manual;
@@ -107,11 +116,17 @@ public final class RouletteHud {
 		void played(String name, float pitch, float volume);
 	}
 
-	private RouletteHud() {}
+	private RouletteHud(int side) {
+		this.side = side;
+	}
 
 	public static void start(SpinPacket packet) {
-		if (active && enchant == null && age < spinTicks)
-			current = result.item(); // an unfinished ammo spin is cut short: still show what it gave
+		(packet.isEnchant() ? ENCHANT : AMMO).begin(packet);
+	}
+
+	private void begin(SpinPacket packet) {
+		if (this == AMMO && active && age < spinTicks)
+			current = result.item(); // an unfinished spin is cut short: still show what it gave
 		pool = packet.items().stream().map(RouletteHud::icon).toList();
 		stops = packet.stops().stream().map(RouletteHud::icon).toList();
 		enchant = packet.label();
@@ -119,22 +134,22 @@ public final class RouletteHud {
 		tier = Tier.values()[Mth.clamp(packet.tier(), 0, Tier.values().length - 1)];
 		spinTicks = Math.max(10, packet.spinTicks());
 		ticket = packet.ticket();
-		if (!packet.isEnchant()) {
+		if (this == AMMO) {
 			intervalTicks = packet.intervalTicks();
-			untilNext = spinTicks + intervalTicks;
+			untilNext = intervalTicks;
 		}
 		age = 0;
 		round = 0;
 		rounds = stops.size() / REELS;
 		roundStart = 0;
 		active = true;
-		Fx.clear();
+		fx.clear();
 		buildStrips();
 		play(Sounds.LEVER, 1f, 1f);
 	}
 
 	/** Reel contents for the current spin; a respin starts from what the reel is showing. */
-	private static void buildStrips() {
+	private void buildStrips() {
 		for (int reel = 0; reel < REELS; reel++) {
 			int length = round == 0 ? 20 + reel * 10 : 10 + reel * 5;
 			Icon[] strip = new Icon[length + 3];
@@ -143,16 +158,16 @@ public final class RouletteHud {
 			if (round > 0)
 				strip[0] = stops.get((round - 1) * REELS + reel);
 			strip[length] = stops.get(round * REELS + reel);
-			STRIPS[reel] = strip;
+			strips[reel] = strip;
 			lastIndex[reel] = 0;
 		}
 	}
 
-	private static boolean lastRound() {
+	private boolean lastRound() {
 		return round == rounds - 1;
 	}
 
-	private static int roundTicks() {
+	private int roundTicks() {
 		return round == 0 ? Math.max(10, spinTicks - (rounds - 1) * Reels.RESPIN_TICKS) : Reels.RESPIN_TICKS;
 	}
 
@@ -182,10 +197,12 @@ public final class RouletteHud {
 	}
 
 	public static void reset() {
-		active = false;
+		for (RouletteHud machine : new RouletteHud[] {AMMO, ENCHANT}) {
+			machine.active = false;
+			machine.fx.clear();
+		}
 		current = ItemStack.EMPTY;
 		untilNext = 0;
-		Fx.clear();
 	}
 
 	// ------------------------------------------------------------------ logic (20 tps)
@@ -196,9 +213,15 @@ public final class RouletteHud {
 	}
 
 	public static void tick() {
-		if (untilNext > 0)
+		// the time to the next roll stands still while the reels are deciding
+		if (untilNext > 0 && !(AMMO.active && AMMO.age < AMMO.spinTicks))
 			untilNext--;
-		Fx.tick();
+		AMMO.step();
+		ENCHANT.step();
+	}
+
+	private void step() {
+		fx.tick();
 		if (!active)
 			return;
 		age++;
@@ -216,8 +239,8 @@ public final class RouletteHud {
 			if (local == stopAt) {
 				play(Sounds.STOP, 0.9f + reel * 0.12f, 1f);
 				float x = reelX(reel) + REEL_W / 2f;
-				Fx.sparks(x, REEL_CY + REEL_H / 2f, 14, GOLD);
-				Fx.coins(x, REEL_CY + 20, 3);
+				fx.sparks(x, REEL_CY + REEL_H / 2f, 14, GOLD);
+				fx.coins(x, REEL_CY + 20, 3);
 			}
 			int index = (int) position(reel, local);
 			if (local < stopAt && index != lastIndex[reel] && !clicked) {
@@ -231,10 +254,10 @@ public final class RouletteHud {
 			play(Sounds.RISER, Mth.clamp(1.05f / Math.max(0.2f, seconds), 0.6f, 1.8f), 0.9f);
 		}
 		if (age < spinTicks && age % 3 == 0)
-			Fx.star(RANDOM.nextInt(HALF_W * 2) - HALF_W, RANDOM.nextInt(BODY_BOTTOM), 0xFFFFF3A0);
+			fx.star(RANDOM.nextInt(HALF_W * 2) - HALF_W, RANDOM.nextInt(BODY_BOTTOM), 0xFFFFF3A0);
 
 		if (age == spinTicks) {
-			if (enchant == null)
+			if (this == AMMO)
 				current = result.item();
 			celebrate();
 		}
@@ -244,44 +267,44 @@ public final class RouletteHud {
 			active = false;
 	}
 
-	private static void celebrate() {
-		Fx.ring(0, REEL_CY, accent(age));
+	private void celebrate() {
+		fx.ring(0, REEL_CY, accent(age));
 		switch (tier) {
 			case LEGENDARY -> {
 				play(Sounds.JACKPOT, 1f, 1f);
-				Fx.sparks(0, REEL_CY, 110, GOLD);
-				Fx.coins(0, REEL_CY, 60);
-				Fx.confetti(HALF_W + 80, 110);
+				fx.sparks(0, REEL_CY, 110, GOLD);
+				fx.coins(0, REEL_CY, 60);
+				fx.confetti(HALF_W + 80, 110);
 			}
 			case EPIC -> {
 				play(Sounds.WIN_BIG, 1f, 1f);
-				Fx.sparks(0, REEL_CY, 70, tier.color);
-				Fx.coins(0, REEL_CY, 30);
-				Fx.confetti(HALF_W + 40, 55);
+				fx.sparks(0, REEL_CY, 70, tier.color);
+				fx.coins(0, REEL_CY, 30);
+				fx.confetti(HALF_W + 40, 55);
 			}
 			case RARE -> {
 				play(Sounds.WIN_BIG, 1.2f, 0.7f);
-				Fx.sparks(0, REEL_CY, 45, tier.color);
-				Fx.coins(0, REEL_CY, 16);
-				Fx.confetti(HALF_W, 25);
+				fx.sparks(0, REEL_CY, 45, tier.color);
+				fx.coins(0, REEL_CY, 16);
+				fx.confetti(HALF_W, 25);
 			}
 			default -> {
 				play(Sounds.WIN_SMALL, 1f, 0.9f);
-				Fx.sparks(0, REEL_CY, 26, tier.color);
-				Fx.coins(0, REEL_CY, 8);
+				fx.sparks(0, REEL_CY, 26, tier.color);
+				fx.coins(0, REEL_CY, 8);
 			}
 		}
 	}
 
-	private static void afterglow(int since) {
+	private void afterglow(int since) {
 		if (since % 2 == 0)
-			Fx.star(RANDOM.nextInt(HALF_W * 2 + 30) - HALF_W - 15, RANDOM.nextInt(BODY_BOTTOM + 10) - 5,
+			fx.star(RANDOM.nextInt(HALF_W * 2 + 30) - HALF_W - 15, RANDOM.nextInt(BODY_BOTTOM + 10) - 5,
 				accent(age + since));
 		if (tier == Tier.LEGENDARY && since % 5 == 0 && since < 36) {
-			Fx.sparks(RANDOM.nextInt(HALF_W * 2) - HALF_W, RANDOM.nextInt(70), 22, rainbow(since * 0.06f));
-			Fx.coins(RANDOM.nextInt(HALF_W * 2) - HALF_W, BODY_BOTTOM - 10, 7);
+			fx.sparks(RANDOM.nextInt(HALF_W * 2) - HALF_W, RANDOM.nextInt(70), 22, rainbow(since * 0.06f));
+			fx.coins(RANDOM.nextInt(HALF_W * 2) - HALF_W, BODY_BOTTOM - 10, 7);
 			if (since % 10 == 0) {
-				Fx.ring(0, REEL_CY, rainbow(since * 0.04f));
+				fx.ring(0, REEL_CY, rainbow(since * 0.04f));
 				play(Sounds.COIN, 0.9f + RANDOM.nextFloat() * 0.4f, 0.7f);
 			}
 		}
@@ -295,18 +318,18 @@ public final class RouletteHud {
 	}
 
 	/** When a reel stops, counted from the start of the current spin. */
-	private static int stopTick(int reel) {
+	private int stopTick(int reel) {
 		int window = lastRound() ? roundTicks() : roundTicks() - MISS_TICKS;
 		return Math.round(window * STOPS[reel]);
 	}
 
-	private static int reelX(int reel) {
+	private int reelX(int reel) {
 		return -(REELS * REEL_W + (REELS - 1) * GAP) / 2 + reel * (REEL_W + GAP);
 	}
 
 	/** Reel position in items: fast at first, slows down, then bounces slightly past the result. */
-	private static float position(int reel, float time) {
-		int target = STRIPS[reel].length - 3;
+	private float position(int reel, float time) {
+		int target = strips[reel].length - 3;
 		float x = Mth.clamp(time / stopTick(reel), 0f, 1f);
 		float c = 0.9f; // overshoot strength
 		float t = x - 1f;
@@ -317,17 +340,18 @@ public final class RouletteHud {
 	// ------------------------------------------------------------------ rendering
 
 	public static void render(GuiGraphics g, float partialTick, int width, int height) {
-		if (active)
-			renderMachine(g, partialTick, width, height);
+		for (RouletteHud machine : new RouletteHud[] {AMMO, ENCHANT})
+			if (machine.active)
+				machine.renderMachine(g, partialTick, width, height);
 	}
 
-	private static int accent(float time) {
+	private int accent(float time) {
 		if (age < spinTicks)
 			return GOLD;
 		return tier == Tier.LEGENDARY ? rainbow(time * 0.05f) : tier.color;
 	}
 
-	private static void renderMachine(GuiGraphics g, float partialTick, int width, int height) {
+	private void renderMachine(GuiGraphics g, float partialTick, int width, int height) {
 		float time = age + partialTick;
 		float in = Mth.clamp(time / 7f, 0f, 1f);
 		float out = Mth.clamp((time - spinTicks - HOLD_TICKS) / FADE_TICKS, 0f, 1f);
@@ -338,13 +362,14 @@ public final class RouletteHud {
 		int accent = accent(time);
 		boolean flashy = ClientConfig.FLASH.get();
 
-		float scale = Mth.clamp(height / 330f, 0.68f, 1.15f);
+		// small enough that two stand next to each other
+		float scale = Math.min(Mth.clamp(height / 330f, 0.68f, 1.15f), (width / 2f - 6f) / (2 * HALF_W + 32));
 		// drops in with a bounce, and leaves upwards
 		float t = in - 1f;
 		float drop = 1f + 2.7f * t * t * t + 1.7f * t * t;
 		float restY = Math.max(5f, height * 0.025f);
 		float top = Mth.lerp(drop, -(BODY_BOTTOM + 30) * scale, restY) - out * out * (BODY_BOTTOM + 40) * scale;
-		float cx = width / 2f;
+		float cx = width / 2f + side * (HALF_W + 16) * scale;
 		if (flashy && suspense)
 			cx += Mth.sin(time * 5.5f) * 1.6f * (local - stopTick(1)) / (stopTick(REELS - 1) - stopTick(1));
 		if (flashy && done && since < 8f && tier.ordinal() >= Tier.EPIC.ordinal()) {
@@ -379,7 +404,7 @@ public final class RouletteHud {
 
 		pose.pushPose();
 		pose.translate(0, 0, 400);
-		Fx.render(g, partialTick);
+		fx.render(g, partialTick);
 		pose.popPose();
 		pose.popPose();
 
@@ -390,7 +415,7 @@ public final class RouletteHud {
 			drawFlyingItem(g, time, out, cx, top + REEL_CY * scale, width, height, accent);
 	}
 
-	private static void edgeGlow(GuiGraphics g, int width, int height, int color, int alpha) {
+	private void edgeGlow(GuiGraphics g, int width, int height, int color, int alpha) {
 		if (alpha <= 0)
 			return;
 		int bands = 10, size = 5;
@@ -404,7 +429,7 @@ public final class RouletteHud {
 		}
 	}
 
-	private static void drawRays(GuiGraphics g, int cy, float angle, int count, int color) {
+	private void drawRays(GuiGraphics g, int cy, float angle, int count, int color) {
 		PoseStack pose = g.pose();
 		for (int i = 0; i < count; i++) {
 			pose.pushPose();
@@ -419,7 +444,7 @@ public final class RouletteHud {
 	}
 
 	/** Rectangle with cut corners. */
-	private static void plate(GuiGraphics g, int x0, int y0, int x1, int y1, int top, int bottom) {
+	private void plate(GuiGraphics g, int x0, int y0, int x1, int y1, int top, int bottom) {
 		g.fill(x0 + 3, y0, x1 - 3, y0 + 1, top);
 		g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 3, top);
 		g.fillGradient(x0, y0 + 3, x1, y1 - 3, top, bottom);
@@ -427,7 +452,7 @@ public final class RouletteHud {
 		g.fill(x0 + 3, y1 - 1, x1 - 3, y1, bottom);
 	}
 
-	private static void drawBody(GuiGraphics g, float time, boolean done, int accent) {
+	private void drawBody(GuiGraphics g, float time, boolean done, int accent) {
 		plate(g, -HALF_W - 6, BODY_TOP - 3, HALF_W + 6, BODY_BOTTOM + 6, 0x70000000, 0x70000000);
 		plate(g, -HALF_W - 3, BODY_TOP - 3, HALF_W + 3, BODY_BOTTOM + 3, 0xFF2A1400, 0xFF2A1400);
 		plate(g, -HALF_W - 2, BODY_TOP - 2, HALF_W + 2, BODY_BOTTOM + 2, 0xFFFFF0A8, 0xFFB87414);
@@ -443,7 +468,7 @@ public final class RouletteHud {
 			bulb(g, -HALF_W + 5, y, index++, phase, done);
 	}
 
-	private static void bulb(GuiGraphics g, int x, int y, int index, int phase, boolean done) {
+	private void bulb(GuiGraphics g, int x, int y, int index, int phase, boolean done) {
 		boolean lit = done ? (index + phase) % 2 == 0 : Math.floorMod(index - phase, 3) == 0;
 		int color = !lit ? 0xFF7A4A18 : done && tier == Tier.LEGENDARY ? rainbow(index * 0.07f) : 0xFFFFF6B0;
 		if (lit)
@@ -453,7 +478,7 @@ public final class RouletteHud {
 	}
 
 	/** The marquee on top, with the name of the game; it turns into the win banner. */
-	private static void drawSign(GuiGraphics g, float time, boolean done, int accent) {
+	private void drawSign(GuiGraphics g, float time, boolean done, int accent) {
 		int half = HALF_W - 14;
 		plate(g, -half - 2, -2, half + 2, 30, 0xFF2A1400, 0xFF2A1400);
 		plate(g, -half, 0, half, 28, 0xFFFFF0A8, 0xFFB87414);
@@ -477,7 +502,7 @@ public final class RouletteHud {
 	}
 
 	/** Centred text drawn letter by letter, so each letter can hop and change colour. */
-	private static void wavyText(GuiGraphics g, String text, int x, int y, float scale, float time, boolean wild) {
+	private void wavyText(GuiGraphics g, String text, int x, int y, float scale, float time, boolean wild) {
 		Font font = Minecraft.getInstance().font;
 		PoseStack pose = g.pose();
 		pose.pushPose();
@@ -495,7 +520,7 @@ public final class RouletteHud {
 		pose.popPose();
 	}
 
-	private static void drawLever(GuiGraphics g, float time, int accent) {
+	private void drawLever(GuiGraphics g, float time, int accent) {
 		// pulled down during the first few ticks, then springs back
 		float pull = time < 5f ? time / 5f : time < 14f ? 1f - (time - 5f) / 9f : 0f;
 		int x = HALF_W + 8;
@@ -509,7 +534,7 @@ public final class RouletteHud {
 		g.fill(x - 2, knob - 6, x + 2, knob - 3, 0xFFFFD0D0);
 	}
 
-	private static void drawReel(GuiGraphics g, int reel, float time, boolean done, int accent,
+	private void drawReel(GuiGraphics g, int reel, float time, boolean done, int accent,
 		float cx, float top, float scale) {
 		int x = reelX(reel), y = REELS_TOP;
 		int stopAt = stopTick(reel);
@@ -531,7 +556,7 @@ public final class RouletteHud {
 		// scissoring ignores the pose, so work out the window on screen
 		g.enableScissor(Mth.floor(cx + x * scale), Mth.floor(top + y * scale),
 			Mth.ceil(cx + (x + REEL_W) * scale), Mth.ceil(top + (y + REEL_H) * scale));
-		Icon[] strip = STRIPS[reel];
+		Icon[] strip = strips[reel];
 		for (int i = (int) pos - 1; i <= (int) pos + 2; i++) {
 			if (i < 0 || i >= strip.length)
 				continue;
@@ -562,7 +587,7 @@ public final class RouletteHud {
 	}
 
 	/** Arrows and the win line. */
-	private static void drawPointers(GuiGraphics g, float time, int accent) {
+	private void drawPointers(GuiGraphics g, float time, int accent) {
 		PoseStack pose = g.pose();
 		pose.pushPose();
 		pose.translate(0, 0, 260);
@@ -578,7 +603,7 @@ public final class RouletteHud {
 	}
 
 	/** The little screens under the reels name what each one shows; a match merges them into one. */
-	private static void drawDisplay(GuiGraphics g, float time, boolean done, float since, int accent,
+	private void drawDisplay(GuiGraphics g, float time, boolean done, float since, int accent,
 		float cx, float top, float scale) {
 		int y = REELS_TOP + REEL_H + 7;
 		if (!done) {
@@ -600,14 +625,14 @@ public final class RouletteHud {
 	}
 
 	/** The names passing on one reel, scrolling in step with it. */
-	private static void rollNames(GuiGraphics g, int reel, float time, int y, int accent, float cx, float top,
+	private void rollNames(GuiGraphics g, int reel, float time, int y, int accent, float cx, float top,
 		float scale) {
 		int x = reelX(reel) - 2, w = REEL_W + 4;
 		boolean stopped = time >= stopTick(reel);
 		boolean missed = !lastRound() && time >= stopTick(REELS - 1);
 		g.fill(x - 1, y - 1, x + w + 1, y + 23, missed ? 0xFFFF3030 : stopped ? accent : 0xFF8A6A2A);
 		g.fill(x, y, x + w, y + 22, 0xFF120408);
-		Icon[] strip = STRIPS[reel];
+		Icon[] strip = strips[reel];
 		float pos = position(reel, time);
 		g.enableScissor(Mth.floor(cx + x * scale), Mth.floor(top + y * scale),
 			Mth.ceil(cx + (x + w) * scale), Mth.ceil(top + (y + 22) * scale));
@@ -622,7 +647,7 @@ public final class RouletteHud {
 	}
 
 	/** A name in a narrow window: up to two lines, shrunk if that is not enough. */
-	private static void wrappedName(GuiGraphics g, Component text, int centreX, int centreY, int width, int color) {
+	private void wrappedName(GuiGraphics g, Component text, int centreX, int centreY, int width, int color) {
 		Font font = Minecraft.getInstance().font;
 		float size = 0.85f;
 		var lines = font.split(text, (int) (width / size));
@@ -642,7 +667,7 @@ public final class RouletteHud {
 		pose.popPose();
 	}
 
-	private static void drawName(GuiGraphics g, Component text, int centreY, float pop, int color) {
+	private void drawName(GuiGraphics g, Component text, int centreY, float pop, int color) {
 		Font font = Minecraft.getInstance().font;
 		float fit = Math.min(1.3f, (HALF_W * 2 - 36f) / Math.max(1, font.width(text)));
 		PoseStack pose = g.pose();
@@ -654,7 +679,7 @@ public final class RouletteHud {
 	}
 
 	/** The prize leaps out of the machine and flies into the hotbar. */
-	private static void drawFlyingItem(GuiGraphics g, float time, float out, float fromX, float fromY,
+	private void drawFlyingItem(GuiGraphics g, float time, float out, float fromX, float fromY,
 		int width, int height, int accent) {
 		if (out <= 0f)
 			return;

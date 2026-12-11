@@ -1,0 +1,20 @@
+{
+  "wrenchpuzzle.pipes": "Shafts and gearboxes",
+  "wrenchpuzzle.pipes.how": "Right click to turn; connect motor to cogwheel",
+  "wrenchpuzzle.demolish": "Dismantle",
+  "wrenchpuzzle.demolish.how": "Sneak + right click every machine",
+  "wrenchpuzzle.speed": "Match the speed",
+  "wrenchpuzzle.speed.how": "Hold the controller, let go on target",
+  "wrenchpuzzle.speed.target": "Target %s RPM  |  now %s  (%s/%s)",
+  "wrenchpuzzle.hits": "Hits %s/%s",
+  "wrenchpuzzle.time": "%ss",
+  "wrenchpuzzle.success": "Built! Fire!",
+  "wrenchpuzzle.fail": "Assembly failed",
+  "wrenchpuzzle.cooldown": "Cooldown %ss",
+  "wrenchpuzzle.materials": "You need a gearbox and a shaft in your inventory",
+  "wrenchpuzzle.disturbed": "The hits shook your contraption!",
+  "wrenchpuzzle.size": "Puzzle size: %1$s (%2$s×%2$s, %3$s hearts of damage)",
+  "wrenchpuzzle.size.0": "small",
+  "wrenchpuzzle.size.1": "medium",
+  "wrenchpuzzle.size.2": "large"
+}

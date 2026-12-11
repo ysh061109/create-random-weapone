@@ -6,9 +6,11 @@ license="MIT"
 modId="randomweapon"
 version="${version}"
 displayName="랜덤 탄약 룰렛"
+logoFile="randomweapon_logo.png"
+logoBlur=false
 authors="ysh061109"
 description='''
-The Create potato cannon rolls a random ammo every 15 seconds, with a slot machine on screen.
+The Create potato cannon rolls a random ammo every 30 seconds, with a slot machine on screen.
 '''
 
 [[dependencies.randomweapon]]

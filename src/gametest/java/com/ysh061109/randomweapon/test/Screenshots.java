@@ -25,7 +25,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = RandomWeapon.ID, value = Dist.CLIENT)
 public class Screenshots {
 	private static final boolean ENABLED = Boolean.getBoolean("randomweapon.screenshots");
-	private static final String[] RESULTS = {"create:wrench", "minecraft:golden_apple", "enchant"};
+	private static final String[] RESULTS = {"create:wrench", "minecraft:golden_apple", "enchant", "both"};
 	private static int frames;
 	private static int result = 0, frame = -1, tick = 0, wait = 40, configTicks = 0, stopIn = 0;
 
@@ -79,11 +79,17 @@ public class Screenshots {
 					result == 0 ? 132 : 60, 240, null, Tier.of(new ResourceLocation(RESULTS[result])).ordinal(),
 					result == 1)
 				: new SpinPacket(EnchantRoll.reelIcons(EnchantRoll.ALL),
-					List.of(power.icon(2), EnchantRoll.ALL.get(4).icon(3), EnchantRoll.ALL.get(5).icon(1),
+					List.of(power.icon(2), EnchantRoll.ALL.get(3).icon(3), EnchantRoll.ALL.get(4).icon(1),
 						power.icon(5), power.icon(5), power.icon(5)),
 					96, 0, Enchantments.POWER_ARROWS.getFullname(5), Tier.LEGENDARY.ordinal(), false);
 			frames = (packet.spinTicks() + 56) / 2;
 			RouletteHud.start(packet);
+			if (result == 3) // an ammo roll arriving while the enchant machine is still busy
+				RouletteHud.start(new SpinPacket(pool,
+					List.of(new ResourceLocation("minecraft:potato"), new ResourceLocation("minecraft:carrot"),
+						new ResourceLocation("create:blaze_cake"), new ResourceLocation("create:blaze_cake"),
+						new ResourceLocation("create:blaze_cake"), new ResourceLocation("create:blaze_cake")),
+					96, 600, null, Tier.LEGENDARY.ordinal(), false));
 			frame = 0;
 		}
 	}

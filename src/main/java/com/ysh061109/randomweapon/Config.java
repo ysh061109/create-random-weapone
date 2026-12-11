@@ -18,8 +18,8 @@ public class Config {
 
 	static {
 		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
-		INTERVAL_SECONDS = builder.comment("Seconds between rolls / 룰렛 간격(초)")
-			.defineInRange("intervalSeconds", 15, 4, 3600);
+		INTERVAL_SECONDS = builder.comment("Seconds from a prize to the next spin (stands still while spinning) / 다음 룰렛까지 시간(초, 도는 동안은 멈춤)")
+			.defineInRange("rollIntervalSeconds", 30, 4, 3600);
 		WRENCH_CHANCE = builder.comment("Chance of the Sharpness V wrench / 렌치가 나올 확률 (0~1)")
 			.defineInRange("wrenchChance", 0.1, 0.0, 1.0);
 		DISABLED_AMMO = builder.comment("Ammo that never comes up. Everything else the potato cannon can fire does.",
