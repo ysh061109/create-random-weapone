@@ -47,5 +47,6 @@
   "item.randomweapon.jackpot_ticket.tooltip": "While in your inventory, the next spin uses one up and all three reels match at once",
   "randomweapon.chip.busy": "The enchant roulette is still spinning",
   "randomweapon.config.respins": "Most respins",
-  "randomweapon.config.respins.desc": "How often the reels may miss before they match. 0 always matches at once."
+  "randomweapon.config.respins.desc": "How often the reels may miss before they match. 0 always matches at once.",
+  "randomweapon.hud.congrats": "CONGRATS!"
 }

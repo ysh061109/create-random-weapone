@@ -469,7 +469,9 @@ public final class RouletteHud {
 			: enchant == null ? "randomweapon.hud.title" : "randomweapon.hud.enchant_title");
 		boolean banner = done && tier.ordinal() >= Tier.EPIC.ordinal();
 		if (banner)
-			text = Component.translatable(tier == Tier.LEGENDARY ? "randomweapon.hud.jackpot" : "randomweapon.hud.bigwin");
+			text = Component.translatable(enchant == null && Tier.isDud(BuiltInRegistries.ITEM.getKey(result.item().getItem()))
+				? "randomweapon.hud.congrats"
+				: tier == Tier.LEGENDARY ? "randomweapon.hud.jackpot" : "randomweapon.hud.bigwin");
 		float size = banner ? 2.0f + 0.2f * Mth.sin(time * 0.9f) : 1.35f;
 		wavyText(g, text.getString(), 0, 14, size, time, banner);
 	}

@@ -25,7 +25,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = RandomWeapon.ID, value = Dist.CLIENT)
 public class Screenshots {
 	private static final boolean ENABLED = Boolean.getBoolean("randomweapon.screenshots");
-	private static final String[] RESULTS = {"create:wrench", "minecraft:pumpkin_pie", "enchant"};
+	private static final String[] RESULTS = {"create:wrench", "minecraft:golden_apple", "enchant"};
 	private static int frames;
 	private static int result = 0, frame = -1, tick = 0, wait = 40, configTicks = 0, stopIn = 0;
 
@@ -72,7 +72,7 @@ public class Screenshots {
 				? List.of("minecraft:potato", "minecraft:golden_apple", "farmersdelight:cabbage",
 					"create:blaze_cake", "create:blaze_cake", "farmersdelight:tomato",
 					"create:wrench", "create:wrench", "create:wrench")
-				: List.of("minecraft:pumpkin_pie", "minecraft:pumpkin_pie", "minecraft:pumpkin_pie");
+				: List.of("minecraft:golden_apple", "minecraft:golden_apple", "minecraft:golden_apple");
 			var power = EnchantRoll.ALL.get(0);
 			var packet = result < 2
 				? new SpinPacket(pool, ammoStops.stream().map(ResourceLocation::new).toList(),
