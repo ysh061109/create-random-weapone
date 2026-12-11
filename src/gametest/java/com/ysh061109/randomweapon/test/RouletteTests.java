@@ -49,12 +49,6 @@ public class RouletteTests {
 	public static void poolContainsAllCannonAmmo(GameTestHelper helper) {
 		List<String> pool = Roulette.pool(playerWithCannon(helper)).stream().map(ResourceLocation::toString).toList();
 		System.out.println("AMMOPOOL " + pool.size() + " " + pool);
-		helper.getLevel().registryAccess()
-			.registryOrThrow(com.simibubi.create.api.registry.CreateRegistries.POTATO_PROJECTILE_TYPE).entrySet()
-			.forEach(e -> e.getValue().items().stream()
-				.map(h -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(h.value()))
-				.filter(id -> id.getNamespace().equals("farmersdelight"))
-				.forEach(id -> System.out.println("FDTYPE " + e.getKey().location() + " -> " + id)));
 		for (String id : List.of("minecraft:enchanted_golden_apple", "create:chocolate_glazed_berries",
 			"farmersdelight:cabbage", "farmersdelight:tomato", "minecraft:melon", "minecraft:pumpkin",
 			"minecraft:pumpkin_pie", "minecraft:salmon", "minecraft:suspicious_stew", "create:blaze_cake"))
