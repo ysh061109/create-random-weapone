@@ -93,6 +93,8 @@ public final class Flight {
 			burst(target.getBoundingBox().getCenter());
 			return false;
 		}
+		if (age % 4 == 0)
+			level.playSound(null, from.x, from.y, from.z, SoundEvents.FIREWORK_ROCKET_SHOOT, SoundSource.PLAYERS, 0.5f, 1.3f);
 		travelled += SPEED;
 		if (block.getType() != HitResult.Type.MISS || travelled >= RANGE) {
 			burst(end);

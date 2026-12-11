@@ -12,6 +12,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -36,6 +39,8 @@ public final class Puzzles {
 	private static final String SIZE_KEY = "WrenchPuzzleSize";
 	private static final Map<UUID, Session> SESSIONS = new HashMap<>();
 	private static final Map<UUID, Long> COOLDOWN_UNTIL = new HashMap<>();
+	/** Puzzles solved in a row; a failure starts it again. */
+	private static final Map<UUID, Integer> STREAKS = new HashMap<>();
 
 	private Puzzles() {}
 
@@ -71,6 +76,17 @@ public final class Puzzles {
 		return Size.values()[Math.floorMod(player.getPersistentData().getInt(SIZE_KEY), Size.values().length)];
 	}
 
+	public static int streak(Player player) {
+		return STREAKS.getOrDefault(player.getUUID(), 0);
+	}
+
+	/** Every two wins in a row raise the size by one step, up to large. */
+	public static Size ramp(Size base, int streak) {
+		if (!Config.DIFFICULTY_RAMP.get())
+			return base;
+		return Size.values()[Math.min(Size.LARGE.ordinal(), base.ordinal() + Math.min(2, streak / 2))];
+	}
+
 	public static long cooldownTicks(Player player) {
 		return Math.max(0, COOLDOWN_UNTIL.getOrDefault(player.getUUID(), 0L) - player.level().getGameTime());
 	}
@@ -81,7 +97,8 @@ public final class Puzzles {
 
 	/** The skill: a random puzzle appears in front of the player. */
 	public static boolean start(Player player) {
-		return start(player, PuzzleType.values()[player.getRandom().nextInt(PuzzleType.values().length)], size(player));
+		return start(player, PuzzleType.values()[player.getRandom().nextInt(PuzzleType.values().length)],
+			ramp(size(player), streak(player)));
 	}
 
 	public static boolean start(Player player, PuzzleType type, Size size) {
@@ -113,6 +130,7 @@ public final class Puzzles {
 		};
 		SESSIONS.put(player.getUUID(), session);
 		play(player, SoundEvents.PISTON_EXTEND, 1.2f);
+		particles(player, ParticleTypes.ENCHANT, 20);
 		send(session, StatePacket.RUNNING);
 		return true;
 	}
@@ -143,8 +161,10 @@ public final class Puzzles {
 	private static void succeed(Session session) {
 		Player player = session.player;
 		List<Part> contraption = session.contraption();
+		STREAKS.merge(player.getUUID(), 1, Integer::sum);
 		end(session, StatePacket.SUCCESS, Config.COOLDOWN_SECONDS.get());
 		play(player, SoundEvents.PLAYER_LEVELUP, 1.5f);
+		particles(player, ParticleTypes.HAPPY_VILLAGER, 30);
 		Flight.launch(player, session.size.damage(), contraption);
 	}
 
@@ -152,8 +172,10 @@ public final class Puzzles {
 		Session session = session(player);
 		if (session == null)
 			return;
+		STREAKS.remove(player.getUUID());
 		end(session, StatePacket.FAIL, Config.FAIL_COOLDOWN_SECONDS.get());
 		play(player, SoundEvents.ANVIL_LAND, 0.6f);
+		particles(player, ParticleTypes.SMOKE, 20);
 	}
 
 	private static void end(Session session, int phase, int cooldownSeconds) {
@@ -163,17 +185,23 @@ public final class Puzzles {
 		send(session, phase);
 	}
 
-	/** One hit by another player; enough of them mess the puzzle up. */
+	/** One hit by another player. Enough of them mess the puzzle up; the hit before that warns. */
 	public static void hit(Player player) {
 		Session session = session(player);
 		if (session == null)
 			return;
-		if (++session.hits >= Config.HITS_TO_DISTURB.get()) {
+		int needed = Config.HITS_TO_DISTURB.get();
+		if (++session.hits >= needed) {
 			session.hits = 0;
 			session.disturbed++;
 			session.disturb(player.getRandom());
 			play(player, SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, 1.4f);
+			particles(player, ParticleTypes.ANGRY_VILLAGER, 12);
 			say(player, Component.translatable("wrenchpuzzle.disturbed").withStyle(ChatFormatting.RED));
+		} else if (session.hits == needed - 1) {
+			play(player, SoundEvents.NOTE_BLOCK_BELL.value(), 1.2f);
+			particles(player, ParticleTypes.CRIT, 6);
+			say(player, Component.translatable("wrenchpuzzle.warning").withStyle(ChatFormatting.YELLOW));
 		}
 		send(session, StatePacket.RUNNING);
 	}
@@ -196,7 +224,12 @@ public final class Puzzles {
 			Network.sendTo(player, new StatePacket(phase, session.type().ordinal(), session.size.ordinal(),
 				session.ticksLeft, session.ticksTotal, session.hits, Config.HITS_TO_DISTURB.get(), session.round(),
 				session.rounds(), session.target(), session.size.tolerance, session.size.rate,
-				(int) cooldownTicks(player)));
+				(int) cooldownTicks(player), streak(player)));
+	}
+
+	private static void particles(Player player, ParticleOptions particle, int count) {
+		if (player.level() instanceof ServerLevel level)
+			level.sendParticles(particle, player.getX(), player.getY() + 1.2, player.getZ(), count, 0.4, 0.4, 0.4, 0.02);
 	}
 
 	private static void say(Player player, Component message) {
@@ -259,6 +292,7 @@ public final class Puzzles {
 		SESSIONS.values().forEach(Session::close);
 		SESSIONS.clear();
 		COOLDOWN_UNTIL.clear();
+		STREAKS.clear();
 		Flight.clear();
 	}
 }

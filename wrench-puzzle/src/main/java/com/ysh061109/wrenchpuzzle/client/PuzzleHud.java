@@ -1,6 +1,10 @@
 package com.ysh061109.wrenchpuzzle.client;
 
+import java.util.Locale;
+
+import com.ysh061109.wrenchpuzzle.Ghost;
 import com.ysh061109.wrenchpuzzle.PuzzleType;
+import com.ysh061109.wrenchpuzzle.Puzzles;
 import com.ysh061109.wrenchpuzzle.SpeedSession;
 import com.ysh061109.wrenchpuzzle.WrenchPuzzle;
 import com.ysh061109.wrenchpuzzle.net.Network;
@@ -19,13 +23,13 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** The overlay, and the use key while a puzzle is running. */
+/** The overlay, the cooldown next to the hotbar, and the use key while a puzzle is running. */
 @Mod.EventBusSubscriber(modid = WrenchPuzzle.ID, value = Dist.CLIENT)
 public final class PuzzleHud {
 	private static final int RESULT_TICKS = 30;
 
 	private static StatePacket state;
-	private static int timeLeft, shownFor, cooldown, held;
+	private static int timeLeft, shownFor, cooldown, cooldownTotal, held;
 	private static boolean pressed;
 
 	private static boolean running() {
@@ -40,6 +44,8 @@ public final class PuzzleHud {
 		state = packet;
 		timeLeft = packet.ticksLeft();
 		cooldown = packet.cooldown();
+		if (packet.phase() != StatePacket.RUNNING && cooldown > 0)
+			cooldownTotal = cooldown; // the bar is full right after the puzzle ends
 		shownFor = 0;
 	}
 
@@ -102,13 +108,13 @@ public final class PuzzleHud {
 
 	private static void render(GuiGraphics g, int width, int height) {
 		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null)
+			return;
 		Font font = mc.font;
 		int cx = width / 2;
 		if (state == null) {
-			if (cooldown > 0 && mc.player != null
-				&& com.ysh061109.wrenchpuzzle.Puzzles.isWrench(mc.player.getMainHandItem()))
-				g.drawCenteredString(font, Component.translatable("wrenchpuzzle.cooldown", (cooldown + 19) / 20), cx,
-					height / 2 + 14, 0xFFFF8080);
+			if (cooldown > 0 && Puzzles.isWrench(mc.player.getMainHandItem()))
+				cooldownWidget(g, font, width, height);
 			return;
 		}
 		if (state.phase() != StatePacket.RUNNING) {
@@ -118,13 +124,20 @@ public final class PuzzleHud {
 			return;
 		}
 		PuzzleType type = PuzzleType.values()[state.type()];
-		String key = "wrenchpuzzle." + type.name().toLowerCase(java.util.Locale.ROOT);
+		String key = "wrenchpuzzle." + type.name().toLowerCase(Locale.ROOT);
 		g.fill(cx - 110, 4, cx + 110, 52, 0xB0101014);
 		g.fill(cx - 110, 4, cx + 110, 6, 0xFFFFC83D);
 		g.drawCenteredString(font, Component.translatable(key), cx, 10, 0xFFFFC83D);
 		g.drawCenteredString(font, Component.translatable(key + ".how"), cx, 22, 0xFFE8E8E8);
+
+		// one more hit than the warning allows and the counter starts to flash
+		boolean warn = state.hits() > 0 && state.hits() >= state.hitsNeeded() - 1;
+		int hitColor = !warn ? 0xFFA0A0A0 : System.currentTimeMillis() / 150 % 2 == 0 ? 0xFFFF3030 : 0xFFFFFFFF;
 		g.drawString(font, Component.translatable("wrenchpuzzle.hits", state.hits(), state.hitsNeeded()), cx - 104, 34,
-			state.hits() > 0 ? 0xFFFF8080 : 0xFFA0A0A0);
+			hitColor);
+		Component streak = Component.translatable("wrenchpuzzle.streak", state.streak(),
+			Component.translatable("wrenchpuzzle.size." + state.size()));
+		g.drawCenteredString(font, streak, cx, 34, 0xFFE8E8E8);
 		Component seconds = Component.translatable("wrenchpuzzle.time", (timeLeft + 19) / 20);
 		g.drawString(font, seconds, cx + 104 - font.width(seconds), 34, 0xFFFFFFFF);
 		float left = timeLeft / (float) Math.max(1, state.ticksTotal());
@@ -133,6 +146,18 @@ public final class PuzzleHud {
 
 		if (type == PuzzleType.SPEED)
 			gauge(g, font, cx, height - 78);
+	}
+
+	/** Next to the hotbar, like the roulette's timer: the wrench, the seconds and how far along it is. */
+	private static void cooldownWidget(GuiGraphics g, Font font, int width, int height) {
+		int x = width / 2 - 146, y = height - 21;
+		g.fill(x, y, x + 44, y + 20, 0x90000000);
+		g.renderItem(Ghost.item("create:wrench"), x + 2, y + 1);
+		int seconds = Mth.ceil(cooldown / 20f);
+		g.drawString(Minecraft.getInstance().font, Component.translatable("wrenchpuzzle.time", seconds), x + 21, y + 5,
+			0xFFFFFFFF);
+		int bar = Math.round(40 * Mth.clamp(cooldown / (float) Math.max(1, cooldownTotal), 0f, 1f));
+		g.fill(x + 2, y + 17, x + 2 + bar, y + 19, seconds <= 3 ? 0xFFFF5555 : 0xFF60C8FF);
 	}
 
 	private static void gauge(GuiGraphics g, Font font, int cx, int y) {

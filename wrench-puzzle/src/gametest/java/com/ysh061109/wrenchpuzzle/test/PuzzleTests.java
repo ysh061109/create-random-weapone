@@ -172,6 +172,17 @@ public class PuzzleTests {
 	}
 
 	@GameTest(template = "empty")
+	public static void winsRaiseTheSizeButNotPastLarge(GameTestHelper helper) {
+		check(helper, Puzzles.ramp(Size.SMALL, 0) == Size.SMALL, "no wins, no change");
+		check(helper, Puzzles.ramp(Size.SMALL, 1) == Size.SMALL, "one win, no change");
+		check(helper, Puzzles.ramp(Size.SMALL, 2) == Size.MEDIUM, "two wins");
+		check(helper, Puzzles.ramp(Size.SMALL, 4) == Size.LARGE, "four wins");
+		check(helper, Puzzles.ramp(Size.MEDIUM, 9) == Size.LARGE, "capped");
+		check(helper, Puzzles.ramp(Size.LARGE, 4) == Size.LARGE, "large stays large");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
 	public static void runningOutOfTimeFails(GameTestHelper helper) {
 		Player player = engineer(helper);
 		check(helper, Puzzles.start(player, PuzzleType.DEMOLISH, Size.SMALL), "did not start");

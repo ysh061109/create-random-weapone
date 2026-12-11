@@ -102,6 +102,7 @@ public class Screenshots {
 		});
 		shot(7, "pipes_flying");
 		shot(30, "pipes_hit");
+		shot(30, "cooldown");
 
 		begin(PuzzleType.PIPES, Size.LARGE);
 		shot(30, "pipes_large");

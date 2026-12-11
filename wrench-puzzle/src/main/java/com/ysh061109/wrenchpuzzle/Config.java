@@ -6,6 +6,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public class Config {
 	public static final ForgeConfigSpec SPEC;
 	public static final ForgeConfigSpec.IntValue COOLDOWN_SECONDS, FAIL_COOLDOWN_SECONDS, HITS_TO_DISTURB;
+	public static final ForgeConfigSpec.BooleanValue DIFFICULTY_RAMP;
 	public static final ForgeConfigSpec.DoubleValue DAMAGE_SMALL, DAMAGE_MEDIUM, DAMAGE_LARGE;
 
 	static {
@@ -20,6 +21,8 @@ public class Config {
 			.defineInRange("damageSmall", 8.0, 0, 1000);
 		DAMAGE_MEDIUM = builder.defineInRange("damageMedium", 14.0, 0, 1000);
 		DAMAGE_LARGE = builder.defineInRange("damageLarge", 20.0, 0, 1000);
+		DIFFICULTY_RAMP = builder.comment("Each two wins in a row raise the next puzzle by one size / 연속 2번 성공마다 다음 퍼즐 크기 한 단계 상승")
+			.define("difficultyRamp", true);
 		SPEC = builder.build();
 	}
 }

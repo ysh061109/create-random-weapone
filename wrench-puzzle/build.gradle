@@ -60,6 +60,10 @@ repositories {
         url = 'https://maven.ithundxr.dev/mirror'
         content { includeGroup 'com.tterrag.registrate' }
     }
+    maven {
+        url = 'https://maven.isxander.dev/releases'
+        content { includeGroupByRegex 'dev\\.isxander.*|org\\.quiltmc.*' }
+    }
     mavenCentral()
 }
 
@@ -70,6 +74,8 @@ dependencies {
     modRuntimeOnly "dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}"
     modImplementation "com.tterrag.registrate:Registrate:${registrate_version}"
     implementation "io.github.llamalad7:mixinextras-forge:${mixin_extras_version}"
+    // optional at runtime: the settings screen
+    modImplementation("dev.isxander:yet-another-config-lib:${yacl_version}") { transitive = false }
 }
 
 tasks.withType(JavaCompile).configureEach {
