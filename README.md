@@ -14,6 +14,10 @@ Minecraft 1.20.1 + Forge 47 + [Create 6.0.x](https://modrinth.com/mod/create) �
 금 주괴 2 + 청금석 2 + 감자 1 (십자 모양) → 2개. 감자포를 가진 채 우클릭하면 힘, 밀어내기, 화염, 약탈, 감자 회수, 다중 발사 중
 하나가 붙거나 한 단계 이상 오릅니다. 릴에는 인챈트와 단계별 그림이 돌아갑니다 (`tools/make_icons.py`).
 
+## 탄 수와 자석
+룰렛 한 번에 30발이 장전됩니다 (`shotsPerRoll`). 다 쓰면 다음 룰렛까지는 일반 감자포처럼 인벤토리의 탄만 쏩니다.
+탄약 회수 자석(철 주괴 6 + 레드스톤 1, U자 모양)을 지니면 감자 회수 인챈트로 떨어진 탄약이 자동으로 날아옵니다.
+
 ## 탄약
 Create와 다른 모드·데이터팩이 감자포에 등록한 탄이 전부 나옵니다. 수박·호박 **블록** 탄은 맞아도 블록이 설치되지 않습니다.
 
@@ -25,5 +29,5 @@ Create와 다른 모드·데이터팩이 감자포에 등록한 탄이 전부 �
 - 주의: 감자 회수 인챈트는 룰렛으로 받은 탄도 아이템으로 돌려줘서 아이템이 늘어납니다. 원치 않으면 설정에서 끄세요.
 
 ## 설정 파일
-`config/randomweapon-common.toml`: `intervalSeconds`, `wrenchChance`, `disabledAmmo`, `disabledEnchants`, `freeShotsPlaceBlocks`.
+`config/randomweapon-common.toml`: `intervalSeconds`, `wrenchChance`, `disabledAmmo`, `disabledEnchants`, `freeShotsPlaceBlocks`, `shotsPerRoll`, `magnetRange`.
 `config/randomweapon-client.toml`: `screenFlash`, `slotVolume`. 효과음은 `tools/make_sounds.py`로 직접 합성한 것입니다.

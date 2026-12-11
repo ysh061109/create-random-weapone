@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Draws the enchant roulette symbols (original pixel art, one per enchantment level). Needs Pillow."""
+"""Draws the effect layers of the enchant roulette symbols (original pixel art, one per enchantment level).
+
+The potato cannon itself is not drawn here: the game renders Create's own item between the two layers,
+<name>_<level>_bg.png behind it and <name>_<level>.png in front. Needs Pillow."""
 import math
 import pathlib
 
@@ -36,20 +39,6 @@ def part(img, draw):
     img.alpha_composite(outline(layer))
 
 
-def cannon(img, x, y):
-    """Potato cannon pointing right; (x, y) is the top left, 17 x 12."""
-    def draw(d):
-        d.rectangle([x + 3, y + 1, x + 13, y + 6], fill=COPPER)
-        d.line([x + 3, y + 2, x + 13, y + 2], fill=COPPER_L)
-        d.line([x + 3, y + 6, x + 13, y + 6], fill=COPPER_D)
-        d.rectangle([x + 14, y, x + 16, y + 7], fill=COPPER_L)  # muzzle
-        d.line([x + 16, y + 1, x + 16, y + 6], fill=COPPER_D)
-        d.rectangle([x, y + 2, x + 3, y + 7], fill=WOOD)  # stock
-        d.polygon([(x + 6, y + 7), (x + 9, y + 7), (x + 8, y + 11), (x + 5, y + 11)], fill=WOOD_D)  # grip
-        d.rectangle([x + 7, y, x + 9, y + 7], fill=COPPER_D)  # band
-    part(img, draw)
-
-
 def potato(img, cx, cy, r=4):
     def draw(d):
         d.ellipse([cx - r, cy - r + 1, cx + r, cy + r - 1], fill=POTATO)
@@ -83,83 +72,80 @@ def numeral(img, level):
         x += len(GLYPH[c][0]) + 1
 
 
+def layers():
+    return Image.new("RGBA", (32, 32)), Image.new("RGBA", (32, 32))
+
+
 def power(level):
-    """The shot hits harder: a bigger, hotter blast and more rising chevrons."""
-    img = Image.new("RGBA", (32, 32))
+    """The shot hits harder: a bigger, hotter blast and a taller strength meter."""
+    back, front = layers()
     color = LEVEL[level - 1]
-    burst(img, 23, 12, 5 + level, 3 + level // 2, color + (255,))
-    burst(img, 23, 12, 3 + level * 0.7, 2, (255, 250, 210, 255))
-    cannon(img, 0, 15)
-    potato(img, 23, 12, 3 + (level >= 3) + (level >= 5))
-    d = ImageDraw.Draw(img)
+    burst(back, 23, 9, 5 + level, 3 + level // 2, color + (255,))
+    burst(back, 23, 9, 3 + level * 0.7, 2, (255, 250, 210, 255))
+    potato(front, 24, 9, 3 + (level >= 3) + (level >= 5))
+    d = ImageDraw.Draw(front)
     for i in range(level):  # strength meter: one bar per level, each taller than the last
-        x, h = 1 + i * 3, 4 + i * 2
-        d.rectangle([x - 1, 13 - h - 1, x + 2, 14], fill=OUTLINE)
-        d.rectangle([x, 13 - h, x + 1, 13], fill=color + (255,))
+        x, h = 1 + i * 3, 3 + i * 2
+        d.rectangle([x - 1, 11 - h - 1, x + 2, 12], fill=OUTLINE)
+        d.rectangle([x, 11 - h, x + 1, 11], fill=color + (255,))
     if level == 5:  # crown for the maximum
-        part(img, lambda d: d.polygon([(18, 6), (18, 1), (21, 3), (23, 0), (25, 3), (28, 1), (28, 6)],
-                                      fill=(255, 205, 60, 255)))
-    return img
+        part(front, lambda d: d.polygon([(19, 4), (19, 0), (22, 2), (24, 0), (26, 2), (29, 0), (29, 4)],
+                                        fill=(255, 205, 60, 255)))
+    return back, front
 
 
 def potato_recovery(level):
     """The potato flies back into the cannon."""
-    img = Image.new("RGBA", (32, 32))
-    cannon(img, 1, 18)
-    d = ImageDraw.Draw(img)
-    box = [8, 4, 30, 26]
-    d.arc(box, 215, 30, fill=OUTLINE, width=4)
-    d.arc(box, 218, 27, fill=(60, 200, 90, 255), width=2)
-    part(img, lambda d: d.polygon([(7, 8), (14, 7), (12, 15)], fill=(110, 240, 130, 255)))  # arrow head
-    for x, y in [(24, 8), (27, 18), (16, 4)][:level]:
-        potato(img, x, y, 4)
-    return img
+    back, front = layers()
+    d = ImageDraw.Draw(back)
+    box = [6, 2, 30, 26]
+    d.arc(box, 215, 40, fill=OUTLINE, width=4)
+    d.arc(box, 218, 37, fill=(60, 200, 90, 255), width=2)
+    part(front, lambda d: d.polygon([(5, 7), (12, 5), (11, 13)], fill=(110, 240, 130, 255)))  # arrow head
+    for x, y in [(25, 6), (27, 17), (17, 3)][:level]:
+        potato(front, x, y, 4)
+    return back, front
 
 
 def punch(level):
-    img = Image.new("RGBA", (32, 32))
-    cannon(img, 0, 18)
-    burst(img, 21, 13, 9, 4, LEVEL[level - 1] + (255,), 7)
-    potato(img, 20, 13, 4)
+    back, front = layers()
+    burst(back, 21, 10, 9, 4, LEVEL[level - 1] + (255,), 7)
+    potato(front, 21, 10, 4)
     for i in range(level):  # knockback arrows
-        y = 8 + i * 9 if level > 1 else 13
-        part(img, lambda d: d.polygon([(25, y - 1), (27, y - 1), (27, y - 4), (31, y), (27, y + 4), (27, y + 1),
-                                       (25, y + 1)], fill=(255, 255, 255, 255)))
-    return img
+        y = 5 + i * 10 if level > 1 else 10
+        part(front, lambda d: d.polygon([(25, y - 1), (27, y - 1), (27, y - 4), (31, y), (27, y + 4), (27, y + 1),
+                                         (25, y + 1)], fill=(255, 255, 255, 255)))
+    return back, front
 
 
 def flame(level):
-    img = Image.new("RGBA", (32, 32))
-    part(img, lambda d: d.polygon([(13, 19), (11, 10), (17, 13), (18, 3), (23, 9), (28, 5), (29, 15), (26, 21),
-                                   (18, 22)], fill=(255, 110, 30, 255)))
-    d = ImageDraw.Draw(img)
-    d.polygon([(17, 18), (17, 12), (21, 14), (23, 9), (26, 15), (24, 20), (19, 20)], fill=(255, 220, 60, 255))
-    cannon(img, 0, 19)
-    potato(img, 21, 16, 5)
-    return img
+    back, front = layers()
+    part(back, lambda d: d.polygon([(13, 17), (11, 8), (17, 11), (18, 1), (23, 7), (28, 3), (29, 13), (26, 19),
+                                    (18, 20)], fill=(255, 110, 30, 255)))
+    ImageDraw.Draw(back).polygon([(17, 16), (17, 10), (21, 12), (23, 7), (26, 13), (24, 18), (19, 18)],
+                                 fill=(255, 220, 60, 255))
+    potato(front, 23, 11, 5)
+    return back, front
 
 
 def looting(level):
-    img = Image.new("RGBA", (32, 32))
-    cannon(img, 0, 5)
-    for i, (x, y) in enumerate([(22, 20), (10, 25), (27, 8)][:level]):
-        part(img, lambda d: d.polygon([(x, y - 6), (x + 4, y - 2), (x + 4, y + 2), (x, y + 6), (x - 4, y + 2),
-                                       (x - 4, y - 2)], fill=(40, 200, 90, 255)))
-        ImageDraw.Draw(img).line([(x - 2, y - 2), (x, y - 4)], fill=(200, 255, 210, 255))
-    potato(img, 23, 9 if level < 3 else 13, 3)
-    return img
+    back, front = layers()
+    for x, y in [(24, 18), (7, 25), (26, 6)][:level]:
+        part(front, lambda d: d.polygon([(x, y - 6), (x + 4, y - 2), (x + 4, y + 2), (x, y + 6), (x - 4, y + 2),
+                                         (x - 4, y - 2)], fill=(40, 200, 90, 255)))
+        ImageDraw.Draw(front).line([(x - 2, y - 2), (x, y - 4)], fill=(200, 255, 210, 255))
+    return back, front
 
 
 def multishot(level):
-    img = Image.new("RGBA", (32, 32))
-    d = ImageDraw.Draw(img)
+    back, front = layers()
+    d = ImageDraw.Draw(back)
     for end in ((26, 5), (27, 16), (25, 26)):
-        d.line([(17, 16), end], fill=OUTLINE, width=3)
-        d.line([(17, 16), end], fill=(255, 150, 40, 255), width=1)
-    cannon(img, 0, 12)
+        d.line([(14, 18), end], fill=OUTLINE, width=3)
+        d.line([(14, 18), end], fill=(255, 150, 40, 255), width=1)
     for x, y in ((26, 5), (27, 16), (25, 26)):
-        potato(img, x, y, 4)
-    return img
+        potato(front, x, y, 4)
+    return back, front
 
 
 OUT.mkdir(parents=True, exist_ok=True)
@@ -167,11 +153,14 @@ sheet = []
 for name, make, levels in (("power", power, 5), ("punch", punch, 2), ("flame", flame, 1), ("looting", looting, 3),
                            ("potato_recovery", potato_recovery, 3), ("multishot", multishot, 1)):
     for level in range(1, levels + 1):
-        img = make(level)
+        back, front = make(level)
         if levels > 1:
-            numeral(img, level)
-        img.save(OUT / f"{name}_{level}.png")
-        sheet.append(img)
+            numeral(front, level)
+        back.save(OUT / f"{name}_{level}_bg.png")
+        front.save(OUT / f"{name}_{level}.png")
+        both = back.copy()
+        both.alpha_composite(front)
+        sheet.append(both)
 
 preview = Image.new("RGBA", (5 * 200, 3 * 200), (248, 241, 220, 255))
 for i, img in enumerate(sheet):

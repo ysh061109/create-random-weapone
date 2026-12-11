@@ -1,5 +1,6 @@
 package com.ysh061109.randomweapon.client;
 
+import com.ysh061109.randomweapon.Magazine;
 import com.ysh061109.randomweapon.RandomWeapon;
 import com.ysh061109.randomweapon.Roulette;
 
@@ -37,7 +38,7 @@ public class ClientEvents {
 					return;
 				if (Roulette.isRouletteItem(mc.player.getMainHandItem())
 					|| Roulette.isRouletteItem(mc.player.getOffhandItem()))
-					RouletteHud.renderTimer(graphics, width, height);
+					RouletteHud.renderTimer(graphics, width, height, Magazine.shown(mc.player));
 				RouletteHud.render(graphics, partialTick, width, height);
 			});
 		}

@@ -1,7 +1,10 @@
 package com.ysh061109.randomweapon;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import org.joml.Vector3f;
 
@@ -33,6 +36,10 @@ public class Shots {
 	private static final float SPREAD_DEGREES = 10f;
 
 	private static final List<PotatoProjectileEntity> MULTISHOT = new ArrayList<>();
+	/** One pull of the trigger may spawn several projectiles; it costs one shot. */
+	private static final Map<UUID, Trigger> TRIGGERS = new HashMap<>();
+
+	private record Trigger(long time, InteractionHand hand, boolean free) {}
 
 	@SubscribeEvent
 	public static void onSpawn(EntityJoinLevelEvent event) {
@@ -45,13 +52,28 @@ public class Shots {
 			ItemStack cannon = player.getItemInHand(hand);
 			if (!(cannon.getItem() instanceof PotatoCannonItem))
 				continue;
-			if (cannon.hasTag() && cannon.getTag().getString(Roulette.AMMO_KEY)
-				.equals(BuiltInRegistries.ITEM.getKey(projectile.getItem().getItem()).toString()))
+			if (pull(player, hand, cannon, projectile))
 				projectile.getPersistentData().putBoolean(FREE, true);
+			AmmoDrops.watch(projectile, player);
 			if (cannon.getEnchantmentLevel(Enchantments.MULTISHOT) > 0)
 				MULTISHOT.add(projectile);
 			return;
 		}
+	}
+
+	/** Whether this projectile came out of the rolled magazine; spends one shot per trigger pull. */
+	private static boolean pull(Player player, InteractionHand hand, ItemStack cannon,
+		PotatoProjectileEntity projectile) {
+		long time = player.level().getGameTime();
+		Trigger last = TRIGGERS.get(player.getUUID());
+		if (last != null && last.time == time && last.hand == hand)
+			return last.free;
+		boolean free = Magazine.shots(cannon) > 0 && cannon.getTag().getString(Roulette.AMMO_KEY)
+			.equals(BuiltInRegistries.ITEM.getKey(projectile.getItem().getItem()).toString());
+		if (free && !player.getAbilities().instabuild)
+			Magazine.spend(cannon);
+		TRIGGERS.put(player.getUUID(), new Trigger(time, hand, free));
+		return free;
 	}
 
 	// Spawned a moment later: adding entities while one is being added is not safe.
@@ -81,6 +103,7 @@ public class Shots {
 			.rotateAxis((float) Math.toRadians(degrees), (float) up.x, (float) up.y, (float) up.z);
 		copy.setDeltaMovement(new Vec3(motion));
 		level.addFreshEntity(copy);
+		AmmoDrops.watch(copy, original.getOwner());
 	}
 
 	/** A melon block that cost nothing must not turn into a real one. */

@@ -37,5 +37,11 @@
   "randomweapon.config.flash.desc": "Flash and shake on results.",
   "randomweapon.config.volume": "Slot machine volume",
   "randomweapon.config.volume.desc": "Volume of the slot machine sounds.",
-  "randomweapon.hud.loaded": "%s loaded!"
+  "randomweapon.hud.loaded": "%s loaded!",
+  "item.randomweapon.ammo_magnet": "Ammo Magnet",
+  "item.randomweapon.ammo_magnet.tooltip": "In your inventory, pulls back ammo your potato cannon dropped",
+  "randomweapon.config.shots": "Shots per roll",
+  "randomweapon.config.shots.desc": "How many shots each roll loads into the cannon.",
+  "randomweapon.config.magnet": "Magnet range",
+  "randomweapon.config.magnet.desc": "How far the ammo magnet reaches."
 }

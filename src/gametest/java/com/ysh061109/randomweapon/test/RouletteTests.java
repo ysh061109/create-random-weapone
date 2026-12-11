@@ -3,7 +3,9 @@ package com.ysh061109.randomweapon.test;
 import java.util.List;
 
 import com.simibubi.create.content.equipment.potatoCannon.PotatoProjectileEntity;
+import com.ysh061109.randomweapon.AmmoDrops;
 import com.ysh061109.randomweapon.EnchantRoll;
+import com.ysh061109.randomweapon.Magazine;
 import com.ysh061109.randomweapon.RandomWeapon;
 import com.ysh061109.randomweapon.Roulette;
 
@@ -15,6 +17,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -68,6 +71,59 @@ public class RouletteTests {
 		check(helper, player.getInventory().countItem(Items.GOLDEN_APPLE) == 0
 			&& player.getInventory().countItem(Items.ENCHANTED_GOLDEN_APPLE) == 0, "apple handed out");
 		helper.succeed();
+	}
+
+	private static void fire(GameTestHelper helper, Player player) {
+		ItemStack cannon = player.getMainHandItem();
+		player.getCooldowns().removeCooldown(cannon.getItem());
+		cannon.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+	}
+
+	@GameTest(template = "empty")
+	public static void magazineHoldsThirtyShotsAndRefillsOnANewRoll(GameTestHelper helper) {
+		Player player = playerWithCannon(helper);
+		player.setXRot(-60);
+		Roulette.Result roll = new Roulette.Result(new ResourceLocation("sweet_berries")); // splits into several
+		Roulette.apply(player, roll);
+		ItemStack cannon = player.getMainHandItem();
+		check(helper, Magazine.shots(cannon) == 30, "loaded " + Magazine.shots(cannon));
+		helper.runAfterDelay(1, () -> {
+			fire(helper, player);
+			check(helper, Magazine.shots(cannon) == 29, "one pull should cost one shot: " + Magazine.shots(cannon));
+			Roulette.apply(player, roll);
+			check(helper, Magazine.shots(cannon) == 29, "the same roll refilled");
+			cannon.getTag().putInt(Magazine.SHOTS_KEY, 0);
+			check(helper, player.getProjectile(cannon).isEmpty(), "empty magazine still supplies ammo");
+			Roulette.apply(player, new Roulette.Result(new ResourceLocation("sweet_berries")));
+			check(helper, Magazine.shots(player.getMainHandItem()) == 30, "no refill on a new roll");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(template = "empty", batch = "magnet")
+	public static void magnetBringsBackRecoveredAmmo(GameTestHelper helper) {
+		for (int x = 0; x < 3; x++)
+			for (int z = 0; z < 3; z++)
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+		Player player = playerWithCannon(helper);
+		player.setXRot(90);
+		ItemStack cannon = player.getMainHandItem();
+		cannon.enchant(com.simibubi.create.AllEnchantments.POTATO_RECOVERY.get(), 100); // always recovers
+		Roulette.apply(player, new Roulette.Result(new ResourceLocation("golden_apple")));
+		fire(helper, player);
+		BlockPos away = helper.absolutePos(new BlockPos(1, 2, 1));
+		helper.runAfterDelay(10, () -> {
+			player.setPos(away.getX() + 0.5, away.getY() + 4, away.getZ() + 0.5);
+			var found = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(away).inflate(8),
+				e -> e.getPersistentData().hasUUID(AmmoDrops.OWNER) && e.getItem().is(Items.GOLDEN_APPLE));
+			check(helper, found.size() == 1, "dropped ammo: " + found.size());
+			ItemEntity item = found.get(0);
+			double before = item.distanceTo(player);
+			for (int i = 0; i < 3; i++)
+				AmmoDrops.pull(player);
+			check(helper, item.distanceTo(player) < 1 && before > 3, "not pulled: " + before + " -> " + item.distanceTo(player));
+			helper.succeed();
+		});
 	}
 
 	@GameTest(template = "empty")

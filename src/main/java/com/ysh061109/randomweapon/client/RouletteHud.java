@@ -45,10 +45,33 @@ public final class RouletteHud {
 			if (texture == null) {
 				g.renderItem(item, -8, -8);
 			} else {
-				RenderSystem.enableBlend();
-				g.blit(texture, -8, -8, 16, 16, 0f, 0f, 32, 32, 32, 32);
+				// Create's own cannon between the two drawn layers
+				layer(g, new ResourceLocation(texture.getNamespace(), texture.getPath().replace(".png", "_bg.png")));
+				PoseStack pose = g.pose();
+				pose.pushPose();
+				pose.translate(-2f, 2f, 0);
+				pose.scale(0.85f, 0.85f, 1f);
+				g.renderItem(cannonIcon(), -8, -8);
+				pose.popPose();
+				pose.pushPose();
+				pose.translate(0, 0, 200);
+				layer(g, texture);
+				pose.popPose();
 			}
 		}
+	}
+
+	private static void layer(GuiGraphics g, ResourceLocation texture) {
+		RenderSystem.enableBlend();
+		g.blit(texture, -8, -8, 16, 16, 0f, 0f, 32, 32, 32, 32);
+	}
+
+	private static ItemStack cannonIcon;
+
+	private static ItemStack cannonIcon() {
+		if (cannonIcon == null)
+			cannonIcon = new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation("create", "potato_cannon")));
+		return cannonIcon;
 	}
 
 	private static final Icon[][] STRIPS = new Icon[REELS][];
@@ -544,13 +567,16 @@ public final class RouletteHud {
 	}
 
 	/** Icon and countdown next to the hotbar while a roulette weapon is held. */
-	public static void renderTimer(GuiGraphics g, int width, int height) {
+	public static void renderTimer(GuiGraphics g, int width, int height, int shotsLeft) {
 		if (current.isEmpty() || intervalTicks <= 0)
 			return;
 		int x = Math.min(width / 2 + 100, width - 46);
 		int y = height - 21;
 		g.fill(x, y, x + 44, y + 20, 0x90000000);
 		g.renderItem(current, x + 2, y + 1);
+		if (shotsLeft >= 0) // shots left in the held cannon, like a stack count
+			g.renderItemDecorations(Minecraft.getInstance().font, current, x + 2, y + 1,
+				(shotsLeft == 0 ? "\u00a7c" : "") + shotsLeft);
 		int seconds = Mth.ceil(untilNext / 20f);
 		g.drawString(Minecraft.getInstance().font, Component.translatable("randomweapon.hud.next", seconds),
 			x + 21, y + 5, 0xFFFFFFFF);

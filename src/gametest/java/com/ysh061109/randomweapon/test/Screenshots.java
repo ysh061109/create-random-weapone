@@ -86,7 +86,7 @@ public class Screenshots {
 		g.pose().translate(0, 0, 500);
 		g.fillGradient(0, 0, g.guiWidth(), g.guiHeight(), 0xFF5B86B8, 0xFF39503A);
 		RouletteHud.render(g, 0f, g.guiWidth(), g.guiHeight());
-		RouletteHud.renderTimer(g, g.guiWidth(), g.guiHeight());
+		RouletteHud.renderTimer(g, g.guiWidth(), g.guiHeight(), 30);
 		g.pose().popPose();
 		g.flush();
 		Screenshot.grab(mc.gameDirectory, String.format(Locale.ROOT, "slot_%d_%03d.png", result, frame),

@@ -30,8 +30,8 @@ public class Events {
 	public static void onGetProjectile(LivingGetProjectileEvent event) {
 		ItemStack weapon = event.getProjectileWeaponItemStack();
 		if (!(event.getEntity() instanceof Player) || !(weapon.getItem() instanceof PotatoCannonItem)
-			|| !weapon.hasTag())
-			return;
+			|| Magazine.shots(weapon) <= 0)
+			return; // an empty cannon behaves like a normal one
 		ResourceLocation id = ResourceLocation.tryParse(weapon.getTag().getString(Roulette.AMMO_KEY));
 		if (id == null || id.getPath().isEmpty())
 			return;

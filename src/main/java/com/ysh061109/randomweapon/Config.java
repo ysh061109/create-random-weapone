@@ -12,6 +12,8 @@ public class Config {
 	public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DISABLED_AMMO;
 	public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DISABLED_ENCHANTS;
 	public static final ForgeConfigSpec.BooleanValue FREE_SHOTS_PLACE_BLOCKS;
+	public static final ForgeConfigSpec.IntValue SHOTS_PER_ROLL;
+	public static final ForgeConfigSpec.IntValue MAGNET_RANGE;
 
 	static {
 		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -27,6 +29,10 @@ public class Config {
 		FREE_SHOTS_PLACE_BLOCKS = builder.comment("Let free melon / pumpkin shots place blocks (infinite blocks!)",
 				"룰렛으로 받은 수박·호박 블록 탄이 블록을 설치하게 할지 (켜면 블록이 무한 복제됨)")
 			.define("freeShotsPlaceBlocks", false);
+		SHOTS_PER_ROLL = builder.comment("Shots a roll loads into the cannon / 룰렛 한 번에 장전되는 탄 수")
+			.defineInRange("shotsPerRoll", 30, 1, 999);
+		MAGNET_RANGE = builder.comment("How far the ammo magnet reaches, in blocks / 탄약 회수 자석 범위(블록)")
+			.defineInRange("magnetRange", 48, 4, 128);
 		SPEC = builder.build();
 	}
 }

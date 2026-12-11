@@ -37,5 +37,11 @@
   "randomweapon.config.flash.desc": "당첨 때 화면이 번쩍이고 흔들립니다.",
   "randomweapon.config.volume": "슬롯머신 효과음 크기",
   "randomweapon.config.volume.desc": "슬롯머신 효과음의 크기입니다.",
-  "randomweapon.hud.loaded": "%s 장전!"
+  "randomweapon.hud.loaded": "%s 장전!",
+  "item.randomweapon.ammo_magnet": "탄약 회수 자석",
+  "item.randomweapon.ammo_magnet.tooltip": "인벤토리에 있으면 감자포가 떨어뜨린 탄약을 끌어옵니다",
+  "randomweapon.config.shots": "룰렛당 탄 수",
+  "randomweapon.config.shots.desc": "룰렛 한 번에 감자포에 장전되는 탄 수입니다.",
+  "randomweapon.config.magnet": "자석 범위",
+  "randomweapon.config.magnet.desc": "탄약 회수 자석이 닿는 거리입니다."
 }

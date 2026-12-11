@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 import com.simibubi.create.api.registry.CreateRegistries;
 import com.simibubi.create.content.equipment.potatoCannon.PotatoCannonItem;
@@ -33,8 +34,12 @@ public final class Roulette {
 	public static final ResourceLocation WRENCH_ID = new ResourceLocation("create", "wrench");
 	public static final int SPIN_TICKS = 60;
 
-	/** {@code id} is the ammo item, or {@link #WRENCH_ID}. */
-	public record Result(ResourceLocation id) {
+	/** {@code id} is the ammo item, or {@link #WRENCH_ID}. {@code roll} tells one spin from the next. */
+	public record Result(ResourceLocation id, long roll) {
+		public Result(ResourceLocation id) {
+			this(id, ThreadLocalRandom.current().nextLong());
+		}
+
 		public boolean isWrench() {
 			return WRENCH_ID.equals(id);
 		}
@@ -155,11 +160,8 @@ public final class Roulette {
 			}
 
 			ItemStack cannon = wrench ? ItemStack.of(stack.getTag().getCompound(CANNON_KEY)) : stack;
-			String ammo = result.id().toString();
-			if (wrench || !cannon.hasTag() || !ammo.equals(cannon.getTag().getString(AMMO_KEY))) {
-				cannon.getOrCreateTag().putString(AMMO_KEY, ammo);
+			if (Magazine.load(cannon, result) || wrench)
 				inventory.setItem(i, cannon);
-			}
 		}
 	}
 
