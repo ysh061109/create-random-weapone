@@ -1,168 +1,266 @@
 #!/usr/bin/env python3
-"""Draws the effect layers of the enchant roulette symbols (original pixel art, one per enchantment level).
+"""Draws the effect layers of the enchant roulette symbols (original art, one per enchantment level).
 
 The potato cannon itself is not drawn here: the game renders Create's own item between the two layers,
-<name>_<level>_bg.png behind it and <name>_<level>.png in front. Needs Pillow."""
+<name>_<level>_bg.png behind it and <name>_<level>.png in front. The muzzle points to the upper right.
+Everything is painted four times larger and scaled down, for smooth edges. Needs Pillow."""
 import math
 import pathlib
+import random
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources/assets/randomweapon/textures/gui/enchant"
-OUTLINE = (38, 22, 14, 255)
-COPPER, COPPER_L, COPPER_D = (212, 118, 70, 255), (248, 170, 112, 255), (146, 72, 44, 255)
-WOOD, WOOD_D = (150, 100, 52, 255), (100, 64, 32, 255)
-POTATO, POTATO_L, POTATO_D = (214, 170, 84, 255), (244, 214, 130, 255), (150, 108, 46, 255)
-# one colour per level: the higher, the hotter
-LEVEL = [(120, 190, 255), (90, 220, 120), (255, 205, 60), (255, 120, 40), (235, 60, 200)]
-ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV", 5: "V"}
-GLYPH = {"I": ["111", "010", "010", "010", "111"], "V": ["10001", "10001", "01010", "01010", "00100"]}
+SIZE, K = 64, 4
+W = SIZE * K
+MUZZLE = (44, 20)
+INK = (30, 12, 20, 255)
+WHITE = (255, 255, 255, 255)
+# one colour set per level: (glow, body, light)
+TIERS = [((40, 110, 255), (70, 160, 255), (205, 235, 255)),
+         ((20, 170, 90), (50, 215, 110), (210, 255, 215)),
+         ((255, 150, 0), (255, 190, 30), (255, 246, 180)),
+         ((255, 60, 0), (255, 105, 25), (255, 220, 150)),
+         ((200, 0, 190), (245, 45, 170), (255, 205, 245))]
 
 
-def outline(layer):
-    """Dark one pixel rim, so the drawing reads on the light reel."""
-    a = layer.getchannel("A")
-    out = Image.new("RGBA", layer.size)
-    for y in range(32):
-        for x in range(32):
-            if a.getpixel((x, y)) == 0 and any(
-                    0 <= x + dx < 32 and 0 <= y + dy < 32 and a.getpixel((x + dx, y + dy)) > 0
-                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                out.putpixel((x, y), OUTLINE)
-    out.alpha_composite(layer)
+def p(*points):
+    return [(x * K, y * K) for x, y in points]
+
+
+def blank():
+    return Image.new("RGBA", (W, W))
+
+
+def glow(img, cx, cy, r, color, strength=1.0):
+    """Soft round light."""
+    mask = Image.new("L", (W, W))
+    ImageDraw.Draw(mask).ellipse([(cx - r * 0.6) * K, (cy - r * 0.6) * K, (cx + r * 0.6) * K, (cy + r * 0.6) * K],
+                                 fill=int(255 * min(1, strength)))
+    mask = mask.filter(ImageFilter.GaussianBlur(r * K * 0.36))
+    layer = Image.new("RGBA", (W, W), color + (0,))
+    layer.putalpha(mask)
+    img.alpha_composite(layer)
+
+
+def shape(img, points, top, bottom=None, outline=1.6, halo=None):
+    """Polygon with a dark rim, a vertical gradient and, if wanted, a glow around it."""
+    mask = Image.new("L", (W, W))
+    ImageDraw.Draw(mask).polygon(p(*points), fill=255)
+    if halo:
+        aura = mask.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(3 * K))
+        layer = Image.new("RGBA", (W, W), halo + (0,))
+        layer.putalpha(aura)
+        img.alpha_composite(layer)
+    if outline:
+        rim = mask.filter(ImageFilter.MaxFilter(int(outline * K) * 2 + 1))
+        img.paste(Image.new("RGBA", (W, W), INK), (0, 0), rim)
+    ys = [y for _, y in points]
+    lo, hi = min(ys) * K, max(ys) * K
+    ramp = Image.new("RGBA", (W, W))
+    d = ImageDraw.Draw(ramp)
+    bottom = bottom or top
+    for y in range(W):
+        f = min(1, max(0, (y - lo) / max(1, hi - lo)))
+        d.line([(0, y), (W, y)], fill=tuple(int(a + (b - a) * f) for a, b in zip(top[:3], bottom[:3])) + (255,))
+    ramp.putalpha(mask)
+    img.alpha_composite(ramp)
+
+
+def star(cx, cy, outer, inner, n=4, turn=0.0):
+    out = []
+    for i in range(n * 2):
+        r = outer if i % 2 == 0 else inner
+        a = math.pi * i / n + turn
+        out.append((cx + r * math.cos(a), cy + r * math.sin(a)))
     return out
 
 
-def part(img, draw):
-    layer = Image.new("RGBA", (32, 32))
-    draw(ImageDraw.Draw(layer))
-    img.alpha_composite(outline(layer))
+def sparkle(img, cx, cy, r, color):
+    glow(img, cx, cy, r, color, 0.8)
+    shape(img, star(cx, cy, r, r * 0.22), WHITE, outline=0)
 
 
-def potato(img, cx, cy, r=4):
-    def draw(d):
-        d.ellipse([cx - r, cy - r + 1, cx + r, cy + r - 1], fill=POTATO)
-        d.point([(cx - r // 2, cy - r // 2), (cx - r // 2 + 1, cy - r // 2)], fill=POTATO_L)
-        d.point([(cx + r // 2, cy), (cx - 1, cy + r // 2)], fill=POTATO_D)
-    part(img, draw)
-
-
-def burst(img, cx, cy, outer, inner, color, points=9):
+def bolt(img, start, end, color, width, seed):
+    rng = random.Random(seed)
+    pts = [start]
+    for i in range(1, 5):
+        f = i / 5
+        jitter = rng.uniform(1.5, 3.5) * (1 if i % 2 else -1)
+        dx, dy = end[0] - start[0], end[1] - start[1]
+        length = math.hypot(dx, dy)
+        pts.append((start[0] + dx * f - dy / length * jitter, start[1] + dy * f + dx / length * jitter))
+    pts.append(end)
     d = ImageDraw.Draw(img)
-    pts = []
-    for i in range(points * 2):
-        r = outer if i % 2 == 0 else inner
-        a = math.pi * i / points
-        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
-    d.polygon(pts, fill=color)
+    d.line(p(*pts), fill=INK, width=int((width + 1.6) * K), joint="curve")
+    d.line(p(*pts), fill=color + (255,), width=int(width * K), joint="curve")
+    d.line(p(*pts), fill=WHITE, width=max(1, int(width * K * 0.4)), joint="curve")
 
 
-def numeral(img, level):
-    text = ROMAN[level]
-    width = sum(len(GLYPH[c][0]) + 1 for c in text) - 1
-    x, y = 30 - width, 25
+def badge(img, level):
+    """Gem shaped plate with the level as a Roman numeral."""
+    _, body, light = TIERS[level - 1]
+    cx, cy = 50, 52
+    shape(img, [(cx - 13, cy), (cx - 8, cy - 9), (cx + 8, cy - 9), (cx + 13, cy), (cx + 8, cy + 9),
+                (cx - 8, cy + 9)], light, body, outline=2)
+    glyphs = {"I": 3, "V": 9}
+    text = ["I", "II", "III", "IV", "V"][level - 1]
+    x = cx - (sum(glyphs[c] for c in text) + 2 * (len(text) - 1)) / 2
     d = ImageDraw.Draw(img)
-    d.rectangle([x - 2, y - 2, x + width + 1, y + 6], fill=OUTLINE)
-    d.rectangle([x - 1, y - 1, x + width, y + 5], fill=LEVEL[level - 1] + (255,))
     for c in text:
-        for row, bits in enumerate(GLYPH[c]):
-            for col, bit in enumerate(bits):
-                if bit == "1":
-                    d.point((x + col, y + row), fill=(20, 10, 6, 255))
-        x += len(GLYPH[c][0]) + 1
-
-
-def layers():
-    return Image.new("RGBA", (32, 32)), Image.new("RGBA", (32, 32))
+        if c == "I":
+            d.rectangle(p((x, cy - 5.5), (x + 3, cy + 5.5)), fill=INK)
+        else:
+            d.polygon(p((x - 0.5, cy - 5.5), (x + 2.8, cy - 5.5), (x + 4.5, cy + 1), (x + 6.2, cy - 5.5),
+                        (x + 9.5, cy - 5.5), (x + 6, cy + 5.5), (x + 3, cy + 5.5)), fill=INK)
+        x += glyphs[c] + 2
 
 
 def power(level):
-    """The shot hits harder: a bigger, hotter blast and a taller strength meter."""
-    back, front = layers()
-    color = LEVEL[level - 1]
-    burst(back, 23, 9, 5 + level, 3 + level // 2, color + (255,))
-    burst(back, 23, 9, 3 + level * 0.7, 2, (255, 250, 210, 255))
-    potato(front, 24, 9, 3 + (level >= 3) + (level >= 5))
-    d = ImageDraw.Draw(front)
-    for i in range(level):  # strength meter: one bar per level, each taller than the last
-        x, h = 1 + i * 3, 3 + i * 2
-        d.rectangle([x - 1, 11 - h - 1, x + 2, 12], fill=OUTLINE)
-        d.rectangle([x, 11 - h, x + 1, 11], fill=color + (255,))
-    if level == 5:  # crown for the maximum
-        part(front, lambda d: d.polygon([(19, 4), (19, 0), (22, 2), (24, 0), (26, 2), (29, 0), (29, 4)],
-                                        fill=(255, 205, 60, 255)))
+    """A charged muzzle: the blast, its lightning and the strength arrows grow with the level."""
+    back, front = blank(), blank()
+    halo, body, light = TIERS[level - 1]
+    mx, my = MUZZLE
+    glow(back, mx, my, 17 + level * 3, halo, 1.0)
+    glow(back, 22, 44, 14 + level * 2, halo, 0.35 + level * 0.1)
+    rays = 7 + level
+    shape(back, star(mx, my, 13 + level * 1.8, 5 + level * 0.6, rays, 0.2), light, body, outline=1.4)
+    shape(back, star(mx, my, 8 + level, 4 + level * 0.5, rays, 0.55), WHITE, light, outline=0)
+    glow(front, mx + 3, my - 3, 6 + level, light[:3], 0.75)
+    shape(front, star(mx + 3, my - 3, 5 + level * 1.1, 1.6, 4, 0.0), WHITE, light, outline=0)
+    for i, end in enumerate([(62, 36), (26, 5), (60, 4), (63, 22)][:level - 1]):
+        bolt(front, MUZZLE, end, body, 1.4 + level * 0.12, 11 + i)
+    # one arrow of strength per level, climbing up the left side
+    for i in range(level):
+        y = 52 - i * 10.5
+        shape(front, [(9, y - 8), (17, y), (12.5, y), (12.5, y + 4), (5.5, y + 4), (5.5, y), (1, y)],
+              light, body, outline=1.3, halo=halo)
+    for i in range(level):
+        x, y = [(56, 36), (30, 8), (22, 22), (59, 9), (36, 58)][i]
+        sparkle(front, x, y, 4 + level * 0.4, halo)
+    if level == 5:
+        shape(front, [(24, 15), (23, 2), (30, 8), (34, 0.5), (38, 8), (45, 2), (44, 15)],
+              (255, 245, 150), (255, 170, 20), outline=1.6, halo=(255, 190, 40))
+        for x in (28, 34, 40):
+            shape(front, star(x, 11.5, 2.2, 2.2, 4), (255, 70, 120), outline=0.6)
     return back, front
 
 
+def arc_arrow(img, cx, cy, r, start, sweep, color, light, width):
+    """Curved arrow, clockwise from the start angle."""
+    steps = 40
+    angles = [math.radians(start + sweep * i / steps) for i in range(steps + 1)]
+    outer = [(cx + (r + width / 2) * math.cos(a), cy + (r + width / 2) * math.sin(a)) for a in angles]
+    inner = [(cx + (r - width / 2) * math.cos(a), cy + (r - width / 2) * math.sin(a)) for a in reversed(angles)]
+    a = angles[-1]
+    tip = a + math.radians(30)
+    head = [(cx + (r + width * 1.35) * math.cos(a), cy + (r + width * 1.35) * math.sin(a)),
+            (cx + r * math.cos(tip), cy + r * math.sin(tip)),
+            (cx + (r - width * 1.35) * math.cos(a), cy + (r - width * 1.35) * math.sin(a))]
+    shape(img, outer + head + inner, light, color, outline=1.4)
+
+
 def potato_recovery(level):
-    """The potato flies back into the cannon."""
-    back, front = layers()
-    d = ImageDraw.Draw(back)
-    box = [6, 2, 30, 26]
-    d.arc(box, 215, 40, fill=OUTLINE, width=4)
-    d.arc(box, 218, 37, fill=(60, 200, 90, 255), width=2)
-    part(front, lambda d: d.polygon([(5, 7), (12, 5), (11, 13)], fill=(110, 240, 130, 255)))  # arrow head
-    for x, y in [(25, 6), (27, 17), (17, 3)][:level]:
-        potato(front, x, y, 4)
+    """The ammo cycles back: a ring of arrows around the cannon."""
+    back, front = blank(), blank()
+    halo, body, light = TIERS[level - 1]
+    glow(back, 32, 32, 28 + level * 2, halo, 0.55 + level * 0.12)
+    arc_arrow(back, 32, 32, 24, 195, 125, body, light, 5 + level * 0.6)
+    arc_arrow(back, 32, 32, 24, 15, 125, body, light, 5 + level * 0.6)
+    for i in range(level * 2):
+        x, y = [(12, 14), (53, 36), (30, 5), (22, 57), (58, 14), (6, 42)][i]
+        sparkle(front, x, y, 4.5, halo)
     return back, front
 
 
 def punch(level):
-    back, front = layers()
-    burst(back, 21, 10, 9, 4, LEVEL[level - 1] + (255,), 7)
-    potato(front, 21, 10, 4)
-    for i in range(level):  # knockback arrows
-        y = 5 + i * 10 if level > 1 else 10
-        part(front, lambda d: d.polygon([(25, y - 1), (27, y - 1), (27, y - 4), (31, y), (27, y + 4), (27, y + 1),
-                                         (25, y + 1)], fill=(255, 255, 255, 255)))
+    """Shock waves leaving the muzzle."""
+    back, front = blank(), blank()
+    halo, body, light = TIERS[level - 1]
+    mx, my = MUZZLE
+    glow(back, mx, my, 22 + level * 3, halo, 0.9)
+    for i in range(level + 1):
+        r = 9 + i * 6
+        outer = [(mx + r * math.cos(math.radians(a)), my + r * math.sin(math.radians(a))) for a in range(-105, 20, 6)]
+        inner = [(mx + (r - 3) * math.cos(math.radians(a)), my + (r - 3) * math.sin(math.radians(a)))
+                 for a in range(11, -100, -6)]
+        shape(front, outer + inner, WHITE, body, outline=1.2, halo=halo)
+    shape(back, star(mx, my, 15, 6, 8, 0.1), light, body, outline=1.4)
     return back, front
+
+
+def tongue(img, x, y, w, h, top, bottom, outline):
+    shape(img, [(x, y - h), (x + w * 0.35, y - h * 0.55), (x + w * 0.5, y - h * 0.2), (x + w * 0.35, y),
+                (x, y + h * 0.1), (x - w * 0.35, y), (x - w * 0.5, y - h * 0.25), (x - w * 0.2, y - h * 0.5),
+                (x - w * 0.12, y - h * 0.3)], top, bottom, outline=outline)
 
 
 def flame(level):
-    back, front = layers()
-    part(back, lambda d: d.polygon([(13, 17), (11, 8), (17, 11), (18, 1), (23, 7), (28, 3), (29, 13), (26, 19),
-                                    (18, 20)], fill=(255, 110, 30, 255)))
-    ImageDraw.Draw(back).polygon([(17, 16), (17, 10), (21, 12), (23, 7), (26, 13), (24, 18), (19, 18)],
-                                 fill=(255, 220, 60, 255))
-    potato(front, 23, 11, 5)
+    back, front = blank(), blank()
+    glow(back, 42, 22, 28, (255, 70, 0), 1.0)
+    for x, y, w, h in ((44, 36, 28, 34), (30, 28, 14, 20), (56, 34, 14, 22)):
+        tongue(back, x, y, w, h, (255, 190, 40), (230, 45, 0), 1.6)
+    tongue(back, 44, 33, 15, 21, (255, 255, 200), (255, 170, 20), 0)
+    for x, y in ((14, 52), (24, 60), (7, 40)):
+        tongue(front, x, y, 8, 12, (255, 220, 70), (240, 70, 0), 1.2)
+    for x, y in ((20, 14), (58, 46), (33, 4)):
+        sparkle(front, x, y, 4.5, (255, 140, 0))
     return back, front
 
 
+def gem(img, x, y, s):
+    shape(img, [(x, y - s * 1.35), (x + s, y - s * 0.6), (x + s, y + s * 0.6), (x, y + s * 1.35), (x - s, y + s * 0.6),
+                (x - s, y - s * 0.6)], (150, 255, 180), (0, 140, 60), halo=(40, 230, 110))
+    shape(img, [(x, y - s * 0.85), (x + s * 0.5, y - s * 0.35), (x - s * 0.1, y + s * 0.2), (x - s * 0.55, y - s * 0.3)],
+          (235, 255, 240), outline=0)
+
+
 def looting(level):
-    back, front = layers()
-    for x, y in [(24, 18), (7, 25), (26, 6)][:level]:
-        part(front, lambda d: d.polygon([(x, y - 6), (x + 4, y - 2), (x + 4, y + 2), (x, y + 6), (x - 4, y + 2),
-                                         (x - 4, y - 2)], fill=(40, 200, 90, 255)))
-        ImageDraw.Draw(front).line([(x - 2, y - 2), (x, y - 4)], fill=(200, 255, 210, 255))
+    back, front = blank(), blank()
+    glow(back, 40, 28, 26 + level * 2, TIERS[level - 1][0], 0.8)
+    for x, y, s in [(50, 17, 8), (14, 49, 7), (18, 15, 6)][:level]:
+        gem(front, x, y, s)
+    for i in range(level + 1):
+        sparkle(front, *[(34, 7), (58, 36), (6, 28), (31, 58)][i], 5, (255, 190, 30))
     return back, front
 
 
 def multishot(level):
-    back, front = layers()
-    d = ImageDraw.Draw(back)
-    for end in ((26, 5), (27, 16), (25, 26)):
-        d.line([(14, 18), end], fill=OUTLINE, width=3)
-        d.line([(14, 18), end], fill=(255, 150, 40, 255), width=1)
-    for x, y in ((26, 5), (27, 16), (25, 26)):
-        potato(front, x, y, 4)
+    """Three beams fanning out of the muzzle."""
+    back, front = blank(), blank()
+    mx, my = MUZZLE
+    glow(back, mx, my, 24, (200, 0, 190), 1.0)
+    ends = ((40, 3), (61, 5), (62, 25))
+    for ex, ey in ends:
+        dx, dy = ex - mx, ey - my
+        n = math.hypot(dx, dy)
+        sx, sy = -dy / n * 3.4, dx / n * 3.4
+        shape(back, [(mx, my), (ex + sx, ey + sy), (ex - sx, ey - sy)], (255, 225, 250), (245, 45, 170),
+              outline=1.4, halo=(220, 0, 200))
+    for ex, ey in ends:
+        sparkle(front, ex - 1, ey + 1, 6.5, (255, 60, 200))
+    sparkle(front, mx, my, 8, (255, 190, 40))
     return back, front
 
 
 OUT.mkdir(parents=True, exist_ok=True)
+for old in OUT.glob("*.png"):
+    old.unlink()
 sheet = []
 for name, make, levels in (("power", power, 5), ("punch", punch, 2), ("flame", flame, 1), ("looting", looting, 3),
                            ("potato_recovery", potato_recovery, 3), ("multishot", multishot, 1)):
     for level in range(1, levels + 1):
         back, front = make(level)
         if levels > 1:
-            numeral(front, level)
-        back.save(OUT / f"{name}_{level}_bg.png")
-        front.save(OUT / f"{name}_{level}.png")
+            badge(front, level)
+        back, front = (img.resize((SIZE, SIZE), Image.LANCZOS) for img in (back, front))
+        back.save(OUT / f"{name}_{level}_bg.png", optimize=True)
+        front.save(OUT / f"{name}_{level}.png", optimize=True)
         both = back.copy()
         both.alpha_composite(front)
         sheet.append(both)
 
 preview = Image.new("RGBA", (5 * 200, 3 * 200), (248, 241, 220, 255))
 for i, img in enumerate(sheet):
-    preview.alpha_composite(img.resize((192, 192), Image.NEAREST), ((i % 5) * 200 + 4, (i // 5) * 200 + 4))
+    preview.alpha_composite(img.resize((192, 192), Image.LANCZOS), ((i % 5) * 200 + 4, (i // 5) * 200 + 4))
 preview.save("/tmp/icons.png")

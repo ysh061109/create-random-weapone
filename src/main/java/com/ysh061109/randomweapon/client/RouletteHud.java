@@ -7,6 +7,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.ysh061109.randomweapon.ClientConfig;
+import com.ysh061109.randomweapon.EnchantRoll;
 import com.ysh061109.randomweapon.Roulette;
 import com.ysh061109.randomweapon.Sounds;
 import com.ysh061109.randomweapon.Tier;
@@ -40,7 +41,8 @@ public final class RouletteHud {
 
 	private static final Random RANDOM = new Random();
 	/** What a reel can show: an item (ammo) or one of the drawn enchantment pictures. */
-	private record Icon(ItemStack item, ResourceLocation texture) {
+	/** {@code name} and {@code color} are what the little screen shows while this passes by. */
+	private record Icon(ItemStack item, ResourceLocation texture, Component name, int color) {
 		void draw(GuiGraphics g) {
 			if (texture == null) {
 				g.renderItem(item, -8, -8);
@@ -66,7 +68,7 @@ public final class RouletteHud {
 
 	private static void layer(GuiGraphics g, ResourceLocation texture) {
 		RenderSystem.enableBlend();
-		g.blit(texture, -8, -8, 16, 16, 0f, 0f, 32, 32, 32, 32);
+		g.blit(texture, -8, -8, 16, 16, 0f, 0f, 64, 64, 64, 64);
 	}
 
 	private static ItemStack cannonIcon;
@@ -127,11 +129,27 @@ public final class RouletteHud {
 
 	private static Icon icon(ResourceLocation id) {
 		if (id.getPath().startsWith("textures/"))
-			return new Icon(ItemStack.EMPTY, id);
+			return enchantIcon(id);
 		ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(id));
-		if (Roulette.WRENCH_ID.equals(id))
+		boolean wrench = Roulette.WRENCH_ID.equals(id);
+		if (wrench)
 			stack.enchant(Enchantments.SHARPNESS, 5);
-		return new Icon(stack, null);
+		Component name = wrench ? Component.translatable("randomweapon.hud.wrench") : stack.getHoverName();
+		return new Icon(stack, null, name, Tier.of(id).color);
+	}
+
+	/** The picture's file name says which enchantment and level it stands for: .../power_3.png */
+	private static Icon enchantIcon(ResourceLocation texture) {
+		String file = texture.getPath().substring(texture.getPath().lastIndexOf('/') + 1).replace(".png", "");
+		int split = file.lastIndexOf('_');
+		String path = file.substring(0, split);
+		int level = Integer.parseInt(file.substring(split + 1));
+		Component name = Component.literal(file);
+		for (EnchantRoll.Option option : EnchantRoll.ALL)
+			if (option.enchantment().getPath().equals(path))
+				name = Component.literal(option.get().getFullname(level).getString()); // drop its grey style
+		Tier look = level >= 4 ? Tier.LEGENDARY : level == 3 ? Tier.EPIC : level == 2 ? Tier.RARE : Tier.COMMON;
+		return new Icon(ItemStack.EMPTY, texture, name, look.color);
 	}
 
 	public static void reset() {
@@ -318,7 +336,7 @@ public final class RouletteHud {
 		for (int reel = 0; reel < REELS; reel++)
 			drawReel(g, reel, time, done, accent, cx, top, scale);
 		drawPointers(g, time, accent);
-		drawDisplay(g, time, done, suspense, since, accent);
+		drawDisplay(g, time, done, suspense, since, accent, cx, top, scale);
 
 		pose.pushPose();
 		pose.translate(0, 0, 400);
@@ -515,28 +533,52 @@ public final class RouletteHud {
 	}
 
 	/** The little screen under the reels, where the name of the result appears. */
-	private static void drawDisplay(GuiGraphics g, float time, boolean done, boolean suspense, float since, int accent) {
+	private static void drawDisplay(GuiGraphics g, float time, boolean done, boolean suspense, float since, int accent,
+		float cx, float top, float scale) {
 		int y = REELS_TOP + REEL_H + 7;
 		g.fill(-HALF_W + 14, y - 1, HALF_W - 14, y + 17, accent);
 		g.fill(-HALF_W + 15, y, HALF_W - 15, y + 16, 0xFF120408);
-		Component text;
 		if (!done) {
-			text = Component.translatable(suspense ? "randomweapon.hud.suspense" : "randomweapon.hud.rolling");
-		} else if (enchant != null) {
-			text = enchant;
+			rollNames(g, time, y, suspense, cx, top, scale);
+			return;
+		}
+		Component text;
+		if (enchant != null) {
+			text = Component.literal(enchant.getString());
 		} else if (Roulette.WRENCH_ID.equals(BuiltInRegistries.ITEM.getKey(result.item().getItem()))) {
-			text = Component.translatable("randomweapon.hud.wrench");
+			text = result.name();
 		} else {
 			text = Component.translatable("randomweapon.hud.loaded", result.item().getHoverName());
 		}
+		drawName(g, text, y + 8, 1f + Math.max(0f, 1f - since / 5f) * 0.8f, accent);
+	}
+
+	/** The names of what is passing on the last reel, scrolling in step with it. */
+	private static void rollNames(GuiGraphics g, float time, int y, boolean suspense, float cx, float top,
+		float scale) {
+		Icon[] strip = STRIPS[REELS - 1];
+		float pos = position(REELS - 1, time);
+		g.enableScissor(Mth.floor(cx - (HALF_W - 15) * scale), Mth.floor(top + y * scale),
+			Mth.ceil(cx + (HALF_W - 15) * scale), Mth.ceil(top + (y + 16) * scale));
+		for (int i = (int) pos - 1; i <= (int) pos + 1; i++) {
+			if (i < 0 || i >= strip.length)
+				continue;
+			// moves the same way as the reel: new names come in from above
+			drawName(g, strip[i].name(), y + 8 + Math.round((pos - i) * 15f), 1f, strip[i].color());
+		}
+		g.disableScissor();
+		if (suspense && (int) (time / 2) % 2 == 0)
+			g.fill(-HALF_W + 15, y, HALF_W - 15, y + 1, 0xFFFF4040);
+	}
+
+	private static void drawName(GuiGraphics g, Component text, int centreY, float pop, int color) {
 		Font font = Minecraft.getInstance().font;
 		float fit = Math.min(1.3f, (HALF_W * 2 - 36f) / Math.max(1, font.width(text)));
-		float pop = done ? 1f + Math.max(0f, 1f - since / 5f) * 0.8f : 1f;
 		PoseStack pose = g.pose();
 		pose.pushPose();
-		pose.translate(0, y + 8, 480);
+		pose.translate(0, centreY, 480);
 		pose.scale(fit * pop, fit * pop, 1f);
-		g.drawCenteredString(font, text, 0, -4, done ? accent : suspense ? 0xFFFF7070 : 0xFFBBBBBB);
+		g.drawCenteredString(font, text, 0, -4, color);
 		pose.popPose();
 	}
 

@@ -1,12 +1,10 @@
 {
   "randomweapon.hud.title": "RANDOM AMMO ROULETTE",
-  "randomweapon.hud.rolling": "Rolling...",
-  "randomweapon.hud.wrench": "Sharpness V Wrench!",
+  "randomweapon.hud.wrench": "Sharpness V Wrench",
   "randomweapon.hud.legendary": "%s",
   "randomweapon.hud.next": "%ss",
   "randomweapon.hud.jackpot": "JACKPOT!!",
   "randomweapon.hud.bigwin": "BIG WIN!",
-  "randomweapon.hud.suspense": "Here it comes...!",
   "randomweapon.subtitle.lever": "Slot lever pulled",
   "randomweapon.subtitle.tick": "Reel clicks",
   "randomweapon.subtitle.stop": "Reel stops",

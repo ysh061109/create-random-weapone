@@ -1,12 +1,10 @@
 {
   "randomweapon.hud.title": "랜덤 탄약 룰렛",
-  "randomweapon.hud.rolling": "두구두구…",
-  "randomweapon.hud.wrench": "날카로움 V 렌치!",
+  "randomweapon.hud.wrench": "날카로움 V 렌치",
   "randomweapon.hud.legendary": "%s",
   "randomweapon.hud.next": "%s초",
   "randomweapon.hud.jackpot": "잭팟!!",
   "randomweapon.hud.bigwin": "대박!",
-  "randomweapon.hud.suspense": "과연...!",
   "randomweapon.subtitle.lever": "슬롯 레버를 당김",
   "randomweapon.subtitle.tick": "릴이 돌아감",
   "randomweapon.subtitle.stop": "릴이 멈춤",

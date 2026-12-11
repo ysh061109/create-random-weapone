@@ -64,6 +64,7 @@ public class Screenshots {
 			RouletteHud.listener = (name, pitch, volume) -> System.out.println(
 				String.format(Locale.ROOT, "SOUND %d %d %s %.3f %.3f", result, tick, name, pitch, volume));
 			List<ResourceLocation> pool = List.of("minecraft:potato", "minecraft:carrot", "minecraft:golden_apple",
+				"farmersdelight:cabbage", "farmersdelight:tomato",
 				"create:blaze_cake", "minecraft:pumpkin_pie", "create:wrench").stream().map(ResourceLocation::new).toList();
 			tick = 0;
 			RouletteHud.start(result < 2
