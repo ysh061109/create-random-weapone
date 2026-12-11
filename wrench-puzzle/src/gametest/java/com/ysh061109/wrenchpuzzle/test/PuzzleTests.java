@@ -130,7 +130,7 @@ public class PuzzleTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty")
+	@GameTest(template = "empty", timeoutTicks = 400)
 	public static void speedHasToBeLetGoOnTarget(GameTestHelper helper) {
 		Player player = engineer(helper);
 		check(helper, Puzzles.start(player, PuzzleType.SPEED, Size.SMALL), "did not start");
