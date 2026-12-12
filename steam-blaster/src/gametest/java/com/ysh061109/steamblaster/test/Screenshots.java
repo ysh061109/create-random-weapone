@@ -62,6 +62,8 @@ public class Screenshots {
 			player.serverLevel().setDayTime(6000);
 			player.setItemInHand(InteractionHand.MAIN_HAND, Ghost.item("create:steam_engine"));
 			player.getInventory().setItem(1, Ghost.item("create:fluid_tank"));
+			player.getInventory().setItem(2, Ghost.item("create:blaze_burner"));
+			player.getInventory().setItem(3, Ghost.item("create:mechanical_pump"));
 			player.connection.teleport(player.getX(), player.getY(), player.getZ(), 0f, 0f);
 			var cow = EntityType.COW.spawn(player.serverLevel(), player.blockPosition().south(4), MobSpawnType.COMMAND);
 			cow.setNoAi(true);
@@ -72,7 +74,7 @@ public class Screenshots {
 		});
 		shot(30, "boiler_start");
 		server(2, player -> {
-			for (int i : new int[] {0, 1, 2, 5})
+			for (int i : new int[] {0, 3, 6, 4})
 				Aim.slot(player, i);
 		});
 		shot(20, "boiler_building");
