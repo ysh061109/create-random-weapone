@@ -36,7 +36,7 @@ public final class Blast {
 			victim.hurt(level.damageSources().playerAttack(owner), (float) (damage * (1 - 0.5 * distance / radius)));
 			Vec3 away = centre.subtract(at);
 			away = away.lengthSqr() < 1e-4 ? new Vec3(0, 1, 0) : away.normalize();
-			double push = 0.6 + 0.07 * engineLevel;
+			double push = 0.6 + 0.07 * power;
 			victim.push(away.x * push, 0.25 + 0.2 * away.y, away.z * push);
 			victim.hurtMarked = true;
 			hit++;

@@ -21,9 +21,7 @@ public record StatePacket(int phase, int ticksLeft, int ticksTotal, int built, i
 	}
 
 	public static StatePacket decode(FriendlyByteBuf buffer) {
-		return new StatePacket(buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
-			buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
-			buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
+		return new StatePacket(buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
 	}
 
 	public void handle(Supplier<NetworkEvent.Context> context) {
