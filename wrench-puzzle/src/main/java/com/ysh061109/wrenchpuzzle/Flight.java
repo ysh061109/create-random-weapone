@@ -8,10 +8,7 @@ import java.util.List;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import net.minecraft.core.particles.ItemParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -47,8 +44,7 @@ public final class Flight {
 
 	public static void launch(Player owner, double damage, List<Part> parts) {
 		FLIGHTS.add(new Flight(owner, damage, parts));
-		owner.level().playSound(null, owner.blockPosition(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS,
-			1.5f, 0.7f);
+		owner.level().playSound(null, owner.blockPosition(), Sounds.LAUNCH.get(), SoundSource.PLAYERS, 1.2f, 1f);
 	}
 
 	static void tickAll() {
@@ -94,7 +90,7 @@ public final class Flight {
 			return false;
 		}
 		if (age % 4 == 0)
-			level.playSound(null, from.x, from.y, from.z, SoundEvents.FIREWORK_ROCKET_SHOOT, SoundSource.PLAYERS, 0.5f, 1.3f);
+			level.playSound(null, from.x, from.y, from.z, Sounds.WHOOSH.get(), SoundSource.PLAYERS, 0.5f, 0.9f + (age % 8) * 0.02f);
 		travelled += SPEED;
 		if (block.getType() != HitResult.Type.MISS || travelled >= RANGE) {
 			burst(end);
@@ -109,16 +105,19 @@ public final class Flight {
 			Vector3f offset = spin.transform(new Vector3f(part.offset())).add(shift);
 			ghosts.get(i).move(offset, new Quaternionf(spin).mul(part.rotation()), part.scale(), 1);
 		}
-		level.sendParticles(ParticleTypes.CRIT, to.x, to.y, to.z, 4, 0.2, 0.2, 0.2, 0.05);
+		Particles.burst(level, Particles.SPARK.get(), to, 3, 0.25, 0.02);
+		Particles.burst(level, Particles.SMOKE.get(), from, 1, 0.1, 0.01);
+		if (age % 3 == 0)
+			Particles.burst(level, Particles.GEAR.get(), from, 1, 0.15, 0.05);
 		return true;
 	}
 
 	private void burst(Vec3 at) {
-		level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 3, 0.4, 0.4, 0.4, 0);
-		for (Part part : parts.subList(0, Math.min(8, parts.size())))
-			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Ghost.item(part.item())), at.x, at.y, at.z, 10,
-				0.2, 0.2, 0.2, 0.2);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1f, 1.4f);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.6f, 1.2f);
+		Particles.burst(level, Particles.WARN.get(), at, 1, 0, 0);
+		Particles.burst(level, Particles.SPARK.get(), at, 36, 0.3, 0.35);
+		Particles.burst(level, Particles.STAR.get(), at, 14, 0.3, 0.25);
+		Particles.burst(level, Particles.GEAR.get(), at, 4 + Math.min(10, parts.size()), 0.25, 0.3);
+		Particles.burst(level, Particles.SMOKE.get(), at, 10, 0.4, 0.05);
+		level.playSound(null, at.x, at.y, at.z, Sounds.IMPACT.get(), SoundSource.PLAYERS, 1.3f, 1f);
 	}
 }

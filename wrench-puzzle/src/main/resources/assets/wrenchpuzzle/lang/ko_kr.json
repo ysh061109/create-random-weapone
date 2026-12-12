@@ -35,5 +35,19 @@
   "wrenchpuzzle.config.damage_large": "크게 퍼즐 피해",
   "wrenchpuzzle.config.damage_small.desc": "체력 2가 하트 1칸입니다.",
   "wrenchpuzzle.config.damage_medium.desc": "체력 2가 하트 1칸입니다.",
-  "wrenchpuzzle.config.damage_large.desc": "체력 2가 하트 1칸입니다."
+  "wrenchpuzzle.config.damage_large.desc": "체력 2가 하트 1칸입니다.",
+  "wrenchpuzzle.subtitle.start": "퍼즐 시작",
+  "wrenchpuzzle.subtitle.turn": "부품 회전",
+  "wrenchpuzzle.subtitle.link": "회전이 이어짐",
+  "wrenchpuzzle.subtitle.grab": "제어기를 붙잡음",
+  "wrenchpuzzle.subtitle.hit_ok": "속도가 맞음",
+  "wrenchpuzzle.subtitle.hit_bad": "속도가 어긋남",
+  "wrenchpuzzle.subtitle.smash": "기계 해체",
+  "wrenchpuzzle.subtitle.warn": "경고",
+  "wrenchpuzzle.subtitle.shake": "장치가 흐트러짐",
+  "wrenchpuzzle.subtitle.success": "조립 완료",
+  "wrenchpuzzle.subtitle.fail": "조립 실패",
+  "wrenchpuzzle.subtitle.launch": "장치 발사",
+  "wrenchpuzzle.subtitle.whoosh": "장치가 날아감",
+  "wrenchpuzzle.subtitle.impact": "장치가 명중"
 }

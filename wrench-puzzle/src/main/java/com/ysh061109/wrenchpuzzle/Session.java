@@ -90,7 +90,7 @@ public abstract class Session {
 	}
 
 	protected void sound(SoundEvent sound, float pitch) {
-		level.playSound(null, player.blockPosition(), sound, SoundSource.PLAYERS, 0.8f, pitch);
+		level.playSound(null, player.blockPosition(), sound, SoundSource.PLAYERS, 0.9f, pitch);
 	}
 
 	protected static Vector3f cube(float size) {

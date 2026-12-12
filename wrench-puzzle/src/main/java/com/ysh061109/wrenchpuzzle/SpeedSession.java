@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.joml.Vector3f;
 
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 
@@ -61,7 +60,7 @@ public final class SpeedSession extends Session {
 		if (Math.abs(u) > REACH || Math.abs(v) > REACH)
 			return false;
 		grabbed = level.getGameTime();
-		sound(SoundEvents.LEVER_CLICK, 1.2f);
+		sound(Sounds.GRAB.get(), 1f);
 		return true;
 	}
 
@@ -74,11 +73,14 @@ public final class SpeedSession extends Session {
 		grabbed = -1;
 		if (plausible && Math.abs(gauge(heldTicks, size.rate) - target) <= size.tolerance) {
 			done++;
-			sound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1f + 0.2f * done);
+			sound(Sounds.HIT_OK.get(), 0.9f + 0.12f * done);
+			Particles.burst(level, Particles.STAR.get(), plane.center(), 14, 0.2, 0.15);
+			Particles.burst(level, Particles.SPARK.get(), plane.center(), 10, 0.2, 0.2);
 			if (done < size.targets)
 				target = newTarget(player.getRandom());
 		} else {
-			sound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.7f);
+			sound(Sounds.HIT_BAD.get(), 1f);
+			Particles.burst(level, Particles.SMOKE.get(), plane.center(), 5, 0.2, 0.02);
 		}
 		return true;
 	}

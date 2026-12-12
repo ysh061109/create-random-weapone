@@ -6,9 +6,6 @@ import java.util.List;
 
 import org.joml.Vector3f;
 
-import net.minecraft.core.particles.ItemParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -71,12 +68,12 @@ public final class DemolishSession extends Session {
 			if (!machine.standing() || Math.abs(u - machine.u) > REACH || Math.abs(v - machine.v) > REACH)
 				continue;
 			Vec3 at = plane.at(machine.u, machine.v);
-			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Ghost.item(machine.item)), at.x, at.y, at.z,
-				14, 0.1, 0.1, 0.1, 0.05);
+			Particles.burst(level, Particles.GEAR.get(), at, 9, 0.1, 0.16);
+			Particles.burst(level, Particles.SMOKE.get(), at, 4, 0.1, 0.03);
+			Particles.burst(level, Particles.SPARK.get(), at, 10, 0.08, 0.2);
 			discard(machine.ghost);
 			machine.ghost = null;
-			sound(SoundEvents.ITEM_PICKUP, 0.7f);
-			sound(SoundEvents.COPPER_BREAK, 1.3f);
+			sound(Sounds.SMASH.get(), 0.9f + player.getRandom().nextFloat() * 0.25f);
 			return true;
 		}
 		return false;

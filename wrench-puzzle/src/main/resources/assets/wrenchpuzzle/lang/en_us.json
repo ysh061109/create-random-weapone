@@ -35,5 +35,19 @@
   "wrenchpuzzle.config.damage_large": "Large puzzle damage",
   "wrenchpuzzle.config.damage_small.desc": "2 health is one heart.",
   "wrenchpuzzle.config.damage_medium.desc": "2 health is one heart.",
-  "wrenchpuzzle.config.damage_large.desc": "2 health is one heart."
+  "wrenchpuzzle.config.damage_large.desc": "2 health is one heart.",
+  "wrenchpuzzle.subtitle.start": "start",
+  "wrenchpuzzle.subtitle.turn": "turn",
+  "wrenchpuzzle.subtitle.link": "link",
+  "wrenchpuzzle.subtitle.grab": "grab",
+  "wrenchpuzzle.subtitle.hit_ok": "hit ok",
+  "wrenchpuzzle.subtitle.hit_bad": "hit bad",
+  "wrenchpuzzle.subtitle.smash": "smash",
+  "wrenchpuzzle.subtitle.warn": "warn",
+  "wrenchpuzzle.subtitle.shake": "shake",
+  "wrenchpuzzle.subtitle.success": "success",
+  "wrenchpuzzle.subtitle.fail": "fail",
+  "wrenchpuzzle.subtitle.launch": "launch",
+  "wrenchpuzzle.subtitle.whoosh": "whoosh",
+  "wrenchpuzzle.subtitle.impact": "impact"
 }

@@ -1,0 +1,86 @@
+{
+  "start": {
+    "subtitle": "wrenchpuzzle.subtitle.start",
+    "sounds": [
+      "wrenchpuzzle:start"
+    ]
+  },
+  "turn": {
+    "subtitle": "wrenchpuzzle.subtitle.turn",
+    "sounds": [
+      "wrenchpuzzle:turn"
+    ]
+  },
+  "link": {
+    "subtitle": "wrenchpuzzle.subtitle.link",
+    "sounds": [
+      "wrenchpuzzle:link"
+    ]
+  },
+  "grab": {
+    "subtitle": "wrenchpuzzle.subtitle.grab",
+    "sounds": [
+      "wrenchpuzzle:grab"
+    ]
+  },
+  "hit_ok": {
+    "subtitle": "wrenchpuzzle.subtitle.hit_ok",
+    "sounds": [
+      "wrenchpuzzle:hit_ok"
+    ]
+  },
+  "hit_bad": {
+    "subtitle": "wrenchpuzzle.subtitle.hit_bad",
+    "sounds": [
+      "wrenchpuzzle:hit_bad"
+    ]
+  },
+  "smash": {
+    "subtitle": "wrenchpuzzle.subtitle.smash",
+    "sounds": [
+      "wrenchpuzzle:smash"
+    ]
+  },
+  "warn": {
+    "subtitle": "wrenchpuzzle.subtitle.warn",
+    "sounds": [
+      "wrenchpuzzle:warn"
+    ]
+  },
+  "shake": {
+    "subtitle": "wrenchpuzzle.subtitle.shake",
+    "sounds": [
+      "wrenchpuzzle:shake"
+    ]
+  },
+  "success": {
+    "subtitle": "wrenchpuzzle.subtitle.success",
+    "sounds": [
+      "wrenchpuzzle:success"
+    ]
+  },
+  "fail": {
+    "subtitle": "wrenchpuzzle.subtitle.fail",
+    "sounds": [
+      "wrenchpuzzle:fail"
+    ]
+  },
+  "launch": {
+    "subtitle": "wrenchpuzzle.subtitle.launch",
+    "sounds": [
+      "wrenchpuzzle:launch"
+    ]
+  },
+  "whoosh": {
+    "subtitle": "wrenchpuzzle.subtitle.whoosh",
+    "sounds": [
+      "wrenchpuzzle:whoosh"
+    ]
+  },
+  "impact": {
+    "subtitle": "wrenchpuzzle.subtitle.impact",
+    "sounds": [
+      "wrenchpuzzle:impact"
+    ]
+  }
+}

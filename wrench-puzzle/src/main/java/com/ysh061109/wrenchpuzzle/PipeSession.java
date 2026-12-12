@@ -6,8 +6,6 @@ import java.util.List;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -114,11 +112,12 @@ public final class PipeSession extends Session {
 		pipes.turn(i);
 		redraw(i);
 		int after = pipes.powered().size();
-		sound(SoundEvents.ITEM_FRAME_ROTATE_ITEM, 0.9f);
+		sound(Sounds.TURN.get(), 0.9f + player.getRandom().nextFloat() * 0.2f);
 		if (after > before) { // the rotation reached one more piece: a chime that climbs with the chain
-			sound(SoundEvents.NOTE_BLOCK_CHIME.value(), 0.8f + 0.06f * after);
+			sound(Sounds.LINK.get(), Math.min(2f, 0.75f + 0.07f * after));
 			Vec3 at = position(i);
-			level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 10, 0.15, 0.15, 0.15, 0.05);
+			Particles.burst(level, Particles.SPARK.get(), at, 12, 0.08, 0.12);
+			Particles.burst(level, Particles.STAR.get(), at, 3, 0.05, 0.1);
 		}
 	}
 

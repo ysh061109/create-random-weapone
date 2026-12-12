@@ -13,10 +13,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -129,8 +127,10 @@ public final class Puzzles {
 			case SPEED -> new SpeedSession(player, size, plane);
 		};
 		SESSIONS.put(player.getUUID(), session);
-		play(player, SoundEvents.PISTON_EXTEND, 1.2f);
-		particles(player, ParticleTypes.ENCHANT, 20);
+		play(player, Sounds.START.get(), 1f);
+		Vec3 front = session.plane.center();
+		Particles.burst(session.level, Particles.GEAR.get(), front, 8, 0.6, 0.02);
+		Particles.burst(session.level, Particles.SPARK.get(), front, 18, 0.7, 0.06);
 		send(session, StatePacket.RUNNING);
 		return true;
 	}
@@ -163,8 +163,9 @@ public final class Puzzles {
 		List<Part> contraption = session.contraption();
 		STREAKS.merge(player.getUUID(), 1, Integer::sum);
 		end(session, StatePacket.SUCCESS, Config.COOLDOWN_SECONDS.get());
-		play(player, SoundEvents.PLAYER_LEVELUP, 1.5f);
-		particles(player, ParticleTypes.HAPPY_VILLAGER, 30);
+		play(player, Sounds.SUCCESS.get(), 1f);
+		particles(player, Particles.STAR.get(), 30, 0.2);
+		particles(player, Particles.SPARK.get(), 22, 0.25);
 		Flight.launch(player, session.size.damage(), contraption);
 	}
 
@@ -174,8 +175,9 @@ public final class Puzzles {
 			return;
 		STREAKS.remove(player.getUUID());
 		end(session, StatePacket.FAIL, Config.FAIL_COOLDOWN_SECONDS.get());
-		play(player, SoundEvents.ANVIL_LAND, 0.6f);
-		particles(player, ParticleTypes.SMOKE, 20);
+		play(player, Sounds.FAIL.get(), 1f);
+		particles(player, Particles.SMOKE.get(), 16, 0.03);
+		particles(player, Particles.GEAR.get(), 5, 0.12);
 	}
 
 	private static void end(Session session, int phase, int cooldownSeconds) {
@@ -195,12 +197,14 @@ public final class Puzzles {
 			session.hits = 0;
 			session.disturbed++;
 			session.disturb(player.getRandom());
-			play(player, SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, 1.4f);
-			particles(player, ParticleTypes.ANGRY_VILLAGER, 12);
+			play(player, Sounds.SHAKE.get(), 1f);
+			particles(player, Particles.WARN.get(), 1, 0);
+			particles(player, Particles.GEAR.get(), 6, 0.15);
+			particles(player, Particles.SMOKE.get(), 6, 0.03);
 			say(player, Component.translatable("wrenchpuzzle.disturbed").withStyle(ChatFormatting.RED));
 		} else if (session.hits == needed - 1) {
-			play(player, SoundEvents.NOTE_BLOCK_BELL.value(), 1.2f);
-			particles(player, ParticleTypes.CRIT, 6);
+			play(player, Sounds.WARN.get(), 1f);
+			particles(player, Particles.WARN.get(), 1, 0);
 			say(player, Component.translatable("wrenchpuzzle.warning").withStyle(ChatFormatting.YELLOW));
 		}
 		send(session, StatePacket.RUNNING);
@@ -227,9 +231,9 @@ public final class Puzzles {
 				(int) cooldownTicks(player), streak(player)));
 	}
 
-	private static void particles(Player player, ParticleOptions particle, int count) {
+	private static void particles(Player player, ParticleOptions particle, int count, double speed) {
 		if (player.level() instanceof ServerLevel level)
-			level.sendParticles(particle, player.getX(), player.getY() + 1.2, player.getZ(), count, 0.4, 0.4, 0.4, 0.02);
+			Particles.burst(level, particle, player.position().add(0, 1.2, 0), count, 0.4, speed);
 	}
 
 	private static void say(Player player, Component message) {
@@ -255,7 +259,7 @@ public final class Puzzles {
 			player.getPersistentData().putInt(SIZE_KEY, next.ordinal());
 			say(player, Component.translatable("wrenchpuzzle.size", Component.translatable(
 				"wrenchpuzzle.size." + next.ordinal()), next.grid, (int) next.damage() / 2));
-			play(player, SoundEvents.LEVER_CLICK, 0.8f + 0.2f * next.ordinal());
+			play(player, Sounds.GRAB.get(), 0.8f + 0.2f * next.ordinal());
 		} else if (!start(player)) {
 			return;
 		}
