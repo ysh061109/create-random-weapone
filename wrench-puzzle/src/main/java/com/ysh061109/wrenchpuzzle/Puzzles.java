@@ -95,8 +95,32 @@ public final class Puzzles {
 
 	/** The skill: a random puzzle appears in front of the player. */
 	public static boolean start(Player player) {
-		return start(player, PuzzleType.values()[player.getRandom().nextInt(PuzzleType.values().length)],
-			ramp(size(player), streak(player)));
+		return start(player, pick(player.getRandom()), ramp(size(player), streak(player)));
+	}
+
+	/** The puzzle the settings ask for: one fixed puzzle, or a weighted draw. */
+	public static PuzzleType pick(net.minecraft.util.RandomSource random) {
+		switch (Config.PUZZLE_MODE.get()) {
+			case PIPES:
+				return PuzzleType.PIPES;
+			case DEMOLISH:
+				return PuzzleType.DEMOLISH;
+			case SPEED:
+				return PuzzleType.SPEED;
+			default:
+				break;
+		}
+		int[] weights = {Config.WEIGHT_PIPES.get(), Config.WEIGHT_DEMOLISH.get(), Config.WEIGHT_SPEED.get()};
+		int total = weights[0] + weights[1] + weights[2];
+		if (total <= 0)
+			return PuzzleType.values()[random.nextInt(PuzzleType.values().length)];
+		int roll = random.nextInt(total);
+		for (int i = 0; i < weights.length; i++) {
+			if (roll < weights[i])
+				return PuzzleType.values()[i];
+			roll -= weights[i];
+		}
+		return PuzzleType.PIPES;
 	}
 
 	public static boolean start(Player player, PuzzleType type, Size size) {
@@ -166,7 +190,8 @@ public final class Puzzles {
 		end(session, StatePacket.SUCCESS, Config.COOLDOWN_SECONDS.get());
 		play(player, Sounds.SUCCESS.get(), 1f);
 		particles(player, Particles.SPARK.get(), 22, 0.25);
-		Flight.launch(player, session.size.damage(), contraption);
+		// straight ahead of where the puzzle floated, whichever way the player looks by now
+		Flight.launch(player, session.size.damage(), contraption, session.plane.center(), session.plane.forward());
 	}
 
 	public static void fail(Player player) {
@@ -226,7 +251,7 @@ public final class Puzzles {
 		if (session.player instanceof ServerPlayer player)
 			Network.sendTo(player, new StatePacket(phase, session.type().ordinal(), session.size.ordinal(),
 				session.ticksLeft, session.ticksTotal, session.hits, Config.HITS_TO_DISTURB.get(), session.round(),
-				session.rounds(), session.target(), session.size.tolerance, session.size.rate,
+				session.rounds(), session.target(), session.size.tolerance, session.grabbed() ? 1 : 0,
 				(int) cooldownTicks(player), streak(player)));
 	}
 
@@ -279,6 +304,13 @@ public final class Puzzles {
 			tick(event.player);
 			VirtualSolids.resolve(event.player);
 		}
+	}
+
+	/** The chosen size survives dying. */
+	@SubscribeEvent
+	public static void onClone(PlayerEvent.Clone event) {
+		if (event.getOriginal().getPersistentData().contains(SIZE_KEY))
+			event.getEntity().getPersistentData().putInt(SIZE_KEY, event.getOriginal().getPersistentData().getInt(SIZE_KEY));
 	}
 
 	@SubscribeEvent

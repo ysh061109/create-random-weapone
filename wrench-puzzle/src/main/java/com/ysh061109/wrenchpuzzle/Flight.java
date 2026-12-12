@@ -31,19 +31,25 @@ public final class Flight {
 	private double travelled;
 	private int age;
 
-	private Flight(Player owner, double damage, List<Part> parts) {
+	private Flight(Player owner, double damage, List<Part> parts, Vec3 origin, Vec3 direction) {
 		this.owner = owner;
 		this.level = (ServerLevel) owner.level();
 		this.damage = damage;
-		this.parts = parts;
-		this.direction = owner.getLookAngle().normalize();
-		this.origin = owner.getEyePosition().add(direction.scale(1.2));
+		float scale = Config.FLIGHT_SCALE_PERCENT.get() / 100f;
+		List<Part> scaled = new ArrayList<>();
 		for (Part part : parts)
+			scaled.add(new Part(part.item(), new Vector3f(part.offset()).mul(scale), part.rotation(),
+				new Vector3f(part.scale()).mul(scale)));
+		this.parts = scaled;
+		this.direction = direction.normalize();
+		this.origin = origin;
+		for (Part part : scaled)
 			ghosts.add(Ghost.spawn(level, origin, part.item(), part.offset(), part.rotation(), part.scale()));
 	}
 
-	public static void launch(Player owner, double damage, List<Part> parts) {
-		FLIGHTS.add(new Flight(owner, damage, parts));
+	/** The parts start where they were built and keep their size; they go {@code direction}, whatever the player does. */
+	public static void launch(Player owner, double damage, List<Part> parts, Vec3 origin, Vec3 direction) {
+		FLIGHTS.add(new Flight(owner, damage, parts, origin, direction));
 		owner.level().playSound(null, owner.blockPosition(), Sounds.LAUNCH.get(), SoundSource.PLAYERS, 1.2f, 1f);
 	}
 

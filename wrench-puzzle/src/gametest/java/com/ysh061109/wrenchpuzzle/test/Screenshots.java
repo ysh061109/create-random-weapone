@@ -120,14 +120,14 @@ public class Screenshots {
 
 		begin(PuzzleType.SPEED, Size.MEDIUM);
 		shot(30, "speed");
-		// the real use key, as a player would hold it
+		// the real use key, as a player would hold it: the value panel opens
 		step(2, () -> {
 			var use = Minecraft.getInstance().options.keyUse;
 			InputConstants.Key key = use.getKey();
 			KeyMapping.click(key);
 			use.setDown(true);
 		});
-		shot(24, "speed_holding");
+		shot(30, "speed_panel");
 		step(2, () -> Minecraft.getInstance().options.keyUse.setDown(false));
 		shot(10, "speed_released");
 		step(40, () -> Minecraft.getInstance().stop());

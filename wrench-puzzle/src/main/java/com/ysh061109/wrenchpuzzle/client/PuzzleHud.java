@@ -5,7 +5,6 @@ import java.util.Locale;
 import com.ysh061109.wrenchpuzzle.Ghost;
 import com.ysh061109.wrenchpuzzle.PuzzleType;
 import com.ysh061109.wrenchpuzzle.Puzzles;
-import com.ysh061109.wrenchpuzzle.SpeedSession;
 import com.ysh061109.wrenchpuzzle.WrenchPuzzle;
 import com.ysh061109.wrenchpuzzle.net.Network;
 import com.ysh061109.wrenchpuzzle.net.StatePacket;
@@ -29,7 +28,7 @@ public final class PuzzleHud {
 	private static final int RESULT_TICKS = 30;
 
 	private static StatePacket state;
-	private static int timeLeft, shownFor, cooldown, cooldownTotal, held;
+	private static int timeLeft, shownFor, cooldown, cooldownTotal;
 	private static boolean pressed;
 
 	private static boolean running() {
@@ -39,9 +38,15 @@ public final class PuzzleHud {
 	public static void update(StatePacket packet) {
 		if (!running() && packet.phase() == StatePacket.RUNNING && Minecraft.getInstance().options.keyUse.isDown()) {
 			pressed = true; // the press that started the puzzle is not a move in it
-			held = -1;
 		}
+		boolean wasGrabbed = state != null && state.grabbed() == 1;
 		state = packet;
+		Minecraft mc = Minecraft.getInstance();
+		if (packet.phase() == StatePacket.RUNNING && packet.type() == PuzzleType.SPEED.ordinal()
+			&& packet.grabbed() == 1 && !wasGrabbed && mc.screen == null)
+			mc.setScreen(new SpeedScreen(packet.target())); // the value panel, while the controller is held
+		else if ((packet.phase() != StatePacket.RUNNING || packet.grabbed() == 0) && mc.screen instanceof SpeedScreen)
+			mc.setScreen(null);
 		timeLeft = packet.ticksLeft();
 		cooldown = packet.cooldown();
 		if (packet.phase() != StatePacket.RUNNING && cooldown > 0)
@@ -59,7 +64,6 @@ public final class PuzzleHud {
 		if (pressed)
 			return;
 		pressed = true;
-		held = 0;
 		Network.sendToServer(new Network.Click(mc.player.getYRot(), mc.player.getXRot(), mc.player.isShiftKeyDown()));
 	}
 
@@ -76,16 +80,8 @@ public final class PuzzleHud {
 			else if (++shownFor > RESULT_TICKS)
 				state = null;
 		}
-		if (!pressed)
-			return;
-		if (mc.options.keyUse.isDown()) {
-			if (held >= 0)
-				held++;
-		} else {
-			if (running() && state.type() == PuzzleType.SPEED.ordinal() && held >= 0)
-				Network.sendToServer(new Network.Release(held));
+		if (pressed && !mc.options.keyUse.isDown())
 			pressed = false;
-		}
 	}
 
 	@SubscribeEvent
@@ -125,7 +121,7 @@ public final class PuzzleHud {
 		}
 		PuzzleType type = PuzzleType.values()[state.type()];
 		String key = "wrenchpuzzle." + type.name().toLowerCase(Locale.ROOT);
-		g.fill(cx - 110, 4, cx + 110, 52, 0xB0101014);
+		g.fill(cx - 110, 4, cx + 110, 68, 0xB0101014);
 		g.fill(cx - 110, 4, cx + 110, 6, 0xFFFFC83D);
 		g.drawCenteredString(font, Component.translatable(key), cx, 10, 0xFFFFC83D);
 		g.drawCenteredString(font, Component.translatable(key + ".how"), cx, 22, 0xFFE8E8E8);
@@ -137,15 +133,18 @@ public final class PuzzleHud {
 			hitColor);
 		Component streak = Component.translatable("wrenchpuzzle.streak", state.streak(),
 			Component.translatable("wrenchpuzzle.size." + state.size()));
-		g.drawCenteredString(font, streak, cx, 34, 0xFFE8E8E8);
+		// the difficulty gets a row of its own, so it cannot run into the hits or the seconds
+		g.drawCenteredString(font, streak, cx, 47, 0xFFE8E8E8);
 		Component seconds = Component.translatable("wrenchpuzzle.time", (timeLeft + 19) / 20);
 		g.drawString(font, seconds, cx + 104 - font.width(seconds), 34, 0xFFFFFFFF);
 		float left = timeLeft / (float) Math.max(1, state.ticksTotal());
-		g.fill(cx - 104, 45, cx + 104, 49, 0xFF303038);
-		g.fill(cx - 104, 45, cx - 104 + Math.round(208 * left), 49, left > 0.3f ? 0xFF40D060 : 0xFFFF4040);
+		g.fill(cx - 104, 59, cx + 104, 63, 0xFF303038);
+		g.fill(cx - 104, 59, cx - 104 + Math.round(208 * left), 63, left > 0.3f ? 0xFF40D060 : 0xFFFF4040);
 
-		if (type == PuzzleType.SPEED)
-			gauge(g, font, cx, height - 78);
+		if (type == PuzzleType.SPEED) {
+			g.drawCenteredString(font, Component.translatable("wrenchpuzzle.speed.target", state.target(),
+				state.round() + 1, state.rounds()), cx, height - 70, 0xFFFFFFFF);
+		}
 	}
 
 	/** Next to the hotbar, like the roulette's timer: the wrench, the seconds and how far along it is. */
@@ -158,20 +157,6 @@ public final class PuzzleHud {
 			0xFFFFFFFF);
 		int bar = Math.round(40 * Mth.clamp(cooldown / (float) Math.max(1, cooldownTotal), 0f, 1f));
 		g.fill(x + 2, y + 17, x + 2 + bar, y + 19, seconds <= 3 ? 0xFFFF5555 : 0xFF60C8FF);
-	}
-
-	private static void gauge(GuiGraphics g, Font font, int cx, int y) {
-		int value = pressed && held > 0 ? SpeedSession.gauge(held, state.rate()) : 0;
-		boolean on = Math.abs(value - state.target()) <= state.tolerance();
-		g.fill(cx - 132, y - 16, cx + 132, y + 16, 0xB0101014);
-		g.drawCenteredString(font, Component.translatable("wrenchpuzzle.speed.target", state.target(), value,
-			state.round() + 1, state.rounds()), cx, y - 12, 0xFFFFFFFF);
-		g.fill(cx - 128, y + 2, cx + 128, y + 12, 0xFF303038);
-		int low = Mth.clamp(state.target() - state.tolerance(), 0, 256);
-		int high = Mth.clamp(state.target() + state.tolerance(), 0, 256);
-		g.fill(cx - 128 + low, y + 2, cx - 128 + high, y + 12, 0xFF2E8040);
-		g.fill(cx - 128, y + 5, cx - 128 + value, y + 9, on ? 0xFF60FF80 : 0xFF40A0FF);
-		g.fill(cx - 129 + value, y, cx - 127 + value, y + 14, 0xFFFFFFFF);
 	}
 
 	private static void big(GuiGraphics g, Component text, int x, int y, float scale, int color) {

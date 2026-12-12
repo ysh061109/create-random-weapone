@@ -2,10 +2,10 @@ package com.ysh061109.wrenchpuzzle;
 
 /** How hard the puzzle is, and how hard the attack hits. */
 public enum Size {
-	//   grid, pipe s, machines, demolish s, targets, tolerance, speed/tick, speed s
-	SMALL(3, 15, 4, 6, 1, 8, 3, 10),
-	MEDIUM(4, 25, 7, 9, 2, 7, 4, 16),
-	LARGE(5, 40, 10, 12, 3, 6, 5, 22);
+	//   grid, pipe s, machines, demolish s, targets, tolerance (RPM), unused, speed s
+	SMALL(3, 15, 4, 6, 1, 6, 0, 14),
+	MEDIUM(4, 25, 7, 9, 2, 4, 0, 20),
+	LARGE(5, 40, 10, 12, 3, 2, 0, 26);
 
 	public final int grid, pipeSeconds, machines, demolishSeconds, targets, tolerance, rate, speedSeconds;
 

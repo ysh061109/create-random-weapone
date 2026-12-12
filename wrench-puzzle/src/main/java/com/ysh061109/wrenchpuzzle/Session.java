@@ -42,12 +42,17 @@ public abstract class Session {
 	/** A right click aimed at {u, v} on the sheet; returns whether the puzzle changed. */
 	public abstract boolean click(double u, double v, boolean sneaking);
 
-	/** The use key was let go after being held for this many ticks. */
+	/** The use key was let go; for the speed puzzle the number is the RPM that was picked. */
 	public boolean release(int heldTicks) {
 		return false;
 	}
 
 	public abstract boolean solved();
+
+	/** Whether the player is holding something that needs a value screen. */
+	public boolean grabbed() {
+		return false;
+	}
 
 	/** Other players got their hits in. */
 	public abstract void disturb(RandomSource random);

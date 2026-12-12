@@ -30,14 +30,16 @@ public final class SpeedSession extends Session {
 		target = newTarget(player.getRandom());
 	}
 
-	/** The gauge sweeps from 0 to 256 and back while the key is held. */
-	public static int gauge(int heldTicks, int rate) {
-		int phase = Math.floorMod(heldTicks * rate, 512);
-		return phase <= 256 ? phase : 512 - phase;
-	}
+	/** Create's controller runs up to 256 RPM; the first milestone is 16. */
+	public static final int MAX_RPM = 256;
 
 	private int newTarget(RandomSource random) {
-		return 32 + random.nextInt(209);
+		return 24 + random.nextInt(MAX_RPM - 23);
+	}
+
+	@Override
+	public boolean grabbed() {
+		return grabbed >= 0;
 	}
 
 	@Override
@@ -64,14 +66,15 @@ public final class SpeedSession extends Session {
 		return true;
 	}
 
+	/** The speed picked on the value screen; a negative value means the player backed out. */
 	@Override
-	public boolean release(int heldTicks) {
+	public boolean release(int rpm) {
 		if (grabbed < 0 || done >= size.targets)
 			return false;
-		// the client counts the ticks it showed; it cannot have held longer than the server saw (plus lag)
-		boolean plausible = heldTicks >= 0 && heldTicks <= level.getGameTime() - grabbed + 20;
 		grabbed = -1;
-		if (plausible && Math.abs(gauge(heldTicks, size.rate) - target) <= size.tolerance) {
+		if (rpm < 0)
+			return true;
+		if (Math.abs(Math.min(rpm, MAX_RPM) - target) <= size.tolerance) {
 			done++;
 			sound(Sounds.HIT_OK.get(), 0.9f + 0.12f * done);
 			Particles.burst(level, Particles.SPARK.get(), plane.center(), 10, 0.2, 0.2);

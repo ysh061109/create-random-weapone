@@ -54,16 +54,55 @@ public class AmmoDrops {
 	public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
 		Player player = event.player;
 		if (event.phase != TickEvent.Phase.END || player.level().isClientSide || !player.isAlive()
-			|| player.isSpectator() || !player.getInventory().contains(new net.minecraft.world.item.ItemStack(Items.AMMO_MAGNET.get())))
+			|| player.isSpectator() || !hasMagnet(player))
 			return;
 		pull(player);
+	}
+
+	private static boolean hasMagnet(Player player) {
+		return player.getInventory().hasAnyMatching(stack -> stack.is(Items.AMMO_MAGNET.get()));
+	}
+
+	/**
+	 * Marks ammo that appears next to one of the player's flying projectiles, even if it did not come through the
+	 * projectile's own drop list.
+	 */
+	@SubscribeEvent
+	public static void onItemAppears(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+		if (event.getLevel().isClientSide || !(event.getEntity() instanceof ItemEntity item)
+			|| item.getPersistentData().hasUUID(OWNER))
+			return;
+		Watched nearest = null;
+		double best = 9; // within three blocks
+		for (Watched watched : WATCHED) {
+			if (watched.projectile.level() != item.level())
+				continue;
+			double d = watched.projectile.distanceToSqr(item);
+			if (d < best) {
+				best = d;
+				nearest = watched;
+			}
+		}
+		if (nearest != null)
+			item.getPersistentData().putUUID(OWNER, nearest.owner);
+	}
+
+	/** Loose ammo that belongs to nobody and is still fresh can be pulled in by anyone holding the magnet. */
+	private static boolean freeAmmo(ItemEntity item,
+		java.util.function.Supplier<java.util.Set<net.minecraft.resources.ResourceLocation>> ammo) {
+		return !item.getPersistentData().hasUUID(OWNER) && item.getAge() < 600
+			&& ammo.get().contains(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item.getItem().getItem()));
 	}
 
 	/** One step of the magnet. Items move straight to the player, so walls do not trap them. */
 	public static void pull(Player player) {
 		AABB area = player.getBoundingBox().inflate(Config.MAGNET_RANGE.get());
+		var level = player.level();
+		java.util.function.Supplier<java.util.Set<net.minecraft.resources.ResourceLocation>> ammo =
+			com.google.common.base.Suppliers.memoize(() -> new java.util.HashSet<>(Roulette.allAmmo(level)));
 		for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, area,
-			e -> e.getPersistentData().hasUUID(OWNER) && e.getPersistentData().getUUID(OWNER).equals(player.getUUID()))) {
+			e -> e.isAlive() && (e.getPersistentData().hasUUID(OWNER)
+				? e.getPersistentData().getUUID(OWNER).equals(player.getUUID()) : freeAmmo(e, ammo)))) {
 			Vec3 way = player.position().add(0, 0.5, 0).subtract(item.position());
 			Vec3 step = way.length() <= SPEED ? way : way.normalize().scale(SPEED);
 			item.setPos(item.position().add(step));

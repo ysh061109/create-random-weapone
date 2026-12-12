@@ -9,6 +9,7 @@ import dev.isxander.yacl3.api.ConfigCategory;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
+import dev.isxander.yacl3.api.controller.EnumControllerBuilder;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import net.minecraft.client.gui.screens.Screen;
@@ -25,7 +26,22 @@ public final class YaclScreen {
 			.option(slider("fail_cooldown", 8, 0, 60, "%s초", Config.FAIL_COOLDOWN_SECONDS::get,
 				Config.FAIL_COOLDOWN_SECONDS::set))
 			.option(slider("hits", 3, 1, 10, "%s번", Config.HITS_TO_DISTURB::get, Config.HITS_TO_DISTURB::set))
-			.option(toggle("ramp", true, Config.DIFFICULTY_RAMP::get, Config.DIFFICULTY_RAMP::set))
+			.option(toggle("ramp", false, Config.DIFFICULTY_RAMP::get, Config.DIFFICULTY_RAMP::set))
+			.build();
+		ConfigCategory puzzles = ConfigCategory.createBuilder()
+			.name(text("category.puzzles"))
+			.option(Option.<Config.Mode>createBuilder()
+				.name(text("mode"))
+				.description(OptionDescription.of(text("mode.desc")))
+				.binding(Config.Mode.RANDOM, Config.PUZZLE_MODE::get, Config.PUZZLE_MODE::set)
+				.controller(option -> EnumControllerBuilder.create(option).enumClass(Config.Mode.class)
+					.formatValue(mode -> Component.translatable("wrenchpuzzle.config.mode." + mode.name().toLowerCase())))
+				.build())
+			.option(slider("weight_pipes", 1, 0, 20, "%s", Config.WEIGHT_PIPES::get, Config.WEIGHT_PIPES::set))
+			.option(slider("weight_demolish", 1, 0, 20, "%s", Config.WEIGHT_DEMOLISH::get, Config.WEIGHT_DEMOLISH::set))
+			.option(slider("weight_speed", 1, 0, 20, "%s", Config.WEIGHT_SPEED::get, Config.WEIGHT_SPEED::set))
+			.option(slider("flight_scale", 100, 20, 300, "%s%%", Config.FLIGHT_SCALE_PERCENT::get,
+				Config.FLIGHT_SCALE_PERCENT::set))
 			.build();
 		ConfigCategory damage = ConfigCategory.createBuilder()
 			.name(text("category.damage"))
@@ -39,6 +55,7 @@ public final class YaclScreen {
 		return YetAnotherConfigLib.createBuilder()
 			.title(text("title"))
 			.category(rules)
+			.category(puzzles)
 			.category(damage)
 			.save(() -> Config.SPEC.save())
 			.build()

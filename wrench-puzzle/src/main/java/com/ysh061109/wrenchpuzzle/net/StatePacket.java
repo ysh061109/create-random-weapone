@@ -11,12 +11,12 @@ import net.minecraftforge.network.NetworkEvent;
 
 /** Server -> client: everything the overlay shows. */
 public record StatePacket(int phase, int type, int size, int ticksLeft, int ticksTotal, int hits, int hitsNeeded,
-	int round, int rounds, int target, int tolerance, int rate, int cooldown, int streak) {
+	int round, int rounds, int target, int tolerance, int grabbed, int cooldown, int streak) {
 	public static final int RUNNING = 0, SUCCESS = 1, FAIL = 2;
 
 	public void encode(FriendlyByteBuf buffer) {
 		for (int value : new int[] {phase, type, size, ticksLeft, ticksTotal, hits, hitsNeeded, round, rounds, target,
-			tolerance, rate, cooldown, streak})
+			tolerance, grabbed, cooldown, streak})
 			buffer.writeVarInt(value);
 	}
 

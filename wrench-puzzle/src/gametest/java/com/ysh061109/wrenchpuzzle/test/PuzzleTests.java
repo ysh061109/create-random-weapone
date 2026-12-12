@@ -130,28 +130,51 @@ public class PuzzleTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty", timeoutTicks = 400)
-	public static void speedHasToBeLetGoOnTarget(GameTestHelper helper) {
+	@GameTest(template = "empty")
+	public static void speedNeedsTheRightRpm(GameTestHelper helper) {
 		Player player = engineer(helper);
 		check(helper, Puzzles.start(player, PuzzleType.SPEED, Size.SMALL), "did not start");
 		SpeedSession session = (SpeedSession) Puzzles.session(player);
 		Aim.click(player, 0, 0, false);
-		helper.runAfterDelay(90, () -> { // as long as a full sweep takes
-			int wrong = 0, right = 0;
-			while (Math.abs(SpeedSession.gauge(wrong, Size.SMALL.rate) - session.target()) <= 20)
-				wrong++;
-			while (Math.abs(SpeedSession.gauge(right, Size.SMALL.rate) - session.target()) > Size.SMALL.tolerance)
-				right++;
-			Puzzles.release(player, wrong);
-			check(helper, Puzzles.session(player) != null, "solved off target");
-			Aim.click(player, 0, 0, false);
-			int held = right;
-			helper.runAfterDelay(90, () -> {
-				Puzzles.release(player, held);
-				check(helper, Puzzles.session(player) == null, "not solved at " + held);
-				helper.succeed();
-			});
-		});
+		check(helper, session.grabbed(), "not grabbed");
+		int wrong = session.target() > 128 ? 40 : 230;
+		Puzzles.release(player, wrong);
+		check(helper, Puzzles.session(player) != null && session.round() == 0, "solved off target");
+		check(helper, !session.grabbed(), "still grabbed after letting go");
+		Aim.click(player, 0, 0, false);
+		Puzzles.release(player, -1); // backing out is free
+		check(helper, session.round() == 0 && !session.grabbed(), "backing out counted");
+		Aim.click(player, 0, 0, false);
+		Puzzles.release(player, session.target() + Size.SMALL.tolerance);
+		check(helper, Puzzles.session(player) == null, "not solved on target");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void pickFollowsTheSettings(GameTestHelper helper) {
+		var random = helper.getLevel().getRandom();
+		try {
+			com.ysh061109.wrenchpuzzle.Config.PUZZLE_MODE.set(com.ysh061109.wrenchpuzzle.Config.Mode.SPEED);
+			for (int i = 0; i < 20; i++)
+				check(helper, Puzzles.pick(random) == PuzzleType.SPEED, "fixed mode gave another puzzle");
+			com.ysh061109.wrenchpuzzle.Config.PUZZLE_MODE.set(com.ysh061109.wrenchpuzzle.Config.Mode.RANDOM);
+			com.ysh061109.wrenchpuzzle.Config.WEIGHT_PIPES.set(0);
+			com.ysh061109.wrenchpuzzle.Config.WEIGHT_DEMOLISH.set(0);
+			com.ysh061109.wrenchpuzzle.Config.WEIGHT_SPEED.set(5);
+			for (int i = 0; i < 20; i++)
+				check(helper, Puzzles.pick(random) == PuzzleType.SPEED, "weights ignored");
+			com.ysh061109.wrenchpuzzle.Config.WEIGHT_PIPES.set(5);
+			boolean pipes = false;
+			for (int i = 0; i < 200; i++)
+				pipes |= Puzzles.pick(random) == PuzzleType.PIPES;
+			check(helper, pipes, "a weighted puzzle never came up");
+		} finally {
+			com.ysh061109.wrenchpuzzle.Config.PUZZLE_MODE.set(com.ysh061109.wrenchpuzzle.Config.Mode.RANDOM);
+			com.ysh061109.wrenchpuzzle.Config.WEIGHT_PIPES.set(1);
+			com.ysh061109.wrenchpuzzle.Config.WEIGHT_DEMOLISH.set(1);
+			com.ysh061109.wrenchpuzzle.Config.WEIGHT_SPEED.set(1);
+		}
+		helper.succeed();
 	}
 
 	@GameTest(template = "empty")
