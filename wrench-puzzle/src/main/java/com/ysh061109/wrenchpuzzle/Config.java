@@ -7,12 +7,19 @@ public class Config {
 	public static final ForgeConfigSpec SPEC;
 	public static final ForgeConfigSpec.IntValue COOLDOWN_SECONDS, FAIL_COOLDOWN_SECONDS, HITS_TO_DISTURB;
 	public static final ForgeConfigSpec.BooleanValue DIFFICULTY_RAMP;
-	public static final ForgeConfigSpec.EnumValue<Mode> PUZZLE_MODE;
-	public static final ForgeConfigSpec.IntValue WEIGHT_PIPES, WEIGHT_DEMOLISH, WEIGHT_SPEED, FLIGHT_SCALE_PERCENT;
+	public static final ForgeConfigSpec.IntValue PUZZLE_MODE, WEIGHT_PIPES, WEIGHT_DEMOLISH, WEIGHT_SPEED, FLIGHT_SCALE_PERCENT;
 
 	/** Which puzzle the skill brings up. */
 	public enum Mode {
 		RANDOM, PIPES, DEMOLISH, SPEED
+	}
+
+	public static Mode mode() {
+		return Mode.values()[Math.max(0, Math.min(Mode.values().length - 1, PUZZLE_MODE.get()))];
+	}
+
+	public static void setMode(Mode mode) {
+		PUZZLE_MODE.set(mode.ordinal());
 	}
 	public static final ForgeConfigSpec.DoubleValue DAMAGE_SMALL, DAMAGE_MEDIUM, DAMAGE_LARGE;
 
@@ -30,8 +37,8 @@ public class Config {
 		DAMAGE_LARGE = builder.defineInRange("damageLarge", 20.0, 0, 1000);
 		DIFFICULTY_RAMP = builder.comment("Each two wins in a row raise the next puzzle by one size / 연속 2번 성공마다 다음 퍼즐 크기 한 단계 상승")
 			.define("difficultyRamp", false);
-		PUZZLE_MODE = builder.comment("RANDOM, or always the same puzzle: PIPES, DEMOLISH, SPEED / 랜덤 또는 한 가지 퍼즐 고정")
-			.defineEnum("puzzleMode", Mode.RANDOM);
+		PUZZLE_MODE = builder.comment("0 = random, or always the same puzzle: 1 = pipes, 2 = demolish, 3 = speed / 0 랜덤, 1 파이프, 2 해체, 3 속도 고정")
+			.defineInRange("puzzleMode", 0, 0, 3);
 		WEIGHT_PIPES = builder.comment("Chance weights in RANDOM mode (0 = never) / 랜덤일 때 확률 가중치(0이면 안 나옴)")
 			.defineInRange("weightPipes", 1, 0, 100);
 		WEIGHT_DEMOLISH = builder.defineInRange("weightDemolish", 1, 0, 100);

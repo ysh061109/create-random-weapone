@@ -154,10 +154,10 @@ public class PuzzleTests {
 	public static void pickFollowsTheSettings(GameTestHelper helper) {
 		var random = helper.getLevel().getRandom();
 		try {
-			com.ysh061109.wrenchpuzzle.Config.PUZZLE_MODE.set(com.ysh061109.wrenchpuzzle.Config.Mode.SPEED);
+			com.ysh061109.wrenchpuzzle.Config.setMode(com.ysh061109.wrenchpuzzle.Config.Mode.SPEED);
 			for (int i = 0; i < 20; i++)
 				check(helper, Puzzles.pick(random) == PuzzleType.SPEED, "fixed mode gave another puzzle");
-			com.ysh061109.wrenchpuzzle.Config.PUZZLE_MODE.set(com.ysh061109.wrenchpuzzle.Config.Mode.RANDOM);
+			com.ysh061109.wrenchpuzzle.Config.setMode(com.ysh061109.wrenchpuzzle.Config.Mode.RANDOM);
 			com.ysh061109.wrenchpuzzle.Config.WEIGHT_PIPES.set(0);
 			com.ysh061109.wrenchpuzzle.Config.WEIGHT_DEMOLISH.set(0);
 			com.ysh061109.wrenchpuzzle.Config.WEIGHT_SPEED.set(5);
@@ -169,9 +169,9 @@ public class PuzzleTests {
 				pipes |= Puzzles.pick(random) == PuzzleType.PIPES;
 			check(helper, pipes, "a weighted puzzle never came up: weights " + com.ysh061109.wrenchpuzzle.Config.WEIGHT_PIPES.get() + "/"
 				+ com.ysh061109.wrenchpuzzle.Config.WEIGHT_DEMOLISH.get() + "/" + com.ysh061109.wrenchpuzzle.Config.WEIGHT_SPEED.get()
-				+ " mode " + com.ysh061109.wrenchpuzzle.Config.PUZZLE_MODE.get());
+				+ " mode " + com.ysh061109.wrenchpuzzle.Config.mode());
 		} finally {
-			com.ysh061109.wrenchpuzzle.Config.PUZZLE_MODE.set(com.ysh061109.wrenchpuzzle.Config.Mode.RANDOM);
+			com.ysh061109.wrenchpuzzle.Config.setMode(com.ysh061109.wrenchpuzzle.Config.Mode.RANDOM);
 			com.ysh061109.wrenchpuzzle.Config.WEIGHT_PIPES.set(1);
 			com.ysh061109.wrenchpuzzle.Config.WEIGHT_DEMOLISH.set(1);
 			com.ysh061109.wrenchpuzzle.Config.WEIGHT_SPEED.set(1);

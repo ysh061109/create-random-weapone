@@ -100,7 +100,7 @@ public final class Puzzles {
 
 	/** The puzzle the settings ask for: one fixed puzzle, or a weighted draw. */
 	public static PuzzleType pick(net.minecraft.util.RandomSource random) {
-		switch (Config.PUZZLE_MODE.get()) {
+		switch (Config.mode()) {
 			case PIPES:
 				return PuzzleType.PIPES;
 			case DEMOLISH:

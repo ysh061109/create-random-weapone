@@ -33,7 +33,7 @@ public final class YaclScreen {
 			.option(Option.<Config.Mode>createBuilder()
 				.name(text("mode"))
 				.description(OptionDescription.of(text("mode.desc")))
-				.binding(Config.Mode.RANDOM, Config.PUZZLE_MODE::get, Config.PUZZLE_MODE::set)
+				.binding(Config.Mode.RANDOM, Config::mode, Config::setMode)
 				.controller(option -> EnumControllerBuilder.create(option).enumClass(Config.Mode.class)
 					.formatValue(mode -> Component.translatable("wrenchpuzzle.config.mode." + mode.name().toLowerCase())))
 				.build())
