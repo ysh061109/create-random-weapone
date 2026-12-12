@@ -1,0 +1,91 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :createMinecraftArtifacts
+Loaded 122 artifacts from /home/runner/work/create-random-weapone/create-random-weapone/steam-blaster/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+  [33mWARNING: [0mde.oceanlabs.mcp:mcp_config:1.20.1-20230612.114412@zip is not present in the artifact manifest
+[1m*** Started working on [4mdownloadJson[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.02s
+[1m*** Started working on [4mdownloadClientMappings[0m[0m
+[1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.04s
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.04s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.03s
+[1m*** Started working on [4mmergeMappings[0m[0m
+ [1m[92m♻[0m Used cache of [4mmergeMappings[0m in 0.00s
+[1m*** Started working on [4mcreateMappings[0m[0m
+ [1m[92m♻[0m Used cache of [4mcreateMappings[0m in 0.01s
+[1m*** Started working on [4mstripClient[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripClient[0m in 0.00s
+[1m*** Started working on [4mextractServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mextractServer[0m in 0.00s
+[1m*** Started working on [4mstripServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripServer[0m in 0.00s
+[1m*** Started working on [4mmerge[0m[0m
+ [1m[92m♻[0m Used cache of [4mmerge[0m in 0.00s
+[1m*** Started working on [4mrename[0m[0m
+ [1m[92m♻[0m Used cache of [4mrename[0m in 0.00s
+[1m*** Started working on [4mstripSideAnnotations[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripSideAnnotations[0m in 0.00s
+[1m*** Started working on [4mdecompile[0m[0m
+ [1m[92m♻[0m Used cache of [4mdecompile[0m in 0.00s
+[1m*** Started working on [4minject[0m[0m
+ [1m[92m♻[0m Used cache of [4minject[0m in 0.00s
+[1m*** Started working on [4mpatch[0m[0m
+ [1m[92m♻[0m Used cache of [4mpatch[0m in 0.00s
+[1m*** Started working on [4mapplyNeoforgePatches[0m[0m
+ [1m[92m♻[0m Used cache of [4mapplyNeoforgePatches[0m in 0.00s
+[1m*** Started working on [4mtransformSources[0m[0m
+ [1m[92m♻[0m Used cache of [4mtransformSources[0m in 0.00s
+[1m*** Started working on [4mremapSrgSourcesToOfficial[0m[0m
+ [1m[92m♻[0m Used cache of [4mremapSrgSourcesToOfficial[0m in 0.00s
+[1m*** Started working on [4mrecompile[0m[0m
+ [1m[92m♻[0m Used cache of [4mrecompile[0m in 0.00s
+[1m*** Started working on [4msourcesAndCompiledWithNeoForge[0m[0m
+ [1m[92m♻[0m Used cache of [4msourcesAndCompiledWithNeoForge[0m in 0.00s
+Total runtime: 1.61s
+
+
+> Task :compileJava
+/home/runner/work/create-random-weapone/create-random-weapone/steam-blaster/src/main/java/com/ysh061109/steamblaster/Ghost.java:36: warning: [removal] ResourceLocation(String) in ResourceLocation has been deprecated and marked for removal
+		return new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation(id)));
+		                                                ^
+/home/runner/work/create-random-weapone/create-random-weapone/steam-blaster/src/main/java/com/ysh061109/steamblaster/net/Network.java:25: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+		new ResourceLocation(SteamBlaster.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
+		^
+/home/runner/work/create-random-weapone/create-random-weapone/steam-blaster/src/main/java/com/ysh061109/steamblaster/SteamBlaster.java:18: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+		ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+		                 ^
+/home/runner/work/create-random-weapone/create-random-weapone/steam-blaster/src/main/java/com/ysh061109/steamblaster/SteamBlaster.java:20: warning: [removal] get() in FMLJavaModLoadingContext has been deprecated and marked for removal
+		Sounds.register(FMLJavaModLoadingContext.get().getModEventBus());
+		                                        ^
+/home/runner/work/create-random-weapone/create-random-weapone/steam-blaster/src/main/java/com/ysh061109/steamblaster/SteamBlaster.java:21: warning: [removal] get() in FMLJavaModLoadingContext has been deprecated and marked for removal
+		Particles.register(FMLJavaModLoadingContext.get().getModEventBus());
+		                                           ^
+/home/runner/work/create-random-weapone/create-random-weapone/steam-blaster/src/main/java/com/ysh061109/steamblaster/Sounds.java:23: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+			() -> SoundEvent.createVariableRangeEvent(new ResourceLocation(SteamBlaster.ID, name)));
+			                                          ^
+/home/runner/work/create-random-weapone/create-random-weapone/steam-blaster/src/main/java/com/ysh061109/steamblaster/client/ClientSetup.java:23: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+			ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+			                 ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+7 warnings
+
+> Task :processResources
+> Task :classes
+> Task :jarJar NO-SOURCE
+> Task :jar
+> Task :reobfJar
+> Task :assemble
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797075319427.json
+
+BUILD SUCCESSFUL in 17s
+5 actionable tasks: 5 executed
