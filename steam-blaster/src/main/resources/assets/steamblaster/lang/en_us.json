@@ -3,7 +3,7 @@
   "steamblaster.how": "Right-click the empty mounts to fast-build engines, burners and pumps",
   "steamblaster.stats": "Engines %s · Burners %s · Pumps %s → Level %s · Damage %s · Radius %s",
   "steamblaster.hits": "Hits %s/%s",
-  "steamblaster.combo": "Combo x%s (4+ adds +25% damage)",
+  "steamblaster.combo": "Combo x%s (4+ adds +25%% damage)",
   "steamblaster.time": "%ss",
   "steamblaster.success": "Steam blast!",
   "steamblaster.fail": "Fizzled!",
