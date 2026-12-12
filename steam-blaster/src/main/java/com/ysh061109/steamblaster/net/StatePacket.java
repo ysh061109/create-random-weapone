@@ -11,12 +11,12 @@ import net.minecraftforge.network.NetworkEvent;
 
 /** Server -> client: everything the overlay shows. Radius and damage come in tenths. */
 public record StatePacket(int phase, int ticksLeft, int ticksTotal, int built, int slots, int level, int streak,
-	int hits, int hitsNeeded, int cooldown, int radius, int damage) {
+	int hits, int hitsNeeded, int cooldown, int radius, int damage, int engines, int burners, int pumps) {
 	public static final int RUNNING = 0, SUCCESS = 1, FAIL = 2;
 
 	public void encode(FriendlyByteBuf buffer) {
 		for (int value : new int[] {phase, ticksLeft, ticksTotal, built, slots, level, streak, hits, hitsNeeded,
-			cooldown, radius, damage})
+			cooldown, radius, damage, engines, burners, pumps})
 			buffer.writeVarInt(value);
 	}
 

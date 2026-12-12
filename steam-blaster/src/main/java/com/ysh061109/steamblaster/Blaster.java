@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import com.ysh061109.steamblaster.net.Network;
@@ -22,10 +21,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -38,17 +37,37 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * The skill: hold a steam engine, right click at the air, and a virtual boiler appears with eight empty mounts.
- * Click the mounts to build engines before time runs out; the more engine levels, the bigger the blast.
- * Nothing is placed in the world: everything is item display entities plus {@link VirtualSolids}.
+ * The skill, modelled on a real Create steam engine: a 3x3 boiler of fluid tanks, blaze burners underneath for heat,
+ * mechanical pumps at the side for water, and steam engines on top. As in Create, the output is limited by the
+ * weakest of the three, and every engine shares the boiler's steam.
+ *
+ * Player builds, quickly, before time runs out:
+ *   top row     - steam engines   (up to 3)
+ *   bottom row  - blaze burners   (up to 3, heat)
+ *   left side   - mechanical pumps (up to 2, each pump feeds 2 heat's worth of water)
+ * Power = engines x min(burners, 2 x pumps, 3). Nothing is placed in the world: everything is item display
+ * entities plus {@link VirtualSolids}.
  */
 @Mod.EventBusSubscriber(modid = SteamBlaster.ID)
 public final class Blaster {
 	public static final int SLOTS = 8;
+	public static final int ENGINE = 0, BURNER = 1, PUMP = 2;
 	private static final float REACH = 0.38f;
 	private static final int COMBO_WINDOW = 24;
-	private static final double[][] MOUNTS = {{-0.85, 1.05}, {0.85, 1.05}, {-0.85, 0.35}, {0.85, 0.35},
-		{-0.85, -0.35}, {0.85, -0.35}, {-0.85, -1.05}, {0.85, -1.05}};
+	/** A combo this long before the blast adds a quarter more damage. */
+	private static final int BOOST_COMBO = 4;
+	private static final double BOOST = 1.25;
+	private static final int MAX_BURNERS = 3, WATER_PER_PUMP = 2, MAX_POWER = 3;
+
+	/** Slot centres on the sheet (u, v). Boiler tanks fill u, v in {-0.7, 0, 0.7}. */
+	private static final double[][] MOUNTS = {
+		{-0.7, 1.4}, {0, 1.4}, {0.7, 1.4},        // steam engines on top
+		{-0.7, -1.4}, {0, -1.4}, {0.7, -1.4},     // blaze burners underneath
+		{-1.4, 0.7}, {-1.4, -0.7}};               // mechanical pumps on the left
+	private static final int[] KINDS = {ENGINE, ENGINE, ENGINE, BURNER, BURNER, BURNER, PUMP, PUMP};
+	private static final String[] ITEMS = {"create:steam_engine", "create:blaze_burner", "create:mechanical_pump"};
+	private static final int[] GLOW = {0xFFB030, 0xFF5A1A, 0x40C0FF};
+	private static final double[][] TANKS = tanks();
 
 	private static final Map<UUID, Run> RUNS = new HashMap<>();
 	private static final Map<UUID, Long> COOLDOWN_UNTIL = new HashMap<>();
@@ -60,10 +79,9 @@ public final class Blaster {
 		public final Plane plane;
 		public final Vec3 anchor;
 		public final int ticksTotal;
-		public int ticksLeft, level0, streak, hits, lastBuild = -1000, age;
+		public int ticksLeft, streak, maxStreak, hits, lastBuild = -1000, age;
 		public final boolean[] built = new boolean[SLOTS];
-		public final int[] worth = new int[SLOTS];
-		final Ghost[] engines = new Ghost[SLOTS], mounts = new Ghost[SLOTS];
+		final Ghost[] parts = new Ghost[SLOTS], mounts = new Ghost[SLOTS];
 		final List<Ghost> tanks = new ArrayList<>();
 		final List<Integer> order = new ArrayList<>();
 
@@ -83,11 +101,19 @@ public final class Blaster {
 			return n;
 		}
 
-		public int engineLevel() {
-			int sum = 0;
+		/** How many built parts are of this kind. */
+		public int count(int kind) {
+			int n = 0;
 			for (int i = 0; i < SLOTS; i++)
-				sum += built[i] ? worth[i] : 0;
-			return sum;
+				n += built[i] && KINDS[i] == kind ? 1 : 0;
+			return n;
+		}
+
+		/** Create's rule: the weakest of size, heat and water limits the boiler; engines share it. */
+		public int engineLevel() {
+			int heat = Math.min(MAX_BURNERS, count(BURNER));
+			int boiler = Math.min(MAX_POWER, Math.min(heat, WATER_PER_PUMP * count(PUMP)));
+			return count(ENGINE) * boiler;
 		}
 
 		/** Where the blast goes off: the middle of the boiler. */
@@ -98,8 +124,21 @@ public final class Blaster {
 
 	private Blaster() {}
 
+	private static double[][] tanks() {
+		double[][] out = new double[9][];
+		int i = 0;
+		for (int row = 1; row >= -1; row--)
+			for (int col = -1; col <= 1; col++)
+				out[i++] = new double[] {col * 0.7, row * 0.7};
+		return out;
+	}
+
 	public static double[] mount(int slot) {
 		return MOUNTS[slot];
+	}
+
+	public static int kind(int slot) {
+		return KINDS[slot];
 	}
 
 	// ------------------------------------------------------------------ rules
@@ -113,13 +152,18 @@ public final class Blaster {
 		return is(stack, "create:steam_engine");
 	}
 
-	/** Needs a fluid tank somewhere in the inventory; it is never used up. */
-	public static boolean hasMaterials(Player player) {
+	private static boolean has(Player player, String id) {
 		Inventory inventory = player.getInventory();
 		for (int i = 0; i < inventory.getContainerSize(); i++)
-			if (is(inventory.getItem(i), "create:fluid_tank"))
+			if (is(inventory.getItem(i), id))
 				return true;
 		return false;
+	}
+
+	/** A fluid tank, a blaze burner and a mechanical pump in the inventory; they are needed, never used up. */
+	public static boolean hasMaterials(Player player) {
+		return has(player, "create:fluid_tank") && has(player, "create:blaze_burner")
+			&& has(player, "create:mechanical_pump");
 	}
 
 	public static Run run(Player player) {
@@ -150,27 +194,32 @@ public final class Blaster {
 		}
 		Plane flat = Plane.facing(Vec3.ZERO, player.getYRot());
 		Vec3 eye = player.getEyePosition();
-		HitResult wall = player.level().clip(new ClipContext(eye, eye.add(flat.forward().scale(5.2)),
+		HitResult wall = player.level().clip(new ClipContext(eye, eye.add(flat.forward().scale(5.4)),
 			ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		double distance = wall.getType() == HitResult.Type.MISS ? 4.4
-			: Math.max(1.9, wall.getLocation().distanceTo(eye) - 0.7);
-		Plane plane = Plane.facing(eye.add(flat.forward().scale(distance)).add(0, -0.3, 0), player.getYRot());
+			: Math.max(2.4, wall.getLocation().distanceTo(eye) - 0.7);
+		Plane plane = Plane.facing(eye.add(flat.forward().scale(distance)), player.getYRot());
 
 		Run run = new Run(player, plane);
-		for (int i = -1; i <= 1; i++)
-			run.tanks.add(Ghost.spawn(run.level, plane.at(0, i * 0.7), "create:fluid_tank", new Vector3f(),
+		for (double[] tank : TANKS)
+			run.tanks.add(Ghost.spawn(run.level, plane.at(tank[0], tank[1]), "create:fluid_tank", new Vector3f(),
 				plane.rotation(0), cube(0.7f)));
-		for (int i = 0; i < SLOTS; i++) {
-			run.mounts[i] = Ghost.spawn(run.level, plane.at(MOUNTS[i][0], MOUNTS[i][1]), "create:steam_engine",
-				new Vector3f(), plane.rotation(0), cube(0.34f));
-			run.mounts[i].glow(0x66CCFF);
-		}
+		for (int i = 0; i < SLOTS; i++)
+			run.mounts[i] = mount(run, i);
 		RUNS.put(player.getUUID(), run);
 		publishSolids(run);
 		play(player, Sounds.START.get(), 1f);
 		Particles.burst(run.level, Particles.STEAM.get(), plane.at(0, 0), 20, 0.7, 0.05);
 		send(run, StatePacket.RUNNING);
 		return true;
+	}
+
+	/** A faint placeholder showing what goes in this slot. */
+	private static Ghost mount(Run run, int slot) {
+		Ghost ghost = Ghost.spawn(run.level, run.plane.at(MOUNTS[slot][0], MOUNTS[slot][1]), ITEMS[KINDS[slot]],
+			new Vector3f(), run.plane.rotation(0), cube(0.34f));
+		ghost.glow(0x66CCFF);
+		return ghost;
 	}
 
 	// ------------------------------------------------------------------ playing
@@ -202,23 +251,23 @@ public final class Blaster {
 	public static void build(Run run, int slot) {
 		if (run.built[slot])
 			return;
-		// builds in quick succession make a combo; from three on each engine counts double
+		// builds in quick succession make a combo
 		run.streak = run.age - run.lastBuild <= COMBO_WINDOW ? run.streak + 1 : 1;
+		run.maxStreak = Math.max(run.maxStreak, run.streak);
 		run.lastBuild = run.age;
 		run.built[slot] = true;
-		run.worth[slot] = run.streak >= 3 ? 2 : 1;
 		run.order.add(slot);
+		int kind = KINDS[slot];
 		Vec3 at = run.plane.at(MOUNTS[slot][0], MOUNTS[slot][1]);
 		if (run.mounts[slot] != null) {
 			run.mounts[slot].remove();
 			run.mounts[slot] = null;
 		}
-		Ghost engine = Ghost.spawn(run.level, at, "create:steam_engine", new Vector3f(), run.plane.rotation(0),
-			cube(0.12f));
-		engine.move(new Vector3f(), run.plane.rotation(0), cube(0.6f), 4); // pops up to full size
-		engine.glow(run.worth[slot] > 1 ? 0xFFB030 : 0xFFFFFF);
-		run.engines[slot] = engine;
-		play(run.player, run.worth[slot] > 1 ? Sounds.COMBO.get() : Sounds.BUILD.get(),
+		Ghost part = Ghost.spawn(run.level, at, ITEMS[kind], new Vector3f(), run.plane.rotation(0), cube(0.12f));
+		part.move(new Vector3f(), run.plane.rotation(0), cube(0.6f), 4); // pops up to full size
+		part.glow(GLOW[kind]);
+		run.parts[slot] = part;
+		play(run.player, run.streak >= 3 ? Sounds.COMBO.get() : Sounds.BUILD.get(),
 			0.85f + 0.06f * run.builtCount());
 		Particles.burst(run.level, Particles.SPARK.get(), at, 10, 0.2, 0.08);
 		Particles.burst(run.level, Particles.STEAM.get(), at, 6, 0.15, 0.04);
@@ -229,15 +278,16 @@ public final class Blaster {
 			send(run, StatePacket.RUNNING);
 	}
 
-	/** Time is up, or everything is built: the blast, as big as the engines are many. */
+	/** Time is up, or everything is built: the blast, as big as the boiler's power. */
 	public static void detonate(Run run) {
-		int level = run.engineLevel();
-		if (level <= 0) {
+		int power = run.engineLevel();
+		if (power <= 0) {
 			fizzle(run);
 			return;
 		}
 		finish(run, StatePacket.SUCCESS, Config.COOLDOWN_SECONDS.get());
-		Blast.explode(run.level, run.player, run.centre(), level);
+		double boost = run.maxStreak >= BOOST_COMBO ? BOOST : 1.0;
+		Blast.explode(run.level, run.player, run.centre(), power, boost);
 	}
 
 	public static void fizzle(Run run) {
@@ -255,20 +305,17 @@ public final class Blaster {
 
 	private static void finish(Run run, int phase, int cooldownSeconds) {
 		RUNS.remove(run.player.getUUID());
-		StatePacket last = packet(run, phase);
-		close(run);
 		COOLDOWN_UNTIL.put(run.player.getUUID(), run.level.getGameTime() + cooldownSeconds * 20L);
-		if (run.player instanceof ServerPlayer p)
-			Network.sendTo(p, new StatePacket(phase, 0, last.ticksTotal(), last.built(), last.slots(), last.level(),
-				last.streak(), last.hits(), last.hitsNeeded(), (int) cooldownTicks(p), last.radius(), last.damage()));
+		close(run);
+		send(run, phase);
 	}
 
 	private static void close(Run run) {
 		for (Ghost g : run.tanks)
 			g.remove();
 		for (int i = 0; i < SLOTS; i++) {
-			if (run.engines[i] != null)
-				run.engines[i].remove();
+			if (run.parts[i] != null)
+				run.parts[i].remove();
 			if (run.mounts[i] != null)
 				run.mounts[i].remove();
 		}
@@ -276,7 +323,7 @@ public final class Blaster {
 		Network.sendSolids(run.level, run.player.getUUID(), List.of());
 	}
 
-	/** One hit by another player knocks the latest engine off once enough of them landed. */
+	/** One hit by another player knocks the latest part off once enough of them landed. */
 	public static void hit(Player player) {
 		Run run = run(player);
 		if (run == null)
@@ -287,12 +334,11 @@ public final class Blaster {
 			if (!run.order.isEmpty()) {
 				int slot = run.order.remove(run.order.size() - 1);
 				run.built[slot] = false;
-				run.worth[slot] = 0;
-				run.engines[slot].remove();
-				run.engines[slot] = null;
-				run.mounts[slot] = Ghost.spawn(run.level, run.plane.at(MOUNTS[slot][0], MOUNTS[slot][1]),
-					"create:steam_engine", new Vector3f(), run.plane.rotation(0), cube(0.34f));
-				run.mounts[slot].glow(0x66CCFF);
+				if (run.parts[slot] != null) {
+					run.parts[slot].remove();
+					run.parts[slot] = null;
+				}
+				run.mounts[slot] = mount(run, slot);
 				Particles.burst(run.level, Particles.SMOKE.get(), run.plane.at(MOUNTS[slot][0], MOUNTS[slot][1]), 8,
 					0.2, 0.04);
 				publishSolids(run);
@@ -330,7 +376,7 @@ public final class Blaster {
 			play(player, Sounds.TICK.get(), 1f + (60 - run.ticksLeft) / 120f);
 		if (run.age % 6 == 0)
 			for (int i = 0; i < SLOTS; i++)
-				if (run.built[i])
+				if (run.built[i] && KINDS[i] == ENGINE)
 					Particles.burst(run.level, Particles.STEAM.get(),
 						run.plane.at(MOUNTS[i][0], MOUNTS[i][1] + 0.3), 1, 0.05, 0.03);
 	}
@@ -344,8 +390,8 @@ public final class Blaster {
 
 	private static void publishSolids(Run run) {
 		List<AABB> boxes = new ArrayList<>();
-		for (int i = -1; i <= 1; i++)
-			boxes.add(box(run.plane.at(0, i * 0.7), 0.35));
+		for (double[] tank : TANKS)
+			boxes.add(box(run.plane.at(tank[0], tank[1]), 0.35));
 		for (int i = 0; i < SLOTS; i++)
 			if (run.built[i])
 				boxes.add(box(run.plane.at(MOUNTS[i][0], MOUNTS[i][1]), 0.3));
@@ -364,7 +410,8 @@ public final class Blaster {
 		int level = run.engineLevel();
 		return new StatePacket(phase, run.ticksLeft, run.ticksTotal, run.builtCount(), SLOTS, level, run.streak,
 			run.hits, Config.HITS_TO_DISTURB.get(), (int) cooldownTicks(run.player),
-			(int) Math.round(Blast.radius(level) * 10), (int) Math.round(Blast.damage(level) * 10));
+			(int) Math.round(Blast.radius(level) * 10), (int) Math.round(Blast.damage(level) * 10),
+			run.count(ENGINE), run.count(BURNER), run.count(PUMP));
 	}
 
 	private static void say(Player player, Component message) {

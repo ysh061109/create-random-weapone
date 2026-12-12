@@ -45,11 +45,13 @@ public class BlasterTests {
 		player.setXRot(0);
 		player.setItemInHand(InteractionHand.MAIN_HAND, item("create:steam_engine"));
 		player.getInventory().setItem(1, item("create:fluid_tank"));
+		player.getInventory().setItem(2, item("create:blaze_burner"));
+		player.getInventory().setItem(3, item("create:mechanical_pump"));
 		Blaster.resetCooldown(player);
 		return player;
 	}
 
-	private static Cow cowNear(GameTestHelper helper, Player player, Vec3 at) {
+	private static Cow cowNear(GameTestHelper helper, Vec3 at) {
 		Cow cow = EntityType.COW.create(helper.getLevel());
 		cow.setPos(at);
 		cow.setNoAi(true);
@@ -59,15 +61,22 @@ public class BlasterTests {
 
 	private static int displays(GameTestHelper helper, Player player) {
 		return helper.getLevel()
-			.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(player.blockPosition()).inflate(8), e -> !e.isRemoved()).size();
+			.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(player.blockPosition()).inflate(8), e -> !e.isRemoved())
+			.size();
 	}
 
 	@GameTest(template = "empty", batch = "blaster1")
-	public static void needsAnEngineAndATank(GameTestHelper helper) {
+	public static void needsEngineAndAllThreeParts(GameTestHelper helper) {
 		Player player = bomber(helper);
 		player.getInventory().setItem(1, ItemStack.EMPTY);
 		check(helper, !Blaster.start(player), "started without a fluid tank");
 		player.getInventory().setItem(1, item("create:fluid_tank"));
+		player.getInventory().setItem(2, ItemStack.EMPTY);
+		check(helper, !Blaster.start(player), "started without a blaze burner");
+		player.getInventory().setItem(2, item("create:blaze_burner"));
+		player.getInventory().setItem(3, ItemStack.EMPTY);
+		check(helper, !Blaster.start(player), "started without a mechanical pump");
+		player.getInventory().setItem(3, item("create:mechanical_pump"));
 		player.setItemInHand(InteractionHand.MAIN_HAND, item("create:shaft"));
 		check(helper, !Blaster.start(player), "started without an engine in hand");
 		helper.succeed();
@@ -85,7 +94,8 @@ public class BlasterTests {
 		for (BlockPos p : BlockPos.betweenClosed(centre.offset(-8, -1, -8), centre.offset(8, 6, 8)))
 			after += helper.getLevel().getBlockState(p).isAir() ? 0 : 1;
 		check(helper, before == after, "blocks changed: " + before + " -> " + after);
-		check(helper, displays(helper, player) == 3 + Blaster.SLOTS, "wrong number of ghosts " + displays(helper, player));
+		// 3x3 tanks plus 8 mounts
+		check(helper, displays(helper, player) == 9 + Blaster.SLOTS, "wrong number of ghosts " + displays(helper, player));
 		check(helper, VirtualSolids.all().containsKey(player.getUUID()), "no solids published");
 		Blaster.cancel(player);
 		check(helper, displays(helper, player) == 0, "ghosts left behind");
@@ -94,35 +104,58 @@ public class BlasterTests {
 	}
 
 	@GameTest(template = "empty", batch = "blaster3")
-	public static void clickingAMountBuildsAnEngine(GameTestHelper helper) {
+	public static void clickingAMountBuildsAPart(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
-		Aim.slot(player, 2);
+		Aim.slot(player, 0);
 		Blaster.Run run = Blaster.run(player);
-		check(helper, run.built[2] && run.builtCount() == 1, "slot 2 not built");
-		check(helper, run.engineLevel() == 1, "level " + run.engineLevel());
+		check(helper, run.built[0] && run.builtCount() == 1, "slot 0 not built");
+		check(helper, run.count(Blaster.ENGINE) == 1, "not counted as an engine");
 		Blaster.cancel(player);
 		helper.succeed();
 	}
 
 	@GameTest(template = "empty", batch = "blaster4")
-	public static void quickBuildsMakeACombo(GameTestHelper helper) {
+	public static void enginesNeedHeatAndWater(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
-		Aim.slot(player, 0);
-		Aim.slot(player, 1);
-		Aim.slot(player, 2); // the third in a row counts double
-		check(helper, Blaster.run(player).engineLevel() == 4, "level " + Blaster.run(player).engineLevel());
+		Blaster.Run run = Blaster.run(player);
+		Aim.slot(player, 0); // engine
+		check(helper, run.engineLevel() == 0, "engine alone made power");
+		Aim.slot(player, 3); // burner
+		check(helper, run.engineLevel() == 0, "engine and burner without water made power");
+		Aim.slot(player, 6); // one pump: water for 2 heat
+		check(helper, run.engineLevel() == 1, "1 engine, 1 burner, 1 pump should be 1, got " + run.engineLevel());
+		Aim.slot(player, 4);
+		Aim.slot(player, 5); // 3 burners but only 1 pump: water is the limit (2)
+		check(helper, run.engineLevel() == 2, "water should limit to 2, got " + run.engineLevel());
+		Aim.slot(player, 7); // 2 pumps: 4 water, heat is the limit (3)
+		check(helper, run.engineLevel() == 3, "heat should limit to 3, got " + run.engineLevel());
+		Aim.slot(player, 1); // 2 engines share the boiler
+		check(helper, run.engineLevel() == 6, "2 engines should give 6, got " + run.engineLevel());
 		Blaster.cancel(player);
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty", batch = "blaster5", timeoutTicks = 100)
+	@GameTest(template = "empty", batch = "blaster5")
+	public static void quickBuildsMakeACombo(GameTestHelper helper) {
+		Player player = bomber(helper);
+		Blaster.start(player);
+		Aim.slot(player, 0);
+		Aim.slot(player, 3);
+		Aim.slot(player, 6);
+		Aim.slot(player, 4);
+		check(helper, Blaster.run(player).maxStreak == 4, "combo was " + Blaster.run(player).maxStreak);
+		Blaster.cancel(player);
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty", timeoutTicks = 100, batch = "blaster9")
 	public static void fullBoilerBlastsAndHurtsButChangesNoBlocks(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
 		Vec3 centre = Blaster.run(player).centre();
-		Cow cow = cowNear(helper, player, centre.add(1, -1, 0));
+		Cow cow = cowNear(helper, centre.add(1, -1, 0));
 		float health = cow.getHealth();
 		BlockPos at = helper.absolutePos(new BlockPos(1, 1, 3));
 		var state = helper.getLevel().getBlockState(at);
@@ -136,7 +169,7 @@ public class BlasterTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty", batch = "blaster6")
+	@GameTest(template = "empty", batch = "blaster7")
 	public static void moreLevelMeansMoreDamageAndRange(GameTestHelper helper) {
 		check(helper, Blast.damage(10) > Blast.damage(2), "damage does not grow");
 		check(helper, Blast.radius(10) > Blast.radius(2), "radius does not grow");
@@ -144,15 +177,15 @@ public class BlasterTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty", batch = "blaster7", timeoutTicks = 400)
+	@GameTest(template = "empty", timeoutTicks = 400, batch = "blaster10")
 	public static void timeRunningOutBlastsWithWhatWasBuilt(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
-		helper.onEachTick(() -> Blaster.tick(player)); // mock players are not ticked by the game
-		Cow cow = cowNear(helper, player, Blaster.run(player).centre().add(1, -1, 0));
+		Cow cow = cowNear(helper, Blaster.run(player).centre().add(1, -1, 0));
 		float health = cow.getHealth();
 		Aim.slot(player, 0);
-		Aim.slot(player, 5);
+		Aim.slot(player, 3);
+		helper.onEachTick(() -> Blaster.tick(player));
 		helper.runAfterDelay(Config.TIME_SECONDS.get() * 20 + 10, () -> {
 			check(helper, Blaster.run(player) == null, "still running");
 			check(helper, cow.getHealth() < health, "the cow was not hurt");
@@ -160,13 +193,13 @@ public class BlasterTests {
 		});
 	}
 
-	@GameTest(template = "empty", batch = "blaster8", timeoutTicks = 400)
+	@GameTest(template = "empty", timeoutTicks = 400, batch = "blaster11")
 	public static void buildingNothingFizzles(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
-		helper.onEachTick(() -> Blaster.tick(player)); // mock players are not ticked by the game
-		Cow cow = cowNear(helper, player, Blaster.run(player).centre().add(1, -1, 0));
+		Cow cow = cowNear(helper, Blaster.run(player).centre().add(1, -1, 0));
 		float health = cow.getHealth();
+		helper.onEachTick(() -> Blaster.tick(player));
 		helper.runAfterDelay(Config.TIME_SECONDS.get() * 20 + 10, () -> {
 			check(helper, Blaster.run(player) == null, "still running");
 			check(helper, cow.getHealth() == health, "a dud hurt the cow");
@@ -174,20 +207,19 @@ public class BlasterTests {
 		});
 	}
 
-	@GameTest(template = "empty", batch = "blaster9")
-	public static void enoughHitsKnockAnEngineOff(GameTestHelper helper) {
+	@GameTest(template = "empty", batch = "blaster10")
+	public static void enoughHitsKnockAPartOff(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
 		Aim.slot(player, 3);
 		for (int i = 0; i < Config.HITS_TO_DISTURB.get(); i++)
 			Blaster.hit(player);
-		Blaster.Run run = Blaster.run(player);
-		check(helper, run.builtCount() == 0, "the engine stayed");
+		check(helper, Blaster.run(player).builtCount() == 0, "the part stayed");
 		Blaster.cancel(player);
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty", batch = "blaster10")
+	@GameTest(template = "empty", batch = "blaster11")
 	public static void solidsStopAndCarryPlayers(GameTestHelper helper) {
 		Player owner = bomber(helper);
 		Blaster.start(owner);

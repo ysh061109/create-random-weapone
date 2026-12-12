@@ -21,9 +21,9 @@ public final class Blast {
 		return Config.BASE_DAMAGE.get() + Config.DAMAGE_PER_LEVEL.get() * level;
 	}
 
-	/** Returns how many were hit. */
-	public static int explode(ServerLevel level, Player owner, Vec3 at, int engineLevel) {
-		double radius = radius(engineLevel), damage = damage(engineLevel);
+	/** Returns how many were hit. {@code boost} multiplies the damage (combo bonus). */
+	public static int explode(ServerLevel level, Player owner, Vec3 at, int power, double boost) {
+		double radius = radius(power), damage = damage(power) * boost;
 		List<LivingEntity> victims = level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius),
 			e -> e != owner && e.isAlive() && !e.isSpectator());
 		int hit = 0;
@@ -41,7 +41,7 @@ public final class Blast {
 			victim.hurtMarked = true;
 			hit++;
 		}
-		effects(level, at, radius, engineLevel);
+		effects(level, at, radius, power);
 		return hit;
 	}
 

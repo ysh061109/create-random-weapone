@@ -119,8 +119,8 @@ public final class BlasterHud {
 		g.fill(cx - 120, 4, cx + 120, 6, 0xFFFFC83D);
 		g.drawCenteredString(font, Component.translatable("steamblaster.title"), cx, 10, 0xFFFFC83D);
 		g.drawCenteredString(font, Component.translatable("steamblaster.how"), cx, 22, 0xFFE8E8E8);
-		g.drawCenteredString(font, Component.translatable("steamblaster.stats", state.built(), state.slots(),
-			state.level(), state.damage() / 10f, state.radius() / 10f), cx, 34, 0xFFFFFFFF);
+		g.drawCenteredString(font, Component.translatable("steamblaster.stats", state.engines(), state.burners(),
+			state.pumps(), state.level(), state.damage() / 10f, state.radius() / 10f), cx, 34, 0xFFFFFFFF);
 
 		boolean warn = state.hits() > 0 && state.hits() >= state.hitsNeeded() - 1;
 		int hitColor = !warn ? 0xFFA0A0A0 : System.currentTimeMillis() / 150 % 2 == 0 ? 0xFFFF3030 : 0xFFFFFFFF;
@@ -128,7 +128,7 @@ public final class BlasterHud {
 			hitColor);
 		if (state.streak() >= 2)
 			g.drawCenteredString(font, Component.translatable("steamblaster.combo", state.streak()), cx, 46,
-				state.streak() >= 3 ? 0xFFFFB030 : 0xFFE8E8E8);
+				state.streak() >= 4 ? 0xFFFFB030 : 0xFFE8E8E8);
 		Component seconds = Component.translatable("steamblaster.time", (timeLeft + 19) / 20);
 		g.drawString(font, seconds, cx + 114 - font.width(seconds), 46, 0xFFFFFFFF);
 		float left = timeLeft / (float) Math.max(1, state.ticksTotal());
