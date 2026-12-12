@@ -12,7 +12,7 @@ public class Config {
 	static {
 		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 		TIME_SECONDS = builder.comment("Seconds to build the engines / 엔진 건축 제한 시간(초)")
-			.defineInRange("timeSeconds", 12, 4, 120);
+			.defineInRange("timeSeconds", 20, 4, 120);
 		COOLDOWN_SECONDS = builder.comment("Cooldown after a blast, seconds / 폭파 후 쿨타임(초)")
 			.defineInRange("cooldownSeconds", 25, 0, 3600);
 		FAIL_COOLDOWN_SECONDS = builder.comment("Cooldown after a dud or cancel, seconds / 불발·취소 후 쿨타임(초)")
@@ -24,7 +24,7 @@ public class Config {
 		DAMAGE_PER_LEVEL = builder.defineInRange("damagePerLevel", 1.5, 0, 1000);
 		BASE_RADIUS = builder.comment("Blast radius in blocks = base + perLevel x level, up to the maximum / 폭파 범위(칸)")
 			.defineInRange("baseRadius", 2.5, 0, 64);
-		RADIUS_PER_LEVEL = builder.defineInRange("radiusPerLevel", 0.3, 0, 64);
+		RADIUS_PER_LEVEL = builder.defineInRange("radiusPerLevel", 0.5, 0, 64);
 		MAX_RADIUS = builder.defineInRange("maxRadius", 10.0, 1, 64);
 		SPEC = builder.build();
 	}

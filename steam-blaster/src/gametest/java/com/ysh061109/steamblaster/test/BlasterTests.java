@@ -116,23 +116,25 @@ public class BlasterTests {
 	}
 
 	@GameTest(template = "empty", batch = "blaster4")
-	public static void enginesNeedHeatAndWater(GameTestHelper helper) {
+	public static void boilerLevelIsTheWeakestOfHeatAndWater(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
 		Blaster.Run run = Blaster.run(player);
 		Aim.slot(player, 0); // engine
 		check(helper, run.engineLevel() == 0, "engine alone made power");
-		Aim.slot(player, 3); // burner
+		Aim.slot(player, 9); // burner
 		check(helper, run.engineLevel() == 0, "engine and burner without water made power");
-		Aim.slot(player, 6); // one pump: water for 2 heat
-		check(helper, run.engineLevel() == 1, "1 engine, 1 burner, 1 pump should be 1, got " + run.engineLevel());
-		Aim.slot(player, 4);
-		Aim.slot(player, 5); // 3 burners but only 1 pump: water is the limit (2)
-		check(helper, run.engineLevel() == 2, "water should limit to 2, got " + run.engineLevel());
-		Aim.slot(player, 7); // 2 pumps: 4 water, heat is the limit (3)
-		check(helper, run.engineLevel() == 3, "heat should limit to 3, got " + run.engineLevel());
-		Aim.slot(player, 1); // 2 engines share the boiler
-		check(helper, run.engineLevel() == 6, "2 engines should give 6, got " + run.engineLevel());
+		Aim.slot(player, 18); // pump: 3 water
+		check(helper, run.engineLevel() == 1, "1 burner, 1 pump should be 1, got " + run.engineLevel());
+		for (int slot = 10; slot <= 17; slot++) // 9 burners, water still 3
+			Aim.slot(player, slot);
+		check(helper, run.engineLevel() == 3, "water should limit to 3, got " + run.engineLevel());
+		Aim.slot(player, 19); // 6 water
+		check(helper, run.engineLevel() == 6, "should be 6, got " + run.engineLevel());
+		Aim.slot(player, 20); // 9 water: heat and water both 9
+		check(helper, run.engineLevel() == 9, "level 9 expected, got " + run.engineLevel());
+		Aim.slot(player, 1); // a second engine adds no power, like Create
+		check(helper, run.engineLevel() == 9, "second engine changed the level: " + run.engineLevel());
 		Blaster.cancel(player);
 		helper.succeed();
 	}
@@ -142,9 +144,9 @@ public class BlasterTests {
 		Player player = bomber(helper);
 		Blaster.start(player);
 		Aim.slot(player, 0);
-		Aim.slot(player, 3);
-		Aim.slot(player, 6);
-		Aim.slot(player, 4);
+		Aim.slot(player, 9);
+		Aim.slot(player, 18);
+		Aim.slot(player, 10);
 		check(helper, Blaster.run(player).maxStreak == 4, "combo was " + Blaster.run(player).maxStreak);
 		Blaster.cancel(player);
 		helper.succeed();
@@ -184,8 +186,8 @@ public class BlasterTests {
 		Cow cow = cowNear(helper, Blaster.run(player).centre().add(1, -1, 0));
 		float health = cow.getHealth();
 		Aim.slot(player, 0);
-		Aim.slot(player, 3);
-		Aim.slot(player, 6); // without a pump there is no water: that would fizzle
+		Aim.slot(player, 9);
+		Aim.slot(player, 18); // without a pump there is no water: that would fizzle
 		helper.onEachTick(() -> Blaster.tick(player));
 		helper.runAfterDelay(Config.TIME_SECONDS.get() * 20 + 10, () -> {
 			check(helper, Blaster.run(player) == null, "still running");
@@ -212,7 +214,7 @@ public class BlasterTests {
 	public static void enoughHitsKnockAPartOff(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
-		Aim.slot(player, 3);
+		Aim.slot(player, 9);
 		for (int i = 0; i < Config.HITS_TO_DISTURB.get(); i++)
 			Blaster.hit(player);
 		check(helper, Blaster.run(player).builtCount() == 0, "the part stayed");

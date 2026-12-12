@@ -1,6 +1,6 @@
 {
   "steamblaster.title": "Steam Blaster",
-  "steamblaster.how": "Right-click the empty mounts to fast-build engines, burners and pumps",
+  "steamblaster.how": "Right-click the empty mounts to fast-build the 3×3 boiler: engines, burners, pumps",
   "steamblaster.stats": "Engines %s · Burners %s · Pumps %s → Level %s · Damage %s · Radius %s",
   "steamblaster.hits": "Hits %s/%s",
   "steamblaster.combo": "Combo x%s (4+ adds +25%% damage)",

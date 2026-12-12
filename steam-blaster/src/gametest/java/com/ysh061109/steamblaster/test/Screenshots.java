@@ -74,7 +74,7 @@ public class Screenshots {
 		});
 		shot(30, "boiler_start");
 		server(2, player -> {
-			for (int i : new int[] {0, 3, 6, 4})
+			for (int i : new int[] {0, 9, 18, 10})
 				Aim.slot(player, i);
 		});
 		shot(20, "boiler_building");

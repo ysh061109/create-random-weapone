@@ -37,34 +37,32 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * The skill, modelled on a real Create steam engine: a 3x3 boiler of fluid tanks, blaze burners underneath for heat,
- * mechanical pumps at the side for water, and steam engines on top. As in Create, the output is limited by the
- * weakest of the three, and every engine shares the boiler's steam.
+ * The skill, modelled on a real Create level 9 steam boiler: a 3x3 block of fluid tanks, nine blaze burners underneath,
+ * mechanical pumps at the side for water, and steam engines on top. As in Create, the boiler's level is the lowest of
+ * its heat (burners), its water (pumps) and its maximum (9). Extra steam engines do not add power; they only need
+ * at least one.
  *
- * Player builds, quickly, before time runs out:
- *   top row     - steam engines   (up to 3)
- *   bottom row  - blaze burners   (up to 3, heat)
- *   left side   - mechanical pumps (up to 2, each pump feeds 2 heat's worth of water)
- * Power = engines x min(burners, 2 x pumps, 3). Nothing is placed in the world: everything is item display
- * entities plus {@link VirtualSolids}.
+ * Player builds, quickly, before time runs out (21 slots):
+ *   top 3x3     - steam engines (need at least 1)
+ *   bottom 3x3  - blaze burners (heat, 1 level each, up to 9)
+ *   left column - mechanical pumps (water, 3 levels each, up to 3)
+ * Nothing is placed in the world: everything is item display entities plus {@link VirtualSolids}.
  */
 @Mod.EventBusSubscriber(modid = SteamBlaster.ID)
 public final class Blaster {
-	public static final int SLOTS = 8;
+	public static final int SLOTS = 21;
 	public static final int ENGINE = 0, BURNER = 1, PUMP = 2;
-	private static final float REACH = 0.38f;
+	/** Spacing of the grid; the boiler is 3 cells wide and tall, like the 3x3 footprint of a level 9 boiler. */
+	private static final double CELL = 0.42;
+	private static final float REACH = 0.25f;
 	private static final int COMBO_WINDOW = 24;
 	/** A combo this long before the blast adds a quarter more damage. */
 	private static final int BOOST_COMBO = 4;
 	private static final double BOOST = 1.25;
-	private static final int MAX_BURNERS = 3, WATER_PER_PUMP = 2, MAX_POWER = 3;
+	private static final int MAX_LEVEL = 9, WATER_PER_PUMP = 3;
 
-	/** Slot centres on the sheet (u, v). Boiler tanks fill u, v in {-0.7, 0, 0.7}. */
-	private static final double[][] MOUNTS = {
-		{-0.7, 1.4}, {0, 1.4}, {0.7, 1.4},        // steam engines on top
-		{-0.7, -1.4}, {0, -1.4}, {0.7, -1.4},     // blaze burners underneath
-		{-1.4, 0.7}, {-1.4, -0.7}};               // mechanical pumps on the left
-	private static final int[] KINDS = {ENGINE, ENGINE, ENGINE, BURNER, BURNER, BURNER, PUMP, PUMP};
+	/** Slot centres on the sheet (u, v): engines above the boiler, burners below, pumps on the left. */
+	private static final double[][] MOUNTS = mounts();
 	private static final String[] ITEMS = {"create:steam_engine", "create:blaze_burner", "create:mechanical_pump"};
 	private static final int[] GLOW = {0xFFB030, 0xFF5A1A, 0x40C0FF};
 	private static final double[][] TANKS = tanks();
@@ -105,15 +103,18 @@ public final class Blaster {
 		public int count(int kind) {
 			int n = 0;
 			for (int i = 0; i < SLOTS; i++)
-				n += built[i] && KINDS[i] == kind ? 1 : 0;
+				n += built[i] && kindOf(i) == kind ? 1 : 0;
 			return n;
 		}
 
-		/** Create's rule: the weakest of size, heat and water limits the boiler; engines share it. */
+		/**
+		 * Create's rule: the boiler's level is the lowest of its heat, its water and its maximum. Engines share
+		 * that power, so more engines do not add to it; at least one is needed.
+		 */
 		public int engineLevel() {
-			int heat = Math.min(MAX_BURNERS, count(BURNER));
-			int boiler = Math.min(MAX_POWER, Math.min(heat, WATER_PER_PUMP * count(PUMP)));
-			return count(ENGINE) * boiler;
+			if (count(ENGINE) == 0)
+				return 0;
+			return Math.min(MAX_LEVEL, Math.min(count(BURNER), WATER_PER_PUMP * count(PUMP)));
 		}
 
 		/** Where the blast goes off: the middle of the boiler. */
@@ -129,8 +130,26 @@ public final class Blaster {
 		int i = 0;
 		for (int row = 1; row >= -1; row--)
 			for (int col = -1; col <= 1; col++)
-				out[i++] = new double[] {col * 0.7, row * 0.7};
+				out[i++] = new double[] {col * CELL, row * CELL};
 		return out;
+	}
+
+	private static double[][] mounts() {
+		double[][] out = new double[SLOTS][];
+		int i = 0;
+		for (int row = 2; row <= 4; row++)          // engines, above the boiler
+			for (int col = -1; col <= 1; col++)
+				out[i++] = new double[] {col * CELL, row * CELL};
+		for (int row = -2; row >= -4; row--)        // blaze burners, below the boiler
+			for (int col = -1; col <= 1; col++)
+				out[i++] = new double[] {col * CELL, row * CELL};
+		for (int row = 1; row >= -1; row--)         // pumps, on the left of the boiler
+			out[i++] = new double[] {-2 * CELL, row * CELL};
+		return out;
+	}
+
+	private static int kindOf(int slot) {
+		return slot < 9 ? ENGINE : slot < 18 ? BURNER : PUMP;
 	}
 
 	public static double[] mount(int slot) {
@@ -138,7 +157,7 @@ public final class Blaster {
 	}
 
 	public static int kind(int slot) {
-		return KINDS[slot];
+		return kindOf(slot);
 	}
 
 	// ------------------------------------------------------------------ rules
@@ -198,12 +217,12 @@ public final class Blaster {
 			ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		double distance = wall.getType() == HitResult.Type.MISS ? 4.4
 			: Math.max(2.4, wall.getLocation().distanceTo(eye) - 0.7);
-		Plane plane = Plane.facing(eye.add(flat.forward().scale(distance)), player.getYRot());
+		Plane plane = Plane.facing(eye.add(flat.forward().scale(distance)).add(0, 0.5, 0), player.getYRot());
 
 		Run run = new Run(player, plane);
 		for (double[] tank : TANKS)
 			run.tanks.add(Ghost.spawn(run.level, plane.at(tank[0], tank[1]), "create:fluid_tank", new Vector3f(),
-				plane.rotation(0), cube(0.7f)));
+				plane.rotation(0), cube(0.42f)));
 		for (int i = 0; i < SLOTS; i++)
 			run.mounts[i] = mount(run, i);
 		RUNS.put(player.getUUID(), run);
@@ -216,8 +235,8 @@ public final class Blaster {
 
 	/** A faint placeholder showing what goes in this slot. */
 	private static Ghost mount(Run run, int slot) {
-		Ghost ghost = Ghost.spawn(run.level, run.plane.at(MOUNTS[slot][0], MOUNTS[slot][1]), ITEMS[KINDS[slot]],
-			new Vector3f(), run.plane.rotation(0), cube(0.34f));
+		Ghost ghost = Ghost.spawn(run.level, run.plane.at(MOUNTS[slot][0], MOUNTS[slot][1]), ITEMS[kindOf(slot)],
+			new Vector3f(), run.plane.rotation(0), cube(0.3f));
 		ghost.glow(0x66CCFF);
 		return ghost;
 	}
@@ -257,14 +276,14 @@ public final class Blaster {
 		run.lastBuild = run.age;
 		run.built[slot] = true;
 		run.order.add(slot);
-		int kind = KINDS[slot];
+		int kind = kindOf(slot);
 		Vec3 at = run.plane.at(MOUNTS[slot][0], MOUNTS[slot][1]);
 		if (run.mounts[slot] != null) {
 			run.mounts[slot].remove();
 			run.mounts[slot] = null;
 		}
 		Ghost part = Ghost.spawn(run.level, at, ITEMS[kind], new Vector3f(), run.plane.rotation(0), cube(0.12f));
-		part.move(new Vector3f(), run.plane.rotation(0), cube(0.6f), 4); // pops up to full size
+		part.move(new Vector3f(), run.plane.rotation(0), cube(0.4f), 4); // pops up to full size
 		part.glow(GLOW[kind]);
 		run.parts[slot] = part;
 		play(run.player, run.streak >= 3 ? Sounds.COMBO.get() : Sounds.BUILD.get(),
@@ -376,7 +395,7 @@ public final class Blaster {
 			play(player, Sounds.TICK.get(), 1f + (60 - run.ticksLeft) / 120f);
 		if (run.age % 6 == 0)
 			for (int i = 0; i < SLOTS; i++)
-				if (run.built[i] && KINDS[i] == ENGINE)
+				if (run.built[i] && kindOf(i) == ENGINE)
 					Particles.burst(run.level, Particles.STEAM.get(),
 						run.plane.at(MOUNTS[i][0], MOUNTS[i][1] + 0.3), 1, 0.05, 0.03);
 	}
@@ -391,10 +410,10 @@ public final class Blaster {
 	private static void publishSolids(Run run) {
 		List<AABB> boxes = new ArrayList<>();
 		for (double[] tank : TANKS)
-			boxes.add(box(run.plane.at(tank[0], tank[1]), 0.35));
+			boxes.add(box(run.plane.at(tank[0], tank[1]), CELL / 2));
 		for (int i = 0; i < SLOTS; i++)
 			if (run.built[i])
-				boxes.add(box(run.plane.at(MOUNTS[i][0], MOUNTS[i][1]), 0.3));
+				boxes.add(box(run.plane.at(MOUNTS[i][0], MOUNTS[i][1]), 0.18));
 		VirtualSolids.set(run.player.getUUID(), boxes);
 		Network.sendSolids(run.level, run.player.getUUID(), boxes);
 	}

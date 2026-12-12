@@ -1,6 +1,6 @@
 {
   "steamblaster.title": "증기 폭파병",
-  "steamblaster.how": "빈 자리를 우클릭해 엔진·버너·펌프를 빨리 설치하세요",
+  "steamblaster.how": "빈 자리를 우클릭해 엔진 · 버너 · 펌프를 빨리 설치하세요 (보일러 3×3)",
   "steamblaster.stats": "엔진 %s · 버너 %s · 펌프 %s → 레벨 %s · 피해 %s · 범위 %s칸",
   "steamblaster.hits": "방해 %s/%s",
   "steamblaster.combo": "콤보 x%s (4 이상이면 피해 +25%%)",

@@ -20,7 +20,7 @@ public final class YaclScreen {
 	public static Screen create(Screen parent) {
 		ConfigCategory rules = ConfigCategory.createBuilder()
 			.name(text("category.rules"))
-			.option(slider("time", 12, 4, 60, "%s초", Config.TIME_SECONDS::get, Config.TIME_SECONDS::set))
+			.option(slider("time", 20, 4, 60, "%s초", Config.TIME_SECONDS::get, Config.TIME_SECONDS::set))
 			.option(slider("cooldown", 25, 0, 120, "%s초", Config.COOLDOWN_SECONDS::get, Config.COOLDOWN_SECONDS::set))
 			.option(slider("fail_cooldown", 8, 0, 60, "%s초", Config.FAIL_COOLDOWN_SECONDS::get,
 				Config.FAIL_COOLDOWN_SECONDS::set))
