@@ -3,7 +3,7 @@ name: build
 on:
   push:
     branches: [main]
-    paths-ignore: ["dist/**", "wrench-puzzle/**", ".github/workflows/puzzle.yml"]
+    paths-ignore: ["dist/**", "wrench-puzzle/**", "steam-blaster/**", ".github/workflows/puzzle.yml", ".github/workflows/steam.yml"]
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,50 @@
+{
+  "start": {
+    "subtitle": "subtitles.steamblaster.start",
+    "sounds": [
+      "steamblaster:start"
+    ]
+  },
+  "build": {
+    "subtitle": "subtitles.steamblaster.build",
+    "sounds": [
+      "steamblaster:build"
+    ]
+  },
+  "combo": {
+    "subtitle": "subtitles.steamblaster.combo",
+    "sounds": [
+      "steamblaster:combo"
+    ]
+  },
+  "tick": {
+    "subtitle": "subtitles.steamblaster.tick",
+    "sounds": [
+      "steamblaster:tick"
+    ]
+  },
+  "whistle": {
+    "subtitle": "subtitles.steamblaster.whistle",
+    "sounds": [
+      "steamblaster:whistle"
+    ]
+  },
+  "boom": {
+    "subtitle": "subtitles.steamblaster.boom",
+    "sounds": [
+      "steamblaster:boom"
+    ]
+  },
+  "fizzle": {
+    "subtitle": "subtitles.steamblaster.fizzle",
+    "sounds": [
+      "steamblaster:fizzle"
+    ]
+  },
+  "shake": {
+    "subtitle": "subtitles.steamblaster.shake",
+    "sounds": [
+      "steamblaster:shake"
+    ]
+  }
+}
