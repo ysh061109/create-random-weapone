@@ -185,6 +185,7 @@ public class BlasterTests {
 		float health = cow.getHealth();
 		Aim.slot(player, 0);
 		Aim.slot(player, 3);
+		Aim.slot(player, 6); // without a pump there is no water: that would fizzle
 		helper.onEachTick(() -> Blaster.tick(player));
 		helper.runAfterDelay(Config.TIME_SECONDS.get() * 20 + 10, () -> {
 			check(helper, Blaster.run(player) == null, "still running");
