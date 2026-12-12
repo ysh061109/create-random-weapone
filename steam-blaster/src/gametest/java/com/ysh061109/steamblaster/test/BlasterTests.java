@@ -238,7 +238,10 @@ public class BlasterTests {
 		other.setPos(middle.x, top - 0.3, middle.z);
 		other.setDeltaMovement(0, -0.1, 0);
 		VirtualSolids.resolve(other);
-		check(helper, other.getY() >= top - 0.01 && other.onGround(), "did not land on top: " + other.getY());
+		check(helper, other.getY() >= middle.y - 0.01 && other.onGround(),
+			"did not stand on the boiler: y=" + other.getY() + " centre=" + middle.y);
+		check(helper, VirtualSolids.all().values().stream().flatMap(List::stream)
+			.noneMatch(box -> box.intersects(other.getBoundingBox().deflate(0.01))), "stands inside a box");
 		Blaster.cancel(owner);
 		helper.succeed();
 	}
