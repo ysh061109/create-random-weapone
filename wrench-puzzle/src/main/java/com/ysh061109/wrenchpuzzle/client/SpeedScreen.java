@@ -42,7 +42,7 @@ public final class SpeedScreen extends Screen {
 		width = labelWidth + 14 + bar + 10;
 		zoom = Math.min(1f, (this.width() - 16f) / width);
 		left = Math.round((this.width() - width * zoom) / 2f);
-		top = Math.round(this.height() * 0.55f);
+		top = Math.round(super.height * 0.55f);
 		// start the cursor on the starting value, as Create does
 		double x = left + zoom * coordinate(value), y = top + zoom * 5.5;
 		double factor = minecraft.getWindow().getGuiScale();
@@ -86,7 +86,7 @@ public final class SpeedScreen extends Screen {
 		if (ticksOpen >= 1 && next != value && ticksOpen - lastSoundTick >= 1) {
 			lastSoundTick = ticksOpen;
 			float pitch = Mth.lerp(next / (float) MAX, 1.15f, 1.5f);
-			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch, 0.25f));
+			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), pitch, 0.25f));
 		}
 		if (ticksOpen >= 1)
 			value = next;

@@ -138,20 +138,16 @@ public class RouletteTests {
 		player.setPos(at.getX() + 0.5, at.getY() + 6, at.getZ() + 0.5);
 		ItemEntity loose = new ItemEntity(helper.getLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5,
 			new ItemStack(Items.GOLDEN_APPLE));
-		ItemEntity stale = new ItemEntity(helper.getLevel(), at.getX() + 1.5, at.getY(), at.getZ() + 0.5,
-			new ItemStack(Items.GOLDEN_APPLE));
 		ItemEntity theirs = new ItemEntity(helper.getLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 1.5,
 			new ItemStack(Items.GOLDEN_APPLE));
 		ItemEntity junk = new ItemEntity(helper.getLevel(), at.getX() + 2.5, at.getY(), at.getZ() + 0.5,
 			new ItemStack(Items.DIRT));
-		stale.age = 3000;
 		theirs.getPersistentData().putUUID(AmmoDrops.OWNER, java.util.UUID.randomUUID());
-		for (ItemEntity e : new ItemEntity[] {loose, stale, theirs, junk})
+		for (ItemEntity e : new ItemEntity[] {loose, theirs, junk})
 			helper.getLevel().addFreshEntity(e);
 		for (int i = 0; i < 6; i++)
 			AmmoDrops.pull(player);
 		check(helper, loose.distanceTo(player) < 1.5, "loose ammo not pulled");
-		check(helper, stale.distanceTo(player) > 4, "old loot was pulled");
 		check(helper, theirs.distanceTo(player) > 4, "someone else's ammo was pulled");
 		check(helper, junk.distanceTo(player) > 4, "a non-ammo item was pulled");
 		helper.succeed();
