@@ -234,7 +234,7 @@ public class BlasterTests {
 		check(helper, VirtualSolids.all().values().stream().flatMap(List::stream)
 			.noneMatch(box -> box.intersects(other.getBoundingBox().deflate(0.01))), "still inside a box");
 		// standing on top of the boiler
-		double top = middle.y + 0.21; // top of the 3x3 boiler: half a cell above the centre
+		double top = middle.y + 1.5 * 0.42; // top face of the 3x3 boiler: 1.5 cells above its centre row
 		other.setPos(middle.x, top - 0.3, middle.z);
 		other.setDeltaMovement(0, -0.1, 0);
 		VirtualSolids.resolve(other);
