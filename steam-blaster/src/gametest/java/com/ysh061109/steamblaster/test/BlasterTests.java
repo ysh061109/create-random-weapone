@@ -59,7 +59,7 @@ public class BlasterTests {
 
 	private static int displays(GameTestHelper helper, Player player) {
 		return helper.getLevel()
-			.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(player.blockPosition()).inflate(8)).size();
+			.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(player.blockPosition()).inflate(8), e -> !e.isRemoved()).size();
 	}
 
 	@GameTest(template = "empty")
@@ -148,6 +148,7 @@ public class BlasterTests {
 	public static void timeRunningOutBlastsWithWhatWasBuilt(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
+		helper.onEachTick(() -> Blaster.tick(player)); // mock players are not ticked by the game
 		Cow cow = cowNear(helper, player, Blaster.run(player).centre().add(1, -1, 0));
 		float health = cow.getHealth();
 		Aim.slot(player, 0);
@@ -163,6 +164,7 @@ public class BlasterTests {
 	public static void buildingNothingFizzles(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
+		helper.onEachTick(() -> Blaster.tick(player)); // mock players are not ticked by the game
 		Cow cow = cowNear(helper, player, Blaster.run(player).centre().add(1, -1, 0));
 		float health = cow.getHealth();
 		helper.runAfterDelay(Config.TIME_SECONDS.get() * 20 + 10, () -> {
