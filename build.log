@@ -1,0 +1,112 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :createMinecraftArtifacts
+Loaded 122 artifacts from /home/runner/work/create-random-weapone/create-random-weapone/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+  [33mWARNING: [0mde.oceanlabs.mcp:mcp_config:1.20.1-20230612.114412@zip is not present in the artifact manifest
+[1m*** Started working on [4mdownloadJson[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.01s
+[1m*** Started working on [4mdownloadClient[0m[0m
+[1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClientMappings[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.03s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.03s
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.03s
+[1m*** Started working on [4mmergeMappings[0m[0m
+ [1m[92m♻[0m Used cache of [4mmergeMappings[0m in 0.00s
+[1m*** Started working on [4mcreateMappings[0m[0m
+ [1m[92m♻[0m Used cache of [4mcreateMappings[0m in 0.00s
+[1m*** Started working on [4mstripClient[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripClient[0m in 0.00s
+[1m*** Started working on [4mextractServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mextractServer[0m in 0.00s
+[1m*** Started working on [4mstripServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripServer[0m in 0.00s
+[1m*** Started working on [4mmerge[0m[0m
+ [1m[92m♻[0m Used cache of [4mmerge[0m in 0.00s
+[1m*** Started working on [4mrename[0m[0m
+ [1m[92m♻[0m Used cache of [4mrename[0m in 0.00s
+[1m*** Started working on [4mstripSideAnnotations[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripSideAnnotations[0m in 0.00s
+[1m*** Started working on [4mdecompile[0m[0m
+ [1m[92m♻[0m Used cache of [4mdecompile[0m in 0.00s
+[1m*** Started working on [4minject[0m[0m
+ [1m[92m♻[0m Used cache of [4minject[0m in 0.00s
+[1m*** Started working on [4mpatch[0m[0m
+ [1m[92m♻[0m Used cache of [4mpatch[0m in 0.00s
+[1m*** Started working on [4mapplyNeoforgePatches[0m[0m
+ [1m[92m♻[0m Used cache of [4mapplyNeoforgePatches[0m in 0.00s
+[1m*** Started working on [4mtransformSources[0m[0m
+ [1m[92m♻[0m Used cache of [4mtransformSources[0m in 0.00s
+[1m*** Started working on [4mremapSrgSourcesToOfficial[0m[0m
+ [1m[92m♻[0m Used cache of [4mremapSrgSourcesToOfficial[0m in 0.00s
+[1m*** Started working on [4mrecompile[0m[0m
+ [1m[92m♻[0m Used cache of [4mrecompile[0m in 0.00s
+[1m*** Started working on [4msourcesAndCompiledWithNeoForge[0m[0m
+ [1m[92m♻[0m Used cache of [4msourcesAndCompiledWithNeoForge[0m in 0.00s
+Total runtime: 1.09s
+
+
+> Task :compileJava
+/home/runner/work/create-random-weapone/create-random-weapone/src/main/java/com/ysh061109/randomweapon/EnchantRoll.java:24: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+			return new ResourceLocation(RandomWeapon.ID, "textures/gui/enchant/" + enchantment.getPath() + "_"
+			       ^
+/home/runner/work/create-random-weapone/create-random-weapone/src/main/java/com/ysh061109/randomweapon/EnchantRoll.java:51: warning: [removal] ResourceLocation(String) in ResourceLocation has been deprecated and marked for removal
+		return new Option(new ResourceLocation(enchantment), drawnLevels);
+		                  ^
+/home/runner/work/create-random-weapone/create-random-weapone/src/main/java/com/ysh061109/randomweapon/Roulette.java:34: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+	public static final ResourceLocation WRENCH_ID = new ResourceLocation("create", "wrench");
+	                                                 ^
+/home/runner/work/create-random-weapone/create-random-weapone/src/main/java/com/ysh061109/randomweapon/net/Network.java:17: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+		new ResourceLocation(RandomWeapon.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
+		^
+/home/runner/work/create-random-weapone/create-random-weapone/src/main/java/com/ysh061109/randomweapon/RandomWeapon.java:19: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+		ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+		                 ^
+/home/runner/work/create-random-weapone/create-random-weapone/src/main/java/com/ysh061109/randomweapon/RandomWeapon.java:20: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+		ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+		                 ^
+/home/runner/work/create-random-weapone/create-random-weapone/src/main/java/com/ysh061109/randomweapon/RandomWeapon.java:21: warning: [removal] get() in FMLJavaModLoadingContext has been deprecated and marked for removal
+		Sounds.register(FMLJavaModLoadingContext.get().getModEventBus());
+		                                        ^
+/home/runner/work/create-random-weapone/create-random-weapone/src/main/java/com/ysh061109/randomweapon/RandomWeapon.java:22: warning: [removal] get() in FMLJavaModLoadingContext has been deprecated and marked for removal
+		Items.register(FMLJavaModLoadingContext.get().getModEventBus());
+		                                       ^
+/home/runner/work/create-random-weapone/create-random-weapone/src/main/java/com/ysh061109/randomweapon/Shots.java:119: warning: [removal] setCanceled(boolean) in ProjectileImpactEvent has been deprecated and marked for removal
+		event.setCanceled(true);
+		     ^
+/home/runner/work/create-random-weapone/create-random-weapone/src/main/java/com/ysh061109/randomweapon/Sounds.java:22: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+			() -> SoundEvent.createVariableRangeEvent(new ResourceLocation(RandomWeapon.ID, name)));
+			                                          ^
+/home/runner/work/create-random-weapone/create-random-weapone/src/main/java/com/ysh061109/randomweapon/client/ClientSetup.java:23: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+			ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+			                 ^
+/home/runner/work/create-random-weapone/create-random-weapone/src/main/java/com/ysh061109/randomweapon/client/RouletteHud.java:54: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+				layer(g, new ResourceLocation(texture.getNamespace(), texture.getPath().replace(".png", "_bg.png")));
+				         ^
+/home/runner/work/create-random-weapone/create-random-weapone/src/main/java/com/ysh061109/randomweapon/client/RouletteHud.java:81: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+			cannonIcon = new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation("create", "potato_cannon")));
+			                                                      ^
+/home/runner/work/create-random-weapone/create-random-weapone/src/main/java/com/ysh061109/randomweapon/Items.java:59: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+				output.accept(ForgeRegistries.ITEMS.getValue(new ResourceLocation("create", "potato_cannon")));
+				                                             ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+14 warnings
+
+> Task :processResources
+> Task :classes
+> Task :jarJar NO-SOURCE
+> Task :jar
+> Task :reobfJar
+> Task :assemble
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797075399487.json
+
+BUILD SUCCESSFUL in 15s
+5 actionable tasks: 5 executed
