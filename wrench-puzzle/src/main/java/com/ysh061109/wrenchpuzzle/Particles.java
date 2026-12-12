@@ -15,9 +15,9 @@ public final class Particles {
 	private static final DeferredRegister<ParticleType<?>> REGISTRY =
 		DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, WrenchPuzzle.ID);
 
-	/** Golden glints, brass cogs, puffs of smoke, a flashing warning ring and tinted stars. */
-	public static final RegistryObject<SimpleParticleType> SPARK = particle("spark"), GEAR = particle("gear"),
-		SMOKE = particle("smoke"), WARN = particle("warn"), STAR = particle("star");
+	/** Golden glints, puffs of smoke and a flashing warning ring. */
+	public static final RegistryObject<SimpleParticleType> SPARK = particle("spark"), SMOKE = particle("smoke"),
+		WARN = particle("warn");
 
 	private Particles() {}
 

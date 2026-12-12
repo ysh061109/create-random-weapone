@@ -74,7 +74,6 @@ public final class SpeedSession extends Session {
 		if (plausible && Math.abs(gauge(heldTicks, size.rate) - target) <= size.tolerance) {
 			done++;
 			sound(Sounds.HIT_OK.get(), 0.9f + 0.12f * done);
-			Particles.burst(level, Particles.STAR.get(), plane.center(), 14, 0.2, 0.15);
 			Particles.burst(level, Particles.SPARK.get(), plane.center(), 10, 0.2, 0.2);
 			if (done < size.targets)
 				target = newTarget(player.getRandom());

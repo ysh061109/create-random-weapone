@@ -15,9 +15,7 @@ public final class ParticleSetup {
 	@SubscribeEvent
 	public static void register(RegisterParticleProvidersEvent event) {
 		event.registerSpriteSet(Particles.SPARK.get(), sprites -> new FxParticle.Provider(sprites, FxParticle.Kind.SPARK));
-		event.registerSpriteSet(Particles.GEAR.get(), sprites -> new FxParticle.Provider(sprites, FxParticle.Kind.GEAR));
 		event.registerSpriteSet(Particles.SMOKE.get(), sprites -> new FxParticle.Provider(sprites, FxParticle.Kind.SMOKE));
 		event.registerSpriteSet(Particles.WARN.get(), sprites -> new FxParticle.Provider(sprites, FxParticle.Kind.WARN));
-		event.registerSpriteSet(Particles.STAR.get(), sprites -> new FxParticle.Provider(sprites, FxParticle.Kind.STAR));
 	}
 }

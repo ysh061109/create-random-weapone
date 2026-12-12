@@ -68,7 +68,6 @@ public final class DemolishSession extends Session {
 			if (!machine.standing() || Math.abs(u - machine.u) > REACH || Math.abs(v - machine.v) > REACH)
 				continue;
 			Vec3 at = plane.at(machine.u, machine.v);
-			Particles.burst(level, Particles.GEAR.get(), at, 9, 0.1, 0.16);
 			Particles.burst(level, Particles.SMOKE.get(), at, 4, 0.1, 0.03);
 			Particles.burst(level, Particles.SPARK.get(), at, 10, 0.08, 0.2);
 			discard(machine.ghost);

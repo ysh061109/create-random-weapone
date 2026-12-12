@@ -61,25 +61,6 @@ for i, spread in enumerate((0.55, 1.0, 0.8, 0.45)):
     frames.append(img)
 save("spark", frames)
 
-# gear: a small brass cog
-img = canvas()
-d = ImageDraw.Draw(img)
-cx = W / 2
-for i in range(8):
-    a = i * math.pi / 4
-    x, y = cx + math.cos(a) * 11 * K, cx + math.sin(a) * 11 * K
-    d.polygon([(x + math.cos(a + 1.57) * 3.2 * K - math.cos(a) * 2 * K, y + math.sin(a + 1.57) * 3.2 * K - math.sin(a) * 2 * K),
-               (x - math.cos(a + 1.57) * 3.2 * K - math.cos(a) * 2 * K, y - math.sin(a + 1.57) * 3.2 * K - math.sin(a) * 2 * K),
-               (x - math.cos(a + 1.57) * 2.4 * K + math.cos(a) * 3 * K, y - math.sin(a + 1.57) * 2.4 * K + math.sin(a) * 3 * K),
-               (x + math.cos(a + 1.57) * 2.4 * K + math.cos(a) * 3 * K, y + math.sin(a + 1.57) * 2.4 * K + math.sin(a) * 3 * K)],
-             fill=(58, 34, 12, 255))
-d.ellipse([cx - 11 * K, cx - 11 * K, cx + 11 * K, cx + 11 * K], fill=(58, 34, 12, 255))
-d.ellipse([cx - 9.5 * K, cx - 9.5 * K, cx + 9.5 * K, cx + 9.5 * K], fill=(224, 168, 56, 255))
-d.ellipse([cx - 7 * K, cx - 9 * K, cx + 5 * K, cx - 1 * K], fill=(255, 224, 130, 255))
-d.ellipse([cx - 4 * K, cx - 4 * K, cx + 4 * K, cx + 4 * K], fill=(58, 34, 12, 255))
-d.ellipse([cx - 2.6 * K, cx - 2.6 * K, cx + 2.6 * K, cx + 2.6 * K], fill=(0, 0, 0, 0))
-save("gear", [img])
-
 # smoke: a soft puff with a lighter heart
 img = canvas()
 for dx, dy, r in ((-4, 2, 9), (4, 3, 8), (0, -3, 10), (-2, 5, 7), (5, -2, 7)):
@@ -97,9 +78,4 @@ d.rounded_rectangle([W / 2 - 1.8 * K, W / 2 - 7 * K, W / 2 + 1.8 * K, W / 2 + 2 
 d.ellipse([W / 2 - 2 * K, W / 2 + 4 * K, W / 2 + 2 * K, W / 2 + 8 * K], fill=(255, 245, 230, 255))
 save("warn", [img])
 
-# star: white five pointed star, tinted by the game
-img = glow((255, 255, 255), 14, 0.5)
-img.alpha_composite(star(5, 14, 6, (255, 255, 255, 255)))
-img.alpha_composite(star(5, 8.5, 3.6, (255, 255, 255, 255), math.pi / 5))
-save("star", [img])
 print("ok")

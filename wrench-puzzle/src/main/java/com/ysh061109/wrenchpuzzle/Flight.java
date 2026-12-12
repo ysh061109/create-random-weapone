@@ -107,16 +107,12 @@ public final class Flight {
 		}
 		Particles.burst(level, Particles.SPARK.get(), to, 3, 0.25, 0.02);
 		Particles.burst(level, Particles.SMOKE.get(), from, 1, 0.1, 0.01);
-		if (age % 3 == 0)
-			Particles.burst(level, Particles.GEAR.get(), from, 1, 0.15, 0.05);
 		return true;
 	}
 
 	private void burst(Vec3 at) {
 		Particles.burst(level, Particles.WARN.get(), at, 1, 0, 0);
 		Particles.burst(level, Particles.SPARK.get(), at, 36, 0.3, 0.35);
-		Particles.burst(level, Particles.STAR.get(), at, 14, 0.3, 0.25);
-		Particles.burst(level, Particles.GEAR.get(), at, 4 + Math.min(10, parts.size()), 0.25, 0.3);
 		Particles.burst(level, Particles.SMOKE.get(), at, 10, 0.4, 0.05);
 		level.playSound(null, at.x, at.y, at.z, Sounds.IMPACT.get(), SoundSource.PLAYERS, 1.3f, 1f);
 	}

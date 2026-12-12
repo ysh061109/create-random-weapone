@@ -129,7 +129,6 @@ public final class Puzzles {
 		SESSIONS.put(player.getUUID(), session);
 		play(player, Sounds.START.get(), 1f);
 		Vec3 front = session.plane.center();
-		Particles.burst(session.level, Particles.GEAR.get(), front, 8, 0.6, 0.02);
 		Particles.burst(session.level, Particles.SPARK.get(), front, 18, 0.7, 0.06);
 		send(session, StatePacket.RUNNING);
 		return true;
@@ -164,7 +163,6 @@ public final class Puzzles {
 		STREAKS.merge(player.getUUID(), 1, Integer::sum);
 		end(session, StatePacket.SUCCESS, Config.COOLDOWN_SECONDS.get());
 		play(player, Sounds.SUCCESS.get(), 1f);
-		particles(player, Particles.STAR.get(), 30, 0.2);
 		particles(player, Particles.SPARK.get(), 22, 0.25);
 		Flight.launch(player, session.size.damage(), contraption);
 	}
@@ -177,7 +175,6 @@ public final class Puzzles {
 		end(session, StatePacket.FAIL, Config.FAIL_COOLDOWN_SECONDS.get());
 		play(player, Sounds.FAIL.get(), 1f);
 		particles(player, Particles.SMOKE.get(), 16, 0.03);
-		particles(player, Particles.GEAR.get(), 5, 0.12);
 	}
 
 	private static void end(Session session, int phase, int cooldownSeconds) {
@@ -199,7 +196,6 @@ public final class Puzzles {
 			session.disturb(player.getRandom());
 			play(player, Sounds.SHAKE.get(), 1f);
 			particles(player, Particles.WARN.get(), 1, 0);
-			particles(player, Particles.GEAR.get(), 6, 0.15);
 			particles(player, Particles.SMOKE.get(), 6, 0.03);
 			say(player, Component.translatable("wrenchpuzzle.disturbed").withStyle(ChatFormatting.RED));
 		} else if (session.hits == needed - 1) {

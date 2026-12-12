@@ -117,7 +117,6 @@ public final class PipeSession extends Session {
 			sound(Sounds.LINK.get(), Math.min(2f, 0.75f + 0.07f * after));
 			Vec3 at = position(i);
 			Particles.burst(level, Particles.SPARK.get(), at, 12, 0.08, 0.12);
-			Particles.burst(level, Particles.STAR.get(), at, 3, 0.05, 0.1);
 		}
 	}
 
