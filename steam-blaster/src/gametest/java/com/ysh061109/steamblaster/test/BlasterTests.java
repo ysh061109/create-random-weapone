@@ -62,7 +62,7 @@ public class BlasterTests {
 			.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(player.blockPosition()).inflate(8), e -> !e.isRemoved()).size();
 	}
 
-	@GameTest(template = "empty")
+	@GameTest(template = "empty", batch = "blaster1")
 	public static void needsAnEngineAndATank(GameTestHelper helper) {
 		Player player = bomber(helper);
 		player.getInventory().setItem(1, ItemStack.EMPTY);
@@ -73,7 +73,7 @@ public class BlasterTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty")
+	@GameTest(template = "empty", batch = "blaster2")
 	public static void startPlacesNothingInTheWorld(GameTestHelper helper) {
 		Player player = bomber(helper);
 		BlockPos centre = helper.absolutePos(new BlockPos(1, 2, 1));
@@ -93,7 +93,7 @@ public class BlasterTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty")
+	@GameTest(template = "empty", batch = "blaster3")
 	public static void clickingAMountBuildsAnEngine(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
@@ -105,7 +105,7 @@ public class BlasterTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty")
+	@GameTest(template = "empty", batch = "blaster4")
 	public static void quickBuildsMakeACombo(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
@@ -117,7 +117,7 @@ public class BlasterTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty", timeoutTicks = 100)
+	@GameTest(template = "empty", batch = "blaster5", timeoutTicks = 100)
 	public static void fullBoilerBlastsAndHurtsButChangesNoBlocks(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
@@ -136,7 +136,7 @@ public class BlasterTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty")
+	@GameTest(template = "empty", batch = "blaster6")
 	public static void moreLevelMeansMoreDamageAndRange(GameTestHelper helper) {
 		check(helper, Blast.damage(10) > Blast.damage(2), "damage does not grow");
 		check(helper, Blast.radius(10) > Blast.radius(2), "radius does not grow");
@@ -144,7 +144,7 @@ public class BlasterTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty", timeoutTicks = 400)
+	@GameTest(template = "empty", batch = "blaster7", timeoutTicks = 400)
 	public static void timeRunningOutBlastsWithWhatWasBuilt(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
@@ -160,7 +160,7 @@ public class BlasterTests {
 		});
 	}
 
-	@GameTest(template = "empty", timeoutTicks = 400)
+	@GameTest(template = "empty", batch = "blaster8", timeoutTicks = 400)
 	public static void buildingNothingFizzles(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
@@ -174,7 +174,7 @@ public class BlasterTests {
 		});
 	}
 
-	@GameTest(template = "empty")
+	@GameTest(template = "empty", batch = "blaster9")
 	public static void enoughHitsKnockAnEngineOff(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
@@ -187,7 +187,7 @@ public class BlasterTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty")
+	@GameTest(template = "empty", batch = "blaster10")
 	public static void solidsStopAndCarryPlayers(GameTestHelper helper) {
 		Player owner = bomber(helper);
 		Blaster.start(owner);
