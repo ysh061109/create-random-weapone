@@ -84,9 +84,22 @@ public abstract class Session {
 		return ghosts.size();
 	}
 
+	/** Tells everyone where the parts are, so they cannot walk through them. Nothing is placed in the world. */
+	public void publishSolids() {
+		List<net.minecraft.world.phys.AABB> boxes = new ArrayList<>();
+		for (Ghost ghost : ghosts) {
+			net.minecraft.world.phys.AABB box = ghost.solid();
+			if (box != null)
+				boxes.add(box);
+		}
+		VirtualSolids.set(player.getUUID(), boxes);
+		com.ysh061109.wrenchpuzzle.net.Network.sendSolids(level, player.getUUID(), boxes);
+	}
+
 	public void close() {
 		ghosts.forEach(Ghost::remove);
 		ghosts.clear();
+		publishSolids();
 	}
 
 	protected void sound(SoundEvent sound, float pitch) {

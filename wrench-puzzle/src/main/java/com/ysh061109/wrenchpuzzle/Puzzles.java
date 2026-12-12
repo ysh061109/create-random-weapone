@@ -127,6 +127,7 @@ public final class Puzzles {
 			case SPEED -> new SpeedSession(player, size, plane);
 		};
 		SESSIONS.put(player.getUUID(), session);
+		session.publishSolids();
 		play(player, Sounds.START.get(), 1f);
 		Vec3 front = session.plane.center();
 		Particles.burst(session.level, Particles.SPARK.get(), front, 18, 0.7, 0.06);
@@ -151,6 +152,7 @@ public final class Puzzles {
 	}
 
 	private static void changed(Session session) {
+		session.publishSolids();
 		if (session.solved())
 			succeed(session);
 		else
@@ -194,6 +196,7 @@ public final class Puzzles {
 			session.hits = 0;
 			session.disturbed++;
 			session.disturb(player.getRandom());
+			session.publishSolids();
 			play(player, Sounds.SHAKE.get(), 1f);
 			particles(player, Particles.WARN.get(), 1, 0);
 			particles(player, Particles.SMOKE.get(), 6, 0.03);
@@ -272,8 +275,16 @@ public final class Puzzles {
 
 	@SubscribeEvent
 	public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-		if (event.phase == TickEvent.Phase.END && !event.player.level().isClientSide)
+		if (event.phase == TickEvent.Phase.END && !event.player.level().isClientSide) {
 			tick(event.player);
+			VirtualSolids.resolve(event.player);
+		}
+	}
+
+	@SubscribeEvent
+	public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+		if (event.getEntity() instanceof ServerPlayer player)
+			Network.sendAllSolids(player);
 	}
 
 	@SubscribeEvent
@@ -294,5 +305,6 @@ public final class Puzzles {
 		COOLDOWN_UNTIL.clear();
 		STREAKS.clear();
 		Flight.clear();
+		VirtualSolids.clear();
 	}
 }

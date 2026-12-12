@@ -27,6 +27,8 @@ public final class Ghost {
 
 	private final Display.ItemDisplay entity;
 	private boolean flip;
+	private Vector3f centre = new Vector3f();
+	private float half;
 
 	private Ghost(Display.ItemDisplay entity) {
 		this.entity = entity;
@@ -42,6 +44,7 @@ public final class Ghost {
 		entity.setPos(pos);
 		entity.getPersistentData().putBoolean(TAG, true);
 		Ghost ghost = new Ghost(entity);
+		ghost.remember(offset, scale);
 		ghost.edit(tag -> {
 			tag.put("item", item(item).save(new CompoundTag()));
 			tag.putString("item_display", "none");
@@ -58,11 +61,26 @@ public final class Ghost {
 	/** Glides to a new place and pose over the given number of ticks. */
 	public void move(Vector3f offset, Quaternionf rotation, Vector3f scale, int ticks) {
 		flip = !flip;
+		remember(offset, scale);
 		edit(tag -> {
 			tag.put("transformation", transformation(offset, rotation, scale));
 			tag.putInt("interpolation_duration", ticks);
 			tag.putInt("start_interpolation", flip ? -1 : 0); // a new value restarts the glide
 		});
+	}
+
+	private void remember(Vector3f offset, Vector3f scale) {
+		centre = new Vector3f(offset);
+		half = Math.max(scale.x, Math.max(scale.y, scale.z)) * 0.45f;
+	}
+
+	/** The box that stops players, or null for something too small to matter. */
+	public net.minecraft.world.phys.AABB solid() {
+		if (half < 0.08f)
+			return null;
+		net.minecraft.world.phys.Vec3 at = entity.position().add(centre.x, centre.y, centre.z);
+		return new net.minecraft.world.phys.AABB(at.x - half, at.y - half, at.z - half, at.x + half, at.y + half,
+			at.z + half);
 	}
 
 	/** An outline in the given colour, or none for 0. */

@@ -1,20 +1,26 @@
 package com.ysh061109.wrenchpuzzle.net;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import com.ysh061109.wrenchpuzzle.Puzzles;
+import com.ysh061109.wrenchpuzzle.VirtualSolids;
 import com.ysh061109.wrenchpuzzle.WrenchPuzzle;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-	private static final String VERSION = "2";
+	private static final String VERSION = "3";
 	private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
 		new ResourceLocation(WrenchPuzzle.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -23,6 +29,9 @@ public final class Network {
 
 	/** Client -> server: the use key went up again after this many ticks. */
 	public record Release(int heldTicks) {}
+
+	/** Server -> client: the virtual boxes of one player (none: they are gone). */
+	public record Solids(UUID owner, List<AABB> boxes) {}
 
 	private Network() {}
 
@@ -44,6 +53,34 @@ public final class Network {
 				context.get().enqueueWork(() -> Puzzles.release(player, p.heldTicks));
 				context.get().setPacketHandled(true);
 			}, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+		CHANNEL.registerMessage(3, Solids.class, (Solids p, FriendlyByteBuf buffer) -> {
+			buffer.writeUUID(p.owner);
+			buffer.writeVarInt(p.boxes.size());
+			for (AABB box : p.boxes)
+				for (double value : new double[] {box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ})
+					buffer.writeDouble(value);
+		}, buffer -> {
+			UUID owner = buffer.readUUID();
+			List<AABB> boxes = new ArrayList<>();
+			for (int i = buffer.readVarInt(); i > 0; i--)
+				boxes.add(new AABB(buffer.readDouble(), buffer.readDouble(), buffer.readDouble(), buffer.readDouble(),
+					buffer.readDouble(), buffer.readDouble()));
+			return new Solids(owner, boxes);
+		}, (p, context) -> {
+			context.get().enqueueWork(() -> VirtualSolids.set(p.owner, p.boxes));
+			context.get().setPacketHandled(true);
+		}, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+	}
+
+	/** Everyone in the dimension needs the boxes, to bump into them too. */
+	public static void sendSolids(ServerLevel level, UUID owner, List<AABB> boxes) {
+		CHANNEL.send(PacketDistributor.DIMENSION.with(level::dimension), new Solids(owner, boxes));
+	}
+
+	/** A player who just joined learns about the boxes that are already standing. */
+	public static void sendAllSolids(ServerPlayer player) {
+		VirtualSolids.all().forEach(
+			(owner, boxes) -> CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Solids(owner, boxes)));
 	}
 
 	public static void sendTo(ServerPlayer player, StatePacket packet) {

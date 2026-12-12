@@ -193,4 +193,26 @@ public class PuzzleTests {
 		check(helper, Puzzles.cooldownTicks(player) > 0, "no cooldown");
 		helper.succeed();
 	}
+
+	@GameTest(template = "empty", batch = "solids")
+	public static void partsAreSolidButOnlyVirtual(GameTestHelper helper) {
+		for (PuzzleType type : PuzzleType.values()) {
+			Player player = engineer(helper);
+			Puzzles.resetCooldown(player);
+			check(helper, Puzzles.start(player, type, Size.MEDIUM), "did not start " + type);
+			var boxes = com.ysh061109.wrenchpuzzle.VirtualSolids.all().get(player.getUUID());
+			check(helper, boxes != null && !boxes.isEmpty(), "no solids for " + type);
+			// somebody standing inside a part is pushed out of it
+			Player other = helper.makeMockSurvivalPlayer();
+			var box = boxes.get(0);
+			other.setPos(box.getCenter().x, box.minY - 0.1, box.getCenter().z);
+			com.ysh061109.wrenchpuzzle.VirtualSolids.resolve(other);
+			check(helper, boxes.stream().noneMatch(b -> b.intersects(other.getBoundingBox().deflate(0.01))),
+				"still inside a part of " + type);
+			Puzzles.fail(player);
+			check(helper, !com.ysh061109.wrenchpuzzle.VirtualSolids.all().containsKey(player.getUUID()),
+				"solids left after " + type);
+		}
+		helper.succeed();
+	}
 }
