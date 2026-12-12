@@ -167,7 +167,9 @@ public class PuzzleTests {
 			boolean pipes = false;
 			for (int i = 0; i < 200; i++)
 				pipes |= Puzzles.pick(random) == PuzzleType.PIPES;
-			check(helper, pipes, "a weighted puzzle never came up");
+			check(helper, pipes, "a weighted puzzle never came up: weights " + com.ysh061109.wrenchpuzzle.Config.WEIGHT_PIPES.get() + "/"
+				+ com.ysh061109.wrenchpuzzle.Config.WEIGHT_DEMOLISH.get() + "/" + com.ysh061109.wrenchpuzzle.Config.WEIGHT_SPEED.get()
+				+ " mode " + com.ysh061109.wrenchpuzzle.Config.PUZZLE_MODE.get());
 		} finally {
 			com.ysh061109.wrenchpuzzle.Config.PUZZLE_MODE.set(com.ysh061109.wrenchpuzzle.Config.Mode.RANDOM);
 			com.ysh061109.wrenchpuzzle.Config.WEIGHT_PIPES.set(1);
@@ -196,13 +198,23 @@ public class PuzzleTests {
 
 	@GameTest(template = "empty")
 	public static void winsRaiseTheSizeButNotPastLarge(GameTestHelper helper) {
+		com.ysh061109.wrenchpuzzle.Config.DIFFICULTY_RAMP.set(true); // off by default: a chosen size stays
+		try {
+			rampChecks(helper);
+		} finally {
+			com.ysh061109.wrenchpuzzle.Config.DIFFICULTY_RAMP.set(false);
+		}
+		check(helper, Puzzles.ramp(Size.SMALL, 4) == Size.SMALL, "the size changed with the ramp off");
+		helper.succeed();
+	}
+
+	private static void rampChecks(GameTestHelper helper) {
 		check(helper, Puzzles.ramp(Size.SMALL, 0) == Size.SMALL, "no wins, no change");
 		check(helper, Puzzles.ramp(Size.SMALL, 1) == Size.SMALL, "one win, no change");
 		check(helper, Puzzles.ramp(Size.SMALL, 2) == Size.MEDIUM, "two wins");
 		check(helper, Puzzles.ramp(Size.SMALL, 4) == Size.LARGE, "four wins");
 		check(helper, Puzzles.ramp(Size.MEDIUM, 9) == Size.LARGE, "capped");
 		check(helper, Puzzles.ramp(Size.LARGE, 4) == Size.LARGE, "large stays large");
-		helper.succeed();
 	}
 
 	@GameTest(template = "empty")
