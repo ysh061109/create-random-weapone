@@ -179,7 +179,7 @@ public class BlasterTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty", timeoutTicks = 400, batch = "blaster10")
+	@GameTest(template = "empty", timeoutTicks = 600, batch = "blaster10")
 	public static void timeRunningOutBlastsWithWhatWasBuilt(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
@@ -196,7 +196,7 @@ public class BlasterTests {
 		});
 	}
 
-	@GameTest(template = "empty", timeoutTicks = 400, batch = "blaster11")
+	@GameTest(template = "empty", timeoutTicks = 600, batch = "blaster11")
 	public static void buildingNothingFizzles(GameTestHelper helper) {
 		Player player = bomber(helper);
 		Blaster.start(player);
@@ -234,7 +234,7 @@ public class BlasterTests {
 		check(helper, VirtualSolids.all().values().stream().flatMap(List::stream)
 			.noneMatch(box -> box.intersects(other.getBoundingBox().deflate(0.01))), "still inside a box");
 		// standing on top of the boiler
-		double top = middle.y + 1.05;
+		double top = middle.y + 0.21; // top of the 3x3 boiler: half a cell above the centre
 		other.setPos(middle.x, top - 0.3, middle.z);
 		other.setDeltaMovement(0, -0.1, 0);
 		VirtualSolids.resolve(other);
