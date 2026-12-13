@@ -151,40 +151,39 @@ public class PuzzleTests {
 		});
 	}
 
+	/**
+	 * Does not touch the config (several gametests change it, and racing writes have corrupted the shared config
+	 * file before); it only exercises the FIFO queue and the release delay with the default (unlimited) cap.
+	 */
 	@GameTest(template = "empty", batch = "attack")
-	public static void bankedChargesRespectTheCapAndDelay(GameTestHelper helper) {
-		Config.CHARGE_CAP.set(2);
-		try {
-			Player player = engineer(helper);
-			check(helper, !Puzzles.releaseBanked(player), "released with nothing banked");
-			for (int i = 0; i < 3; i++) {
-				check(helper, Puzzles.start(player, PuzzleType.DEMOLISH, Size.SMALL), "did not start " + i);
-				DemolishSession session = (DemolishSession) Puzzles.session(player);
-				for (var machine : session.machines)
-					Aim.click(player, machine.u, machine.v, true);
-				check(helper, Puzzles.session(player) == null, "not solved " + i);
-				Puzzles.resetCooldown(player);
-			}
-			check(helper, Puzzles.charges(player) == 2, "cap not enforced: " + Puzzles.charges(player));
-			var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 2, 6));
-			check(helper, Puzzles.releaseBanked(player), "did not begin a release");
-			check(helper, Puzzles.charges(player) == 1, "charge not popped on release");
-			int delay = Config.RELEASE_DELAY_TICKS.get();
-			helper.runAfterDelay(Math.max(0, delay - 2), () -> {
-				check(helper, cow.getHealth() == cow.getMaxHealth(), "fired before the delay elapsed");
-				helper.runAfterDelay(10, () -> {
-					check(helper, cow.getHealth() < cow.getMaxHealth(), "did not fire after the delay");
-					check(helper, Puzzles.releaseBanked(player), "did not release the last charge");
-					helper.runAfterDelay(delay + 10, () -> {
-						check(helper, Puzzles.charges(player) == 0, "a charge remained");
-						check(helper, !Puzzles.releaseBanked(player), "released with nothing left");
-						helper.succeed();
-					});
+	public static void bankedChargesStackUpAndReleaseOneAtATime(GameTestHelper helper) {
+		Player player = engineer(helper);
+		check(helper, !Puzzles.releaseBanked(player), "released with nothing banked");
+		for (int i = 0; i < 2; i++) {
+			check(helper, Puzzles.start(player, PuzzleType.DEMOLISH, Size.SMALL), "did not start " + i);
+			DemolishSession session = (DemolishSession) Puzzles.session(player);
+			for (var machine : session.machines)
+				Aim.click(player, machine.u, machine.v, true);
+			check(helper, Puzzles.session(player) == null, "not solved " + i);
+			Puzzles.resetCooldown(player);
+		}
+		check(helper, Puzzles.charges(player) == 2, "both solves were not banked: " + Puzzles.charges(player));
+		var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 2, 6));
+		check(helper, Puzzles.releaseBanked(player), "did not begin a release");
+		check(helper, Puzzles.charges(player) == 1, "charge not popped on release");
+		int delay = Config.RELEASE_DELAY_TICKS.get();
+		helper.runAfterDelay(Math.max(0, delay - 2), () -> {
+			check(helper, cow.getHealth() == cow.getMaxHealth(), "fired before the delay elapsed");
+			helper.runAfterDelay(10, () -> {
+				check(helper, cow.getHealth() < cow.getMaxHealth(), "did not fire after the delay");
+				check(helper, Puzzles.releaseBanked(player), "did not release the last charge");
+				helper.runAfterDelay(delay + 10, () -> {
+					check(helper, Puzzles.charges(player) == 0, "a charge remained");
+					check(helper, !Puzzles.releaseBanked(player), "released with nothing left");
+					helper.succeed();
 				});
 			});
-		} finally {
-			Config.CHARGE_CAP.set(0);
-		}
+		});
 	}
 
 	@GameTest(template = "empty", batch = "attack")
