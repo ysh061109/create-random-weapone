@@ -21,6 +21,24 @@ public enum Size {
 		this.speedSeconds = speedSeconds;
 	}
 
+	/** How far off the RPM may be; 0 unless the settings say otherwise. */
+	public int tolerance() {
+		return switch (this) {
+			case SMALL -> Config.TOLERANCE_SMALL.get();
+			case MEDIUM -> Config.TOLERANCE_MEDIUM.get();
+			case LARGE -> Config.TOLERANCE_LARGE.get();
+		};
+	}
+
+	/** The speed the creative motor has to be set to before the power puzzle starts. */
+	public int motorRpm() {
+		return switch (this) {
+			case SMALL -> 32;
+			case MEDIUM -> 64;
+			case LARGE -> 128;
+		};
+	}
+
 	public int seconds(PuzzleType type) {
 		return switch (type) {
 			case PIPES -> pipeSeconds;

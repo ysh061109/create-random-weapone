@@ -6,7 +6,8 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public class Config {
 	public static final ForgeConfigSpec SPEC;
 	public static final ForgeConfigSpec.IntValue COOLDOWN_SECONDS, FAIL_COOLDOWN_SECONDS, HITS_TO_DISTURB;
-	public static final ForgeConfigSpec.BooleanValue DIFFICULTY_RAMP;
+	public static final ForgeConfigSpec.BooleanValue DIFFICULTY_RAMP, SNAP_AND_WHEEL;
+	public static final ForgeConfigSpec.IntValue TOLERANCE_SMALL, TOLERANCE_MEDIUM, TOLERANCE_LARGE;
 	public static final ForgeConfigSpec.IntValue PUZZLE_MODE, WEIGHT_PIPES, WEIGHT_DEMOLISH, WEIGHT_SPEED, FLIGHT_SCALE_PERCENT;
 
 	/** Which puzzle the skill brings up. */
@@ -45,6 +46,12 @@ public class Config {
 		WEIGHT_SPEED = builder.defineInRange("weightSpeed", 1, 0, 100);
 		FLIGHT_SCALE_PERCENT = builder.comment("Size of the flying contraption in percent / 날아가는 부품 크기(%)")
 			.defineInRange("flightScalePercent", 100, 20, 300);
+		SNAP_AND_WHEEL = builder.comment("Shift snaps to every 32 RPM and the wheel nudges by one on the speed panel / 속도 화면에서 Shift 단위 이동과 휠 조절 사용")
+			.define("snapAndWheel", false);
+		TOLERANCE_SMALL = builder.comment("How far off the RPM may be, by size (0 = exact) / 크기별 RPM 허용 오차(0이면 정확히)")
+			.defineInRange("toleranceSmall", 0, 0, 64);
+		TOLERANCE_MEDIUM = builder.defineInRange("toleranceMedium", 0, 0, 64);
+		TOLERANCE_LARGE = builder.defineInRange("toleranceLarge", 0, 0, 64);
 		SPEC = builder.build();
 	}
 }

@@ -39,13 +39,15 @@ public final class PuzzleHud {
 		if (!running() && packet.phase() == StatePacket.RUNNING && Minecraft.getInstance().options.keyUse.isDown()) {
 			pressed = true; // the press that started the puzzle is not a move in it
 		}
-		boolean wasGrabbed = state != null && state.grabbed() == 1;
+		boolean wasGrabbed = state != null && (state.grabbed() & 1) == 1;
 		state = packet;
 		Minecraft mc = Minecraft.getInstance();
-		if (packet.phase() == StatePacket.RUNNING && packet.type() == PuzzleType.SPEED.ordinal()
-			&& packet.grabbed() == 1 && !wasGrabbed && mc.screen == null)
-			mc.setScreen(new SpeedScreen(packet.target())); // the value panel, while the controller is held
-		else if ((packet.phase() != StatePacket.RUNNING || packet.grabbed() == 0) && mc.screen instanceof SpeedScreen)
+		boolean panel = packet.type() == PuzzleType.SPEED.ordinal() || packet.type() == PuzzleType.PIPES.ordinal();
+		if (packet.phase() == StatePacket.RUNNING && panel && (packet.grabbed() & 1) == 1 && !wasGrabbed
+			&& mc.screen == null) // the value panel, while the controller or the motor is held
+			mc.setScreen(new SpeedScreen(packet.target(), packet.type() == PuzzleType.PIPES.ordinal()));
+		else if ((packet.phase() != StatePacket.RUNNING || (packet.grabbed() & 1) == 0)
+			&& mc.screen instanceof SpeedScreen)
 			mc.setScreen(null);
 		timeLeft = packet.ticksLeft();
 		cooldown = packet.cooldown();
@@ -75,7 +77,7 @@ public final class PuzzleHud {
 		if (cooldown > 0)
 			cooldown--;
 		if (state != null) {
-			if (running())
+			if (running() && (state.grabbed() & 2) == 0) // the clock waits while the motor is being set
 				timeLeft = Math.max(0, timeLeft - 1);
 			else if (++shownFor > RESULT_TICKS)
 				state = null;
@@ -141,6 +143,10 @@ public final class PuzzleHud {
 		g.fill(cx - 104, 59, cx + 104, 63, 0xFF303038);
 		g.fill(cx - 104, 59, cx - 104 + Math.round(208 * left), 63, left > 0.3f ? 0xFF40D060 : 0xFFFF4040);
 
+		if (type == PuzzleType.PIPES && (state.grabbed() & 2) != 0) {
+			g.drawCenteredString(font, Component.translatable("wrenchpuzzle.pipes.setup", state.target()), cx,
+				height - 70, 0xFFFFD030);
+		}
 		if (type == PuzzleType.SPEED) {
 			g.drawCenteredString(font, Component.translatable("wrenchpuzzle.speed.target", state.target(),
 				state.round() + 1, state.rounds()), cx, height - 70, 0xFFFFFFFF);

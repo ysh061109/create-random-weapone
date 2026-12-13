@@ -21,6 +21,8 @@ final class Aim {
 
 	static void cell(Player player, int cell) {
 		PipeSession session = (PipeSession) Puzzles.session(player);
+		if (session.waiting()) // the motor has to be set first
+			Puzzles.release(player, session.target());
 		int size = session.pipes.size;
 		click(player, (cell % size - (size - 1) / 2.0) * session.cell, ((size - 1) / 2.0 - cell / size) * session.cell,
 			false);

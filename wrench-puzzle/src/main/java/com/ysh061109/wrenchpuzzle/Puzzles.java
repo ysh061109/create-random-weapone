@@ -240,7 +240,7 @@ public final class Puzzles {
 			return;
 		if (!player.isAlive() || player.isSpectator() || !isWrench(player.getMainHandItem())
 			|| player.level() != session.level || player.position().distanceToSqr(session.anchor) > 16
-			|| --session.ticksLeft <= 0) {
+			|| (!session.waiting() && --session.ticksLeft <= 0)) {
 			fail(player);
 			return;
 		}
@@ -251,7 +251,7 @@ public final class Puzzles {
 		if (session.player instanceof ServerPlayer player)
 			Network.sendTo(player, new StatePacket(phase, session.type().ordinal(), session.size.ordinal(),
 				session.ticksLeft, session.ticksTotal, session.hits, Config.HITS_TO_DISTURB.get(), session.round(),
-				session.rounds(), session.target(), session.size.tolerance, session.grabbed() ? 1 : 0,
+				session.rounds(), session.target(), session.size.tolerance(), (session.grabbed() ? 1 : 0) | (session.waiting() ? 2 : 0),
 				(int) cooldownTicks(player), streak(player)));
 	}
 

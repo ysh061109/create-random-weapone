@@ -54,6 +54,11 @@ public abstract class Session {
 		return false;
 	}
 
+	/** Whether the clock is held until something is set up first. */
+	public boolean waiting() {
+		return false;
+	}
+
 	/** Other players got their hits in. */
 	public abstract void disturb(RandomSource random);
 

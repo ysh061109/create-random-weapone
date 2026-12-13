@@ -16,7 +16,11 @@ public final class PipeSession extends Session {
 	public final Pipes pipes;
 	public final float cell;
 	private final Ghost[][] pieces;
-	private final Ghost end;
+	private final Ghost end, motor;
+	/** The creative motor has to be set to the size's speed before the clock starts. */
+	private boolean waiting = true, grabbed;
+	private int rpm;
+	private float spin;
 
 	public PipeSession(Player player, Size size, Plane plane) {
 		super(player, size, plane, PuzzleType.PIPES);
@@ -32,9 +36,9 @@ public final class PipeSession extends Session {
 			}
 		}
 		// a motor drives in from the left, a cogwheel waits on the right
-		Ghost start = ghost(plane.at(u(-1), v(pipes.startRow)), "create:creative_motor", new Vector3f(),
+		motor = ghost(plane.at(u(-1), v(pipes.startRow)), "create:creative_motor", new Vector3f(),
 			plane.rotation(0).rotateY((float) Math.PI / 2), cube(cell * 0.85f));
-		start.glow(START);
+		motor.glow(START);
 		end = ghost(plane.at(u(pipes.size), v(pipes.endRow)), "create:cogwheel", new Vector3f(),
 			plane.rotation(0).rotateZ((float) Math.PI / 2), cube(cell * 0.85f));
 		end.glow(END);
@@ -58,34 +62,38 @@ public final class PipeSession extends Session {
 		return plane.at(u(i % pipes.size), v(i / pipes.size));
 	}
 
-	/**
-	 * A shaft is one rod; a gearbox is a casing with a stub towards each side it joins. (The gearbox item has stubs of
-	 * its own on two sides, which would look like connections.)
-	 */
+	/** The turning angle of a piece: only pieces the motor drives spin, at the motor's speed. */
+	private float spinOf(int i) {
+		return !waiting && pipes.powered().contains(i) ? spin : 0f;
+	}
+
+	/** A shaft is one rod; a gearbox is a real gearbox with a shaft out of each side it joins. */
 	private List<Part> parts(int i) {
 		int turns = pipes.turns[i];
+		float angle = spinOf(i);
 		List<Part> parts = new ArrayList<>();
 		if (!pipes.gearbox[i]) {
 			// the shaft model stands upright
-			parts.add(new Part("create:shaft", new Vector3f(), plane.rotation(turns + 1), cube(cell)));
+			parts.add(new Part("create:shaft", new Vector3f(), plane.rotation(turns + 1).rotateY(angle), cube(cell)));
 			return parts;
 		}
-		parts.add(new Part("create:andesite_casing", new Vector3f(), plane.rotation(0), cube(cell * 0.46f)));
+		parts.add(new Part("create:gearbox", new Vector3f(), plane.rotation(0), cube(cell * 0.62f)));
 		for (int side : new int[] {Pipes.UP, Pipes.RIGHT}) {
 			int to = (side + turns) % 4;
-			Vector3f offset = plane.rotation(to).transform(new Vector3f(0, cell * 0.36f, 0));
-			parts.add(new Part("create:shaft", offset, plane.rotation(to),
-				new Vector3f(cell, cell * 0.28f, cell)));
+			Vector3f offset = plane.rotation(to).transform(new Vector3f(0, cell * 0.4f, 0));
+			parts.add(new Part("create:shaft", offset, plane.rotation(to).rotateY(angle),
+				new Vector3f(cell, cell * 0.3f, cell)));
 		}
 		return parts;
 	}
 
 	private void light() {
-		List<Integer> powered = pipes.powered();
+		List<Integer> powered = waiting ? List.of() : pipes.powered();
 		for (int i = 0; i < pieces.length; i++)
 			for (Ghost ghost : pieces[i])
 				ghost.glow(powered.contains(i) ? POWERED : 0);
-		end.glow(pipes.solved() ? POWERED : END);
+		end.glow(!waiting && pipes.solved() ? POWERED : END);
+		motor.glow(waiting ? START : POWERED);
 	}
 
 	private void redraw(int i) {
@@ -99,12 +107,73 @@ public final class PipeSession extends Session {
 
 	@Override
 	public boolean click(double u, double v, boolean sneaking) {
+		if (waiting) { // right-click the creative motor to open its speed panel
+			if (Math.hypot(u - u(-1), v - v(pipes.startRow)) > cell * 0.75)
+				return false;
+			grabbed = true;
+			sound(Sounds.GRAB.get(), 1f);
+			return true;
+		}
 		int column = (int) Math.floor(u / cell + pipes.size / 2.0);
 		int row = (int) Math.floor(pipes.size / 2.0 - v / cell);
 		if (column < 0 || row < 0 || column >= pipes.size || row >= pipes.size)
 			return false;
 		turnCell(row * pipes.size + column);
 		return true;
+	}
+
+	/** The speed picked on the motor's panel; a negative value means the player backed out. */
+	@Override
+	public boolean release(int picked) {
+		if (!waiting || !grabbed)
+			return false;
+		grabbed = false;
+		if (picked < 0)
+			return true;
+		if (Math.abs(Math.min(picked, SpeedSession.MAX_RPM) - size.motorRpm()) <= size.tolerance()) {
+			waiting = false; // the clock starts, and what is connected turns at this speed
+			rpm = size.motorRpm();
+			sound(Sounds.HIT_OK.get(), 1.1f);
+			Particles.burst(level, Particles.SPARK.get(), plane.at(u(-1), v(pipes.startRow)), 12, 0.2, 0.2);
+			for (int i = 0; i < pieces.length; i++)
+				redraw(i);
+		} else { // wrong speed: try again, nothing is lost
+			sound(Sounds.HIT_BAD.get(), 1f);
+			Particles.burst(level, Particles.SMOKE.get(), plane.at(u(-1), v(pipes.startRow)), 5, 0.2, 0.02);
+		}
+		return true;
+	}
+
+	@Override
+	public boolean waiting() {
+		return waiting;
+	}
+
+	@Override
+	public boolean grabbed() {
+		return grabbed;
+	}
+
+	@Override
+	public int target() {
+		return waiting ? size.motorRpm() : 0;
+	}
+
+	@Override
+	public void tick() {
+		if (waiting || ticksLeft % 2 != 0)
+			return;
+		spin += rpm * 0.6f * (float) Math.PI / 180f; // degrees per two ticks at this many revolutions per minute
+		List<Integer> powered = pipes.powered();
+		for (int i : powered) {
+			List<Part> parts = parts(i);
+			for (int p = 0; p < parts.size(); p++) {
+				Part part = parts.get(p);
+				pieces[i][p].move(part.offset(), part.rotation(), part.scale(), 2);
+			}
+		}
+		if (pipes.solved())
+			end.move(new Vector3f(), plane.rotation(0).rotateZ((float) Math.PI / 2).rotateY(spin), cube(cell * 0.85f), 2);
 	}
 
 	public void turnCell(int i) {
@@ -122,7 +191,7 @@ public final class PipeSession extends Session {
 
 	@Override
 	public boolean solved() {
-		return pipes.solved();
+		return !waiting && pipes.solved();
 	}
 
 	@Override

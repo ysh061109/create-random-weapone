@@ -84,6 +84,35 @@ public class PuzzleTests {
 		helper.succeed();
 	}
 
+	@GameTest(template = "empty", batch = "motor")
+	public static void theMotorComesFirstAndTheClockWaits(GameTestHelper helper) {
+		Player player = engineer(helper);
+		check(helper, Puzzles.start(player, PuzzleType.PIPES, Size.MEDIUM), "did not start");
+		PipeSession session = (PipeSession) Puzzles.session(player);
+		check(helper, session.waiting() && session.target() == 64, "should wait for 64 RPM, got " + session.target());
+		int left = session.ticksLeft;
+		for (int i = 0; i < 20; i++)
+			Puzzles.tick(player);
+		check(helper, session.ticksLeft == left, "the clock ran while the motor was not set");
+		int[] before = session.pipes.turns.clone();
+		Aim.click(player, 0, 0, false); // the middle of the grid is not the motor
+		check(helper, Arrays.equals(before, session.pipes.turns) && !session.grabbed(), "a cell turned or grabbed");
+		double u = (-1 - (session.pipes.size - 1) / 2.0) * session.cell;
+		double v = ((session.pipes.size - 1) / 2.0 - session.pipes.startRow) * session.cell;
+		Aim.click(player, u, v, false);
+		check(helper, session.grabbed(), "the motor was not grabbed");
+		Puzzles.release(player, 63); // off by one: exact is the default
+		check(helper, session.waiting() && !session.grabbed() && Puzzles.session(player) != null, "wrong speed accepted");
+		Aim.click(player, u, v, false); // and again: failing costs nothing
+		Puzzles.release(player, 64);
+		check(helper, !session.waiting(), "the right speed did not start the puzzle");
+		for (int i = 0; i < 20; i++)
+			Puzzles.tick(player);
+		check(helper, session.ticksLeft < left, "the clock did not start");
+		Puzzles.fail(player);
+		helper.succeed();
+	}
+
 	@GameTest(template = "empty", batch = "attack")
 	public static void solvedPipesFlyIntoTheEnemy(GameTestHelper helper) {
 		for (int z = 0; z < 8; z++)
@@ -145,7 +174,7 @@ public class PuzzleTests {
 		Puzzles.release(player, -1); // backing out is free
 		check(helper, session.round() == 0 && !session.grabbed(), "backing out counted");
 		Aim.click(player, 0, 0, false);
-		Puzzles.release(player, session.target() + Size.SMALL.tolerance);
+		Puzzles.release(player, session.target() + Size.SMALL.tolerance());
 		check(helper, Puzzles.session(player) == null, "not solved on target");
 		helper.succeed();
 	}

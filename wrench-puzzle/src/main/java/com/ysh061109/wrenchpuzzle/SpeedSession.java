@@ -74,7 +74,7 @@ public final class SpeedSession extends Session {
 		grabbed = -1;
 		if (rpm < 0)
 			return true;
-		if (Math.abs(Math.min(rpm, MAX_RPM) - target) <= size.tolerance) {
+		if (Math.abs(Math.min(rpm, MAX_RPM) - target) <= size.tolerance()) {
 			done++;
 			sound(Sounds.HIT_OK.get(), 0.9f + 0.12f * done);
 			Particles.burst(level, Particles.SPARK.get(), plane.center(), 10, 0.2, 0.2);

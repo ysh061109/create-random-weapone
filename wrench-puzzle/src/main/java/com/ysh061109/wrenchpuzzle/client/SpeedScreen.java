@@ -6,6 +6,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehavio
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsScreen;
+import com.ysh061109.wrenchpuzzle.Config;
 import com.ysh061109.wrenchpuzzle.SpeedSession;
 import com.ysh061109.wrenchpuzzle.net.Network;
 
@@ -21,18 +22,50 @@ import net.minecraft.network.chat.Component;
 public final class SpeedScreen extends ValueSettingsScreen {
 	private boolean sent;
 
-	public SpeedScreen(int target) {
-		super(BlockPos.ZERO, board(target), new ValueSettings(1, 16), picked -> {}, 0);
+	/** @param motor whether this is the creative motor of the power puzzle rather than the speed controller */
+	public SpeedScreen(int target, boolean motor) {
+		super(BlockPos.ZERO, board(target, motor), new ValueSettings(1, 16), picked -> {}, 0);
 	}
 
-	private static ValueSettingsBoard board(int target) {
+	private static ValueSettingsBoard board(int target, boolean motor) {
 		List<Component> rows = List.of(Component.literal("⟳").withStyle(ChatFormatting.BOLD),
 			Component.literal("⟲").withStyle(ChatFormatting.BOLD));
 		ValueSettingsFormatter formatter = new ValueSettingsFormatter(settings -> Component.literal(
 			Math.max(1, Math.abs(settings.value())) + (settings.row() == 0 ? "⟳" : "⟲"))
 			.withStyle(ChatFormatting.BOLD));
-		return new ValueSettingsBoard(Component.translatable("wrenchpuzzle.speed.target_title", target),
+		return new ValueSettingsBoard(Component.translatable(motor ? "wrenchpuzzle.speed.motor_title" : "wrenchpuzzle.speed.target_title", target),
 			SpeedSession.MAX_RPM, 32, rows, formatter);
+	}
+
+	/** Without the shift and wheel option the bar follows the mouse one RPM at a time and nothing snaps. */
+	@Override
+	public ValueSettings getClosestCoordinate(int mouseX, int mouseY) {
+		if (Config.SNAP_AND_WHEEL.get())
+			return super.getClosestCoordinate(mouseX, mouseY);
+		int row = 0;
+		double bestDiff = Double.MAX_VALUE;
+		for (int r = 0; r < 2; r++) {
+			double diff = Math.abs(getCoordinateOfValue(r, 0).y - mouseY);
+			if (diff < bestDiff) {
+				bestDiff = diff;
+				row = r;
+			}
+		}
+		int column = 0;
+		bestDiff = Double.MAX_VALUE;
+		for (int c = 0; c <= SpeedSession.MAX_RPM; c++) {
+			double diff = Math.abs(getCoordinateOfValue(row, c).x - mouseX);
+			if (diff < bestDiff) {
+				bestDiff = diff;
+				column = c;
+			}
+		}
+		return new ValueSettings(row, column);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+		return Config.SNAP_AND_WHEEL.get() && super.mouseScrolled(mouseX, mouseY, delta);
 	}
 
 	@Override

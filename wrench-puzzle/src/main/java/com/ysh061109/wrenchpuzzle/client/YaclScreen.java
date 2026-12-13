@@ -40,6 +40,11 @@ public final class YaclScreen {
 			.option(slider("weight_pipes", 1, 0, 20, "%s", Config.WEIGHT_PIPES::get, Config.WEIGHT_PIPES::set))
 			.option(slider("weight_demolish", 1, 0, 20, "%s", Config.WEIGHT_DEMOLISH::get, Config.WEIGHT_DEMOLISH::set))
 			.option(slider("weight_speed", 1, 0, 20, "%s", Config.WEIGHT_SPEED::get, Config.WEIGHT_SPEED::set))
+			.option(toggle("snap", false, Config.SNAP_AND_WHEEL::get, Config.SNAP_AND_WHEEL::set))
+			.option(slider("tolerance_small", 0, 0, 40, "%s RPM", Config.TOLERANCE_SMALL::get, Config.TOLERANCE_SMALL::set))
+			.option(slider("tolerance_medium", 0, 0, 40, "%s RPM", Config.TOLERANCE_MEDIUM::get,
+				Config.TOLERANCE_MEDIUM::set))
+			.option(slider("tolerance_large", 0, 0, 40, "%s RPM", Config.TOLERANCE_LARGE::get, Config.TOLERANCE_LARGE::set))
 			.option(slider("flight_scale", 100, 20, 300, "%s%%", Config.FLIGHT_SCALE_PERCENT::get,
 				Config.FLIGHT_SCALE_PERCENT::set))
 			.build();
