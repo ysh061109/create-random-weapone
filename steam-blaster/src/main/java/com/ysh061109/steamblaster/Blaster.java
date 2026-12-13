@@ -345,7 +345,7 @@ public final class Blaster {
 		run.parts[slot] = part;
 		if (kind == ENGINE) { // its powered shaft stands two blocks further out
 			Cell c = CELLS[slot];
-			run.shafts[slot] = block(run, new Cell(c.x, c.y, c.z + 2), "create:shaft", Map.of("axis", "z"), S);
+			run.shafts[slot] = block(run, new Cell(c.x, c.y, c.z + 2), "create:powered_shaft", Map.of("axis", "z"), S);
 		}
 		play(run.player, run.streak >= 3 ? Sounds.COMBO.get() : Sounds.BUILD.get(),
 			0.85f + 0.06f * run.builtCount());
