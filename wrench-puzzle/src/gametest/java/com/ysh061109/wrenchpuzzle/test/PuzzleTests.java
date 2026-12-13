@@ -187,7 +187,7 @@ public class PuzzleTests {
 		}
 	}
 
-	@GameTest(template = "empty")
+	@GameTest(template = "empty", batch = "attack")
 	public static void demolishNeedsTheSneakingWrench(GameTestHelper helper) {
 		Player player = engineer(helper);
 		check(helper, Puzzles.start(player, PuzzleType.DEMOLISH, Size.MEDIUM), "did not start");
