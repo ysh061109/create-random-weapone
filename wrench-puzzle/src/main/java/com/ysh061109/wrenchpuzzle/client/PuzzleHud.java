@@ -45,7 +45,7 @@ public final class PuzzleHud {
 		boolean panel = packet.type() == PuzzleType.SPEED.ordinal() || packet.type() == PuzzleType.PIPES.ordinal();
 		if (packet.phase() == StatePacket.RUNNING && panel && (packet.grabbed() & 1) == 1 && !wasGrabbed
 			&& mc.screen == null) // the value panel, while the controller or the motor is held
-			mc.setScreen(new SpeedScreen(packet.target(), packet.type() == PuzzleType.PIPES.ordinal()));
+			mc.setScreen(new SpeedScreen(packet.target(), packet.direction(), packet.type() == PuzzleType.PIPES.ordinal()));
 		else if ((packet.phase() != StatePacket.RUNNING || (packet.grabbed() & 1) == 0)
 			&& mc.screen instanceof SpeedScreen)
 			mc.setScreen(null);
@@ -77,9 +77,10 @@ public final class PuzzleHud {
 		if (cooldown > 0)
 			cooldown--;
 		if (state != null) {
-			if (running() && (state.grabbed() & 2) == 0) // the clock waits while the motor is being set
-				timeLeft = Math.max(0, timeLeft - 1);
-			else if (++shownFor > RESULT_TICKS)
+			if (running()) {
+				if ((state.grabbed() & 2) == 0) // the clock waits while the motor is being set
+					timeLeft = Math.max(0, timeLeft - 1);
+			} else if (++shownFor > RESULT_TICKS)
 				state = null;
 		}
 		if (pressed && !mc.options.keyUse.isDown())
@@ -144,13 +145,18 @@ public final class PuzzleHud {
 		g.fill(cx - 104, 59, cx - 104 + Math.round(208 * left), 63, left > 0.3f ? 0xFF40D060 : 0xFFFF4040);
 
 		if (type == PuzzleType.PIPES && (state.grabbed() & 2) != 0) {
-			g.drawCenteredString(font, Component.translatable("wrenchpuzzle.pipes.setup", state.target()), cx,
+			g.drawCenteredString(font, Component.translatable("wrenchpuzzle.pipes.setup", state.target(), direction(state.direction())), cx,
 				height - 70, 0xFFFFD030);
 		}
 		if (type == PuzzleType.SPEED) {
 			g.drawCenteredString(font, Component.translatable("wrenchpuzzle.speed.target", state.target(),
-				state.round() + 1, state.rounds()), cx, height - 70, 0xFFFFFFFF);
+				direction(state.direction()), state.round() + 1, state.rounds()), cx, height - 70, 0xFFFFFFFF);
 		}
+	}
+
+	/** "Clockwise" or "counter-clockwise", with its arrow. */
+	private static Component direction(int row) {
+		return Component.translatable(row == 0 ? "wrenchpuzzle.dir.cw" : "wrenchpuzzle.dir.ccw");
 	}
 
 	/** Next to the hotbar, like the roulette's timer: the wrench, the seconds and how far along it is. */

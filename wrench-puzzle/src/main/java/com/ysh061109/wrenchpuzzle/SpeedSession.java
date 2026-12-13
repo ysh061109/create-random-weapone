@@ -12,7 +12,7 @@ public final class SpeedSession extends Session {
 	private static final float SIZE = 0.6f, COG = 0.5f, REACH = 0.45f;
 
 	private int done;
-	private int target;
+	private int target, direction;
 	/** Game time at which the controller was grabbed, or -1. */
 	private long grabbed = -1;
 	private final Ghost controller;
@@ -34,7 +34,13 @@ public final class SpeedSession extends Session {
 	public static final int MAX_RPM = 256;
 
 	private int newTarget(RandomSource random) {
+		direction = random.nextInt(2);
 		return 24 + random.nextInt(MAX_RPM - 23);
+	}
+
+	@Override
+	public int direction() {
+		return direction;
 	}
 
 	@Override
@@ -51,7 +57,7 @@ public final class SpeedSession extends Session {
 	public void tick() {
 		if (ticksLeft % 2 != 0)
 			return;
-		angle += 0.25f;
+		angle += direction == 0 ? 0.25f : -0.25f;
 		for (int i = 0; i < cogs.length; i++)
 			cogs[i].move(new Vector3f(), plane.rotation(0).rotateX((float) Math.PI / 2)
 				.rotateY(i == 0 ? angle : -angle), cube(COG), 2);
@@ -68,13 +74,13 @@ public final class SpeedSession extends Session {
 
 	/** The speed picked on the value screen; a negative value means the player backed out. */
 	@Override
-	public boolean release(int rpm) {
+	public boolean release(int rpm, int row) {
 		if (grabbed < 0 || done >= size.targets)
 			return false;
 		grabbed = -1;
 		if (rpm < 0)
 			return true;
-		if (Math.abs(Math.min(rpm, MAX_RPM) - target) <= size.tolerance()) {
+		if (row == direction && Math.abs(Math.min(rpm, MAX_RPM) - target) <= size.tolerance()) {
 			done++;
 			sound(Sounds.HIT_OK.get(), 0.9f + 0.12f * done);
 			Particles.burst(level, Particles.SPARK.get(), plane.center(), 10, 0.2, 0.2);

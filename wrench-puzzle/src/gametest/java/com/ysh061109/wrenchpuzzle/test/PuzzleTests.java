@@ -103,9 +103,14 @@ public class PuzzleTests {
 		check(helper, session.grabbed(), "the motor was not grabbed");
 		Puzzles.release(player, 63); // off by one: exact is the default
 		check(helper, session.waiting() && !session.grabbed() && Puzzles.session(player) != null, "wrong speed accepted");
+		Aim.click(player, u, v, false); // the right speed in the wrong direction is wrong too
+		Puzzles.release(player, 64, 1 - session.direction());
+		check(helper, session.waiting() && !session.grabbed(), "wrong direction accepted");
 		Aim.click(player, u, v, false); // and again: failing costs nothing
 		Puzzles.release(player, 64);
 		check(helper, !session.waiting(), "the right speed did not start the puzzle");
+		Aim.click(player, u, v, false); // once set, the motor cannot be set again
+		check(helper, !session.grabbed(), "the motor was grabbed twice");
 		for (int i = 0; i < 20; i++)
 			Puzzles.tick(player);
 		check(helper, session.ticksLeft < left, "the clock did not start");

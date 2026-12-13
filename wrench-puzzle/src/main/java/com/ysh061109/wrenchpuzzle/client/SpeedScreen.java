@@ -23,17 +23,18 @@ public final class SpeedScreen extends ValueSettingsScreen {
 	private boolean sent;
 
 	/** @param motor whether this is the creative motor of the power puzzle rather than the speed controller */
-	public SpeedScreen(int target, boolean motor) {
-		super(BlockPos.ZERO, board(target, motor), new ValueSettings(1, 16), picked -> {}, 0);
+	public SpeedScreen(int target, int direction, boolean motor) {
+		super(BlockPos.ZERO, board(target, direction, motor), new ValueSettings(1, 16), picked -> {}, 0);
 	}
 
-	private static ValueSettingsBoard board(int target, boolean motor) {
+	private static ValueSettingsBoard board(int target, int direction, boolean motor) {
 		List<Component> rows = List.of(Component.literal("⟳").withStyle(ChatFormatting.BOLD),
 			Component.literal("⟲").withStyle(ChatFormatting.BOLD));
 		ValueSettingsFormatter formatter = new ValueSettingsFormatter(settings -> Component.literal(
 			Math.max(1, Math.abs(settings.value())) + (settings.row() == 0 ? "⟳" : "⟲"))
 			.withStyle(ChatFormatting.BOLD));
-		return new ValueSettingsBoard(Component.translatable(motor ? "wrenchpuzzle.speed.motor_title" : "wrenchpuzzle.speed.target_title", target),
+		return new ValueSettingsBoard(Component.translatable(motor ? "wrenchpuzzle.speed.motor_title" : "wrenchpuzzle.speed.target_title", target,
+				Component.translatable(direction == 0 ? "wrenchpuzzle.dir.cw" : "wrenchpuzzle.dir.ccw")),
 			SpeedSession.MAX_RPM, 32, rows, formatter);
 	}
 
@@ -71,7 +72,8 @@ public final class SpeedScreen extends ValueSettingsScreen {
 	@Override
 	protected void saveAndClose(double mouseX, double mouseY) {
 		sent = true;
-		Network.sendToServer(new Network.Release(Math.max(1, getClosestCoordinate((int) mouseX, (int) mouseY).value())));
+		ValueSettings picked = getClosestCoordinate((int) mouseX, (int) mouseY);
+		Network.sendToServer(new Network.Release(Math.max(1, picked.value()), picked.row()));
 		onClose();
 	}
 
@@ -79,7 +81,7 @@ public final class SpeedScreen extends ValueSettingsScreen {
 	public void onClose() {
 		if (!sent) { // backing out costs nothing
 			sent = true;
-			Network.sendToServer(new Network.Release(-1));
+			Network.sendToServer(new Network.Release(-1, 0));
 		}
 		super.onClose();
 	}

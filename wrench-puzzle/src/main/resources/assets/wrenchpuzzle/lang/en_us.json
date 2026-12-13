@@ -5,7 +5,7 @@
   "wrenchpuzzle.demolish.how": "Sneak + right click every machine",
   "wrenchpuzzle.speed": "Match the speed",
   "wrenchpuzzle.speed.how": "Hold the controller and set the target RPM on the panel",
-  "wrenchpuzzle.speed.target": "Target %s RPM  (%s/%s)",
+  "wrenchpuzzle.speed.target": "Goal %s RPM · %s (%s/%s)",
   "wrenchpuzzle.hits": "Hits %s/%s",
   "wrenchpuzzle.time": "%ss",
   "wrenchpuzzle.success": "Built! Fire!",
@@ -53,7 +53,7 @@
   "wrenchpuzzle.speed.screen": "Rotation Speed",
   "wrenchpuzzle.speed.label": "Rotation Speed",
   "wrenchpuzzle.speed.rpm": "%s RPM",
-  "wrenchpuzzle.speed.target_title": "Target Speed (RPM) · goal %s",
+  "wrenchpuzzle.speed.target_title": "Target Speed (RPM) · goal %s · %s",
   "wrenchpuzzle.speed.tip": "Move the mouse, release use to confirm - Shift: steps of 16 - Wheel: 1 - Esc: cancel",
   "wrenchpuzzle.config.category.puzzles": "Puzzle choice",
   "wrenchpuzzle.config.mode": "Puzzle that appears",
@@ -70,8 +70,8 @@
   "wrenchpuzzle.config.weight_speed.desc": "Weight in Random mode. 0 = never.",
   "wrenchpuzzle.config.flight_scale": "Flying part size",
   "wrenchpuzzle.config.flight_scale.desc": "Size of the parts in flight. 100% is the same size as in the puzzle.",
-  "wrenchpuzzle.pipes.setup": "Right-click the motor and set %s RPM (clock paused)",
-  "wrenchpuzzle.speed.motor_title": "Generated Speed (RPM) · goal %s",
+  "wrenchpuzzle.pipes.setup": "Right-click the motor: %s RPM, %s (clock paused)",
+  "wrenchpuzzle.speed.motor_title": "Generated Speed (RPM) · goal %s · %s",
   "wrenchpuzzle.config.snap": "Shift and wheel on the RPM panel",
   "wrenchpuzzle.config.snap.desc": "Shift jumps by 32 and the wheel nudges by one on the speed panel. Off by default.",
   "wrenchpuzzle.config.tolerance_small": "RPM tolerance: small",
@@ -79,5 +79,7 @@
   "wrenchpuzzle.config.tolerance_medium": "RPM tolerance: medium",
   "wrenchpuzzle.config.tolerance_medium.desc": "How far off the target RPM still counts. 0 means exact.",
   "wrenchpuzzle.config.tolerance_large": "RPM tolerance: large",
-  "wrenchpuzzle.config.tolerance_large.desc": "How far off the target RPM still counts. 0 means exact."
+  "wrenchpuzzle.config.tolerance_large.desc": "How far off the target RPM still counts. 0 means exact.",
+  "wrenchpuzzle.dir.cw": "clockwise ⟳",
+  "wrenchpuzzle.dir.ccw": "counter-clockwise ⟲"
 }

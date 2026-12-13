@@ -20,10 +20,13 @@ public final class PipeSession extends Session {
 	/** The creative motor has to be set to the size's speed before the clock starts. */
 	private boolean waiting = true, grabbed;
 	private int rpm;
+	/** 0 clockwise, 1 counter-clockwise. */
+	private final int direction;
 	private float spin;
 
 	public PipeSession(Player player, Size size, Plane plane) {
 		super(player, size, plane, PuzzleType.PIPES);
+		direction = player.getRandom().nextInt(2);
 		pipes = Pipes.generate(size.grid, player.getRandom());
 		cell = size.grid == 5 ? 0.4f : size.grid == 4 ? 0.45f : 0.52f;
 		pieces = new Ghost[pipes.size * pipes.size][];
@@ -77,12 +80,24 @@ public final class PipeSession extends Session {
 			parts.add(new Part("create:shaft", new Vector3f(), plane.rotation(turns + 1).rotateY(angle), cube(cell)));
 			return parts;
 		}
-		parts.add(new Part("create:gearbox", new Vector3f(), plane.rotation(0), cube(cell * 0.62f)));
+		// A gearbox whose axis points at the player, so that its four holes are the four sides of the sheet: the
+		// "vertical gearbox", which is what joins an up-down shaft to a side-to-side one.
+		float box = cell * 0.62f;
+		parts.add(new Part("block:create:gearbox[axis=z]", new Vector3f(), plane.rotation(0), cube(box)));
+		boolean[] joined = new boolean[4];
 		for (int side : new int[] {Pipes.UP, Pipes.RIGHT}) {
 			int to = (side + turns) % 4;
+			joined[to] = true;
 			Vector3f offset = plane.rotation(to).transform(new Vector3f(0, cell * 0.4f, 0));
 			parts.add(new Part("create:shaft", offset, plane.rotation(to).rotateY(angle),
 				new Vector3f(cell, cell * 0.3f, cell)));
+		}
+		for (int to = 0; to < 4; to++) { // no hole where no shaft comes out: a plate of casing closes it
+			if (joined[to])
+				continue;
+			Vector3f offset = plane.rotation(to).transform(new Vector3f(0, box * 0.5f + cell * 0.004f, 0));
+			parts.add(new Part("block:create:andesite_casing", offset, plane.rotation(to),
+				new Vector3f(box * 0.78f, cell * 0.02f, box * 0.78f)));
 		}
 		return parts;
 	}
@@ -124,13 +139,13 @@ public final class PipeSession extends Session {
 
 	/** The speed picked on the motor's panel; a negative value means the player backed out. */
 	@Override
-	public boolean release(int picked) {
+	public boolean release(int picked, int row) {
 		if (!waiting || !grabbed)
 			return false;
 		grabbed = false;
 		if (picked < 0)
 			return true;
-		if (Math.abs(Math.min(picked, SpeedSession.MAX_RPM) - size.motorRpm()) <= size.tolerance()) {
+		if (row == direction && Math.abs(Math.min(picked, SpeedSession.MAX_RPM) - size.motorRpm()) <= size.tolerance()) {
 			waiting = false; // the clock starts, and what is connected turns at this speed
 			rpm = size.motorRpm();
 			sound(Sounds.HIT_OK.get(), 1.1f);
@@ -142,6 +157,11 @@ public final class PipeSession extends Session {
 			Particles.burst(level, Particles.SMOKE.get(), plane.at(u(-1), v(pipes.startRow)), 5, 0.2, 0.02);
 		}
 		return true;
+	}
+
+	@Override
+	public int direction() {
+		return direction;
 	}
 
 	@Override
@@ -163,7 +183,7 @@ public final class PipeSession extends Session {
 	public void tick() {
 		if (waiting || ticksLeft % 2 != 0)
 			return;
-		spin += rpm * 0.6f * (float) Math.PI / 180f; // degrees per two ticks at this many revolutions per minute
+		spin += (direction == 0 ? 1 : -1) * rpm * 0.6f * (float) Math.PI / 180f; // degrees per two ticks at this many revolutions per minute
 		List<Integer> powered = pipes.powered();
 		for (int i : powered) {
 			List<Part> parts = parts(i);

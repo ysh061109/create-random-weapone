@@ -5,7 +5,7 @@
   "wrenchpuzzle.demolish.how": "Shift+우클릭으로 전부 부수기",
   "wrenchpuzzle.speed": "회전 속도 맞추기",
   "wrenchpuzzle.speed.how": "제어기를 꾹 눌러 나온 화면에서 목표 RPM을 맞춰 놓기",
-  "wrenchpuzzle.speed.target": "목표 %s RPM  (%s/%s)",
+  "wrenchpuzzle.speed.target": "목표 %s RPM · %s (%s/%s)",
   "wrenchpuzzle.hits": "방해 %s/%s",
   "wrenchpuzzle.time": "%s초",
   "wrenchpuzzle.success": "조립 완료! 발사!",
@@ -53,7 +53,7 @@
   "wrenchpuzzle.speed.screen": "회전 속도",
   "wrenchpuzzle.speed.label": "회전 속도",
   "wrenchpuzzle.speed.rpm": "%s RPM",
-  "wrenchpuzzle.speed.target_title": "대상 속도 (RPM) · 목표 %s",
+  "wrenchpuzzle.speed.target_title": "대상 속도 (RPM) · 목표 %s · %s",
   "wrenchpuzzle.speed.tip": "마우스로 값을 고르고 우클릭을 놓아 확정 · Shift: 16 단위 · 휠: 1씩 · Esc: 취소",
   "wrenchpuzzle.config.category.puzzles": "퍼즐 선택",
   "wrenchpuzzle.config.mode": "나오는 퍼즐",
@@ -70,8 +70,8 @@
   "wrenchpuzzle.config.weight_speed.desc": "랜덤일 때의 가중치입니다. 0이면 나오지 않습니다.",
   "wrenchpuzzle.config.flight_scale": "날아가는 부품 크기",
   "wrenchpuzzle.config.flight_scale.desc": "완성한 부품이 날아갈 때의 크기입니다. 100%는 퍼즐 때와 같은 크기입니다.",
-  "wrenchpuzzle.pipes.setup": "모터를 우클릭해 %s RPM으로 맞추세요 (시간 정지)",
-  "wrenchpuzzle.speed.motor_title": "발전 속도 (RPM) · 목표 %s",
+  "wrenchpuzzle.pipes.setup": "모터를 우클릭해 %s RPM · %s 으로 맞추세요 (시간 정지)",
+  "wrenchpuzzle.speed.motor_title": "발전 속도 (RPM) · 목표 %s · %s",
   "wrenchpuzzle.config.snap": "Shift·휠로 RPM 조절",
   "wrenchpuzzle.config.snap.desc": "켜면 속도 화면에서 Shift로 32 단위 이동, 마우스 휠로 1씩 조절할 수 있습니다. 기본은 꺼짐입니다.",
   "wrenchpuzzle.config.tolerance_small": "RPM 허용치: 작게",
@@ -79,5 +79,7 @@
   "wrenchpuzzle.config.tolerance_medium": "RPM 허용치: 보통",
   "wrenchpuzzle.config.tolerance_medium.desc": "목표 RPM에서 이만큼 벗어나도 성공으로 칩니다. 0이면 정확히 맞춰야 합니다.",
   "wrenchpuzzle.config.tolerance_large": "RPM 허용치: 크게",
-  "wrenchpuzzle.config.tolerance_large.desc": "목표 RPM에서 이만큼 벗어나도 성공으로 칩니다. 0이면 정확히 맞춰야 합니다."
+  "wrenchpuzzle.config.tolerance_large.desc": "목표 RPM에서 이만큼 벗어나도 성공으로 칩니다. 0이면 정확히 맞춰야 합니다.",
+  "wrenchpuzzle.dir.cw": "시계 방향 ⟳",
+  "wrenchpuzzle.dir.ccw": "반시계 방향 ⟲"
 }

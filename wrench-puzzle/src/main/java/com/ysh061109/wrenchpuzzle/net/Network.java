@@ -20,7 +20,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-	private static final String VERSION = "3";
+	private static final String VERSION = "4";
 	private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
 		new ResourceLocation(WrenchPuzzle.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -28,7 +28,7 @@ public final class Network {
 	public record Click(float yRot, float xRot, boolean sneaking) {}
 
 	/** Client -> server: the use key went up again after this many ticks. */
-	public record Release(int heldTicks) {}
+	public record Release(int value, int row) {}
 
 	/** Server -> client: the virtual boxes of one player (none: they are gone). */
 	public record Solids(UUID owner, List<AABB> boxes) {}
@@ -47,10 +47,10 @@ public final class Network {
 			context.get().enqueueWork(() -> Puzzles.click(player, p.yRot, p.xRot, p.sneaking));
 			context.get().setPacketHandled(true);
 		}, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-		CHANNEL.registerMessage(2, Release.class, (p, buffer) -> buffer.writeVarInt(p.heldTicks),
-			buffer -> new Release(buffer.readVarInt()), (p, context) -> {
+		CHANNEL.registerMessage(2, Release.class, (p, buffer) -> { buffer.writeVarInt(p.value); buffer.writeVarInt(p.row); },
+			buffer -> new Release(buffer.readVarInt(), buffer.readVarInt()), (p, context) -> {
 				ServerPlayer player = context.get().getSender();
-				context.get().enqueueWork(() -> Puzzles.release(player, p.heldTicks));
+				context.get().enqueueWork(() -> Puzzles.release(player, p.value, p.row));
 				context.get().setPacketHandled(true);
 			}, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 		CHANNEL.registerMessage(3, Solids.class, (Solids p, FriendlyByteBuf buffer) -> {

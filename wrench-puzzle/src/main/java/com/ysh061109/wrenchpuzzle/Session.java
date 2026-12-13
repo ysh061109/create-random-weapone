@@ -43,8 +43,13 @@ public abstract class Session {
 	public abstract boolean click(double u, double v, boolean sneaking);
 
 	/** The use key was let go; for the speed puzzle the number is the RPM that was picked. */
-	public boolean release(int heldTicks) {
+	public boolean release(int value, int row) {
 		return false;
+	}
+
+	/** Which way the power has to turn: 0 clockwise, 1 counter-clockwise. */
+	public int direction() {
+		return 0;
 	}
 
 	public abstract boolean solved();

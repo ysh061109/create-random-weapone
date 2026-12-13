@@ -169,9 +169,14 @@ public final class Puzzles {
 			changed(session);
 	}
 
-	public static void release(Player player, int heldTicks) {
+	public static void release(Player player, int value) {
 		Session session = session(player);
-		if (session != null && session.release(heldTicks))
+		release(player, value, session == null ? 0 : session.direction());
+	}
+
+	public static void release(Player player, int value, int row) {
+		Session session = session(player);
+		if (session != null && session.release(value, row))
 			changed(session);
 	}
 
@@ -252,7 +257,7 @@ public final class Puzzles {
 			Network.sendTo(player, new StatePacket(phase, session.type().ordinal(), session.size.ordinal(),
 				session.ticksLeft, session.ticksTotal, session.hits, Config.HITS_TO_DISTURB.get(), session.round(),
 				session.rounds(), session.target(), session.size.tolerance(), (session.grabbed() ? 1 : 0) | (session.waiting() ? 2 : 0),
-				(int) cooldownTicks(player), streak(player)));
+				(int) cooldownTicks(player), streak(player), session.direction()));
 	}
 
 	private static void particles(Player player, ParticleOptions particle, int count, double speed) {

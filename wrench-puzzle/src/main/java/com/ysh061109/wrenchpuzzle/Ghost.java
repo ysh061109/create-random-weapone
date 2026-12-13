@@ -25,37 +25,66 @@ import net.minecraftforge.fml.common.Mod;
 public final class Ghost {
 	private static final String TAG = "wrenchpuzzle_ghost";
 
-	private final Display.ItemDisplay entity;
+	private final Display entity;
+	/** Block displays are drawn from their corner; item displays from their middle. */
+	private final boolean block;
 	private boolean flip;
 	private Vector3f centre = new Vector3f();
 	private float half;
 
-	private Ghost(Display.ItemDisplay entity) {
+	private Ghost(Display entity, boolean block) {
 		this.entity = entity;
+		this.block = block;
 	}
 
 	public static ItemStack item(String id) {
 		return new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation(id)));
 	}
 
+	/**
+	 * An item, or a real block when the name looks like {@code block:create:gearbox[axis=z]}; either way the position
+	 * is the middle of the thing.
+	 */
 	public static Ghost spawn(ServerLevel level, Vec3 pos, String item, Vector3f offset, Quaternionf rotation,
 		Vector3f scale) {
-		Display.ItemDisplay entity = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
+		boolean block = item.startsWith("block:");
+		Display entity = block ? new Display.BlockDisplay(EntityType.BLOCK_DISPLAY, level)
+			: new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
 		entity.setPos(pos);
 		entity.getPersistentData().putBoolean(TAG, true);
-		Ghost ghost = new Ghost(entity);
+		Ghost ghost = new Ghost(entity, block);
 		ghost.remember(offset, scale);
 		ghost.edit(tag -> {
-			tag.put("item", item(item).save(new CompoundTag()));
-			tag.putString("item_display", "none");
+			if (block)
+				tag.put("block_state", blockState(item.substring(6)));
+			else {
+				tag.put("item", item(item).save(new CompoundTag()));
+				tag.putString("item_display", "none");
+			}
 			CompoundTag light = new CompoundTag();
 			light.putInt("sky", 15);
 			light.putInt("block", 15);
 			tag.put("brightness", light);
-			tag.put("transformation", transformation(offset, rotation, scale));
+			tag.put("transformation", transformation(offset, rotation, scale, block));
 		});
 		level.addFreshEntity(entity);
 		return ghost;
+	}
+
+	/** {@code create:gearbox[axis=z]} as a block state tag. */
+	private static CompoundTag blockState(String text) {
+		CompoundTag state = new CompoundTag();
+		int open = text.indexOf('[');
+		state.putString("Name", open < 0 ? text : text.substring(0, open));
+		if (open >= 0) {
+			CompoundTag props = new CompoundTag();
+			for (String pair : text.substring(open + 1, text.length() - 1).split(",")) {
+				String[] kv = pair.split("=");
+				props.putString(kv[0], kv[1]);
+			}
+			state.put("Properties", props);
+		}
+		return state;
 	}
 
 	/** Glides to a new place and pose over the given number of ticks. */
@@ -63,7 +92,7 @@ public final class Ghost {
 		flip = !flip;
 		remember(offset, scale);
 		edit(tag -> {
-			tag.put("transformation", transformation(offset, rotation, scale));
+			tag.put("transformation", transformation(offset, rotation, scale, block));
 			tag.putInt("interpolation_duration", ticks);
 			tag.putInt("start_interpolation", flip ? -1 : 0); // a new value restarts the glide
 		});
@@ -96,7 +125,7 @@ public final class Ghost {
 		entity.discard();
 	}
 
-	public Display.ItemDisplay entity() {
+	public Display entity() {
 		return entity;
 	}
 
@@ -106,7 +135,9 @@ public final class Ghost {
 		entity.load(tag);
 	}
 
-	private static CompoundTag transformation(Vector3f offset, Quaternionf rotation, Vector3f scale) {
+	private static CompoundTag transformation(Vector3f offset, Quaternionf rotation, Vector3f scale, boolean block) {
+		if (block) // from the corner: shift by half the size, turned, so that the middle stays where it is
+			offset = new Vector3f(offset).sub(new Vector3f(scale).mul(0.5f).rotate(rotation));
 		CompoundTag tag = new CompoundTag();
 		tag.put("translation", floats(offset.x, offset.y, offset.z));
 		tag.put("left_rotation", floats(rotation.x, rotation.y, rotation.z, rotation.w));
