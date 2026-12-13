@@ -2,6 +2,7 @@ package com.ysh061109.wrenchpuzzle.test;
 
 import java.util.Arrays;
 
+import com.ysh061109.wrenchpuzzle.Config;
 import com.ysh061109.wrenchpuzzle.DemolishSession;
 import com.ysh061109.wrenchpuzzle.Flight;
 import com.ysh061109.wrenchpuzzle.PipeSession;
@@ -137,12 +138,53 @@ public class PuzzleTests {
 		check(helper, Puzzles.session(player) == null, "not solved");
 		check(helper, Puzzles.cooldownTicks(player) > 0, "no cooldown");
 		check(helper, !Puzzles.start(player), "started during the cooldown");
-		helper.runAfterDelay(30, () -> {
+		check(helper, Puzzles.charges(player) == 1, "the solve was not banked");
+		check(helper, cow.getHealth() == cow.getMaxHealth(), "the cow took damage before release");
+		check(helper, Puzzles.releaseBanked(player), "the banked attack did not release");
+		check(helper, Puzzles.charges(player) == 0, "the charge was not consumed");
+		int wait = Config.RELEASE_DELAY_TICKS.get() + 10;
+		helper.runAfterDelay(wait, () -> {
 			check(helper, cow.getHealth() <= cow.getMaxHealth() - 7, "cow health " + cow.getHealth());
 			check(helper, Flight.inFlight() == 0, "still flying");
 			check(helper, displays(helper, player) == 0, "parts left behind");
 			helper.succeed();
 		});
+	}
+
+	@GameTest(template = "empty", batch = "attack")
+	public static void bankedChargesRespectTheCapAndDelay(GameTestHelper helper) {
+		Config.CHARGE_CAP.set(2);
+		try {
+			Player player = engineer(helper);
+			check(helper, !Puzzles.releaseBanked(player), "released with nothing banked");
+			for (int i = 0; i < 3; i++) {
+				check(helper, Puzzles.start(player, PuzzleType.DEMOLISH, Size.SMALL), "did not start " + i);
+				DemolishSession session = (DemolishSession) Puzzles.session(player);
+				for (var machine : session.machines)
+					Aim.click(player, machine.u, machine.v, true);
+				check(helper, Puzzles.session(player) == null, "not solved " + i);
+				Puzzles.resetCooldown(player);
+			}
+			check(helper, Puzzles.charges(player) == 2, "cap not enforced: " + Puzzles.charges(player));
+			var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 2, 6));
+			check(helper, Puzzles.releaseBanked(player), "did not begin a release");
+			check(helper, Puzzles.charges(player) == 1, "charge not popped on release");
+			int delay = Config.RELEASE_DELAY_TICKS.get();
+			helper.runAfterDelay(Math.max(0, delay - 2), () -> {
+				check(helper, cow.getHealth() == cow.getMaxHealth(), "fired before the delay elapsed");
+				helper.runAfterDelay(10, () -> {
+					check(helper, cow.getHealth() < cow.getMaxHealth(), "did not fire after the delay");
+					check(helper, Puzzles.releaseBanked(player), "did not release the last charge");
+					helper.runAfterDelay(delay + 10, () -> {
+						check(helper, Puzzles.charges(player) == 0, "a charge remained");
+						check(helper, !Puzzles.releaseBanked(player), "released with nothing left");
+						helper.succeed();
+					});
+				});
+			});
+		} finally {
+			Config.CHARGE_CAP.set(0);
+		}
 	}
 
 	@GameTest(template = "empty")
@@ -160,8 +202,12 @@ public class PuzzleTests {
 		check(helper, first.standing(), "did not come back");
 		for (var machine : session.machines)
 			Aim.click(player, machine.u, machine.v, true);
-		check(helper, Puzzles.session(player) == null && Flight.inFlight() > 0, "not launched");
-		helper.succeed();
+		check(helper, Puzzles.session(player) == null && Puzzles.charges(player) == 1, "not banked");
+		check(helper, Puzzles.releaseBanked(player), "did not release");
+		helper.runAfterDelay(Config.RELEASE_DELAY_TICKS.get() + 10, () -> {
+			check(helper, Flight.inFlight() > 0, "not launched");
+			helper.succeed();
+		});
 	}
 
 	@GameTest(template = "empty")

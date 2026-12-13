@@ -15,7 +15,8 @@ public final class Sounds {
 	public static final RegistryObject<SoundEvent> START = sound("start"), TURN = sound("turn"), LINK = sound("link"),
 		GRAB = sound("grab"), HIT_OK = sound("hit_ok"), HIT_BAD = sound("hit_bad"), SMASH = sound("smash"),
 		WARN = sound("warn"), SHAKE = sound("shake"), SUCCESS = sound("success"), FAIL = sound("fail"),
-		LAUNCH = sound("launch"), WHOOSH = sound("whoosh"), IMPACT = sound("impact");
+		LAUNCH = sound("launch"), WHOOSH = sound("whoosh"), IMPACT = sound("impact"), BANK = sound("bank"),
+		CHARGE = sound("charge");
 
 	private Sounds() {}
 

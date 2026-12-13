@@ -6,6 +6,7 @@ import com.ysh061109.wrenchpuzzle.Ghost;
 import com.ysh061109.wrenchpuzzle.PuzzleType;
 import com.ysh061109.wrenchpuzzle.Puzzles;
 import com.ysh061109.wrenchpuzzle.WrenchPuzzle;
+import com.ysh061109.wrenchpuzzle.net.ChargesPacket;
 import com.ysh061109.wrenchpuzzle.net.Network;
 import com.ysh061109.wrenchpuzzle.net.StatePacket;
 
@@ -30,6 +31,14 @@ public final class PuzzleHud {
 	private static StatePacket state;
 	private static int timeLeft, shownFor, cooldown, cooldownTotal;
 	private static boolean pressed;
+	private static int bankedCount, bankedCap, pendingTicksLeft, pendingTotalTicks;
+
+	public static void updateCharges(ChargesPacket packet) {
+		bankedCount = packet.count();
+		bankedCap = packet.cap();
+		pendingTicksLeft = packet.pendingTicksLeft();
+		pendingTotalTicks = packet.pendingTotalTicks();
+	}
 
 	private static boolean running() {
 		return state != null && state.phase() == StatePacket.RUNNING;
@@ -92,6 +101,8 @@ public final class PuzzleHud {
 		state = null;
 		cooldown = 0;
 		pressed = false;
+		bankedCount = 0;
+		pendingTicksLeft = 0;
 	}
 
 	@Mod.EventBusSubscriber(modid = WrenchPuzzle.ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -111,6 +122,10 @@ public final class PuzzleHud {
 			return;
 		Font font = mc.font;
 		int cx = width / 2;
+		if (pendingTicksLeft > 0)
+			releaseWidget(g, font, cx, height);
+		if (bankedCount > 0)
+			bankedWidget(g, font, width, height);
 		if (state == null) {
 			if (cooldown > 0 && Puzzles.isWrench(mc.player.getMainHandItem()))
 				cooldownWidget(g, font, width, height);
@@ -157,6 +172,24 @@ public final class PuzzleHud {
 	/** "Clockwise" or "counter-clockwise", with its arrow. */
 	private static Component direction(int row) {
 		return Component.translatable(row == 0 ? "wrenchpuzzle.dir.cw" : "wrenchpuzzle.dir.ccw");
+	}
+
+	/** How many solved puzzles are waiting to be released, next to the hotbar on the other side from the cooldown. */
+	private static void bankedWidget(GuiGraphics g, Font font, int width, int height) {
+		int x = width / 2 + 106, y = height - 21;
+		g.fill(x, y, x + 40, y + 20, 0x90000000);
+		g.renderItem(Ghost.item("create:gearbox"), x + 2, y + 1);
+		String cap = bankedCap > 0 ? String.valueOf(bankedCap) : "∞"; // unlimited
+		g.drawString(font, bankedCount + "/" + cap, x + 21, y + 7, 0xFF60D0FF);
+	}
+
+	/** The wind-up before a banked attack launches: loud and visible, so it can be dodged. */
+	private static void releaseWidget(GuiGraphics g, Font font, int cx, int height) {
+		int y = height / 2 - 40;
+		big(g, Component.translatable("wrenchpuzzle.releasing"), cx, y, 1.3f, 0xFFFF9030);
+		float left = pendingTicksLeft / (float) Math.max(1, pendingTotalTicks);
+		g.fill(cx - 60, y + 14, cx + 60, y + 18, 0xFF303038);
+		g.fill(cx - 60, y + 14, cx - 60 + Math.round(120 * (1 - left)), y + 18, 0xFFFF9030);
 	}
 
 	/** Next to the hotbar, like the roulette's timer: the wrench, the seconds and how far along it is. */

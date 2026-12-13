@@ -207,12 +207,33 @@ def impact():
     return out
 
 
+def bank():
+    """A puzzle is solved and locked away for later, instead of firing at once: muted, not a full fanfare."""
+    out = np.zeros(int(SR * 0.55))
+    add(out, 0, bell(784, 0.3, 0.09), 0.4)
+    add(out, 0.05, bell(987.8, 0.28, 0.08), 0.3)
+    add(out, 0.16, mix(tone(220, 0.12, 0.04), click(260) * 0.5), 0.4)  # a little latch clicking shut
+    return out
+
+
+def charge():
+    """The wind-up before a banked attack launches: a rising hum, loud enough to warn and dodge."""
+    out = np.zeros(int(SR * 0.7))
+    x = t(0.68)
+    rise = sweep_tone(90, 420, 0.68, 1.4)
+    add(out, 0, rise * np.minimum(x / 0.1, 1) * (0.3 + 0.7 * (x / 0.68) ** 1.5), 0.55)
+    add(out, 0, sweep_noise(0.68, 50, 4) * (x / 0.68) ** 1.2, 0.3)
+    add(out, 0.6, click(500), 0.4)
+    return out
+
+
 SOUNDS = {"start": start, "turn": turn, "link": link, "grab": grab, "hit_ok": hit_ok, "hit_bad": hit_bad,
           "smash": smash, "warn": warn, "shake": shake, "success": success, "fail": fail, "launch": launch,
-          "whoosh": whoosh, "impact": impact}
+          "whoosh": whoosh, "impact": impact, "bank": bank, "charge": charge}
 SUBTITLES = {"start": "퍼즐 시작", "turn": "부품 회전", "link": "회전이 이어짐", "grab": "제어기를 붙잡음", "hit_ok": "속도가 맞음",
              "hit_bad": "속도가 어긋남", "smash": "기계 해체", "warn": "경고", "shake": "장치가 흐트러짐", "success": "조립 완료",
-             "fail": "조립 실패", "launch": "장치 발사", "whoosh": "장치가 날아감", "impact": "장치가 명중"}
+             "fail": "조립 실패", "launch": "장치 발사", "whoosh": "장치가 날아감", "impact": "장치가 명중",
+             "bank": "공격이 저장됨", "charge": "저장한 공격이 방출되는 중"}
 
 OUT.mkdir(parents=True, exist_ok=True)
 for old in OUT.glob("*.ogg"):

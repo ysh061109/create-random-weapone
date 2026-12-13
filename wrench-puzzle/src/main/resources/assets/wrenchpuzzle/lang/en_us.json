@@ -81,5 +81,14 @@
   "wrenchpuzzle.config.tolerance_large": "RPM tolerance: large",
   "wrenchpuzzle.config.tolerance_large.desc": "How far off the target RPM still counts. 0 means exact.",
   "wrenchpuzzle.dir.cw": "clockwise ⟳",
-  "wrenchpuzzle.dir.ccw": "counter-clockwise ⟲"
+  "wrenchpuzzle.dir.ccw": "counter-clockwise ⟲",
+  "wrenchpuzzle.subtitle.bank": "bank",
+  "wrenchpuzzle.subtitle.charge": "charge",
+  "wrenchpuzzle.banked": "Attack banked (%1$s/%2$s)",
+  "wrenchpuzzle.unlimited": "unlimited",
+  "wrenchpuzzle.releasing": "Releasing the banked attack...",
+  "wrenchpuzzle.config.charge_cap": "Storage capacity",
+  "wrenchpuzzle.config.charge_cap.desc": "The most attacks that can be banked at once. 0 means unlimited.",
+  "wrenchpuzzle.config.release_delay": "Release delay",
+  "wrenchpuzzle.config.release_delay.desc": "How long a banked attack takes to actually launch after you right-click to release it, so it can be seen and dodged."
 }

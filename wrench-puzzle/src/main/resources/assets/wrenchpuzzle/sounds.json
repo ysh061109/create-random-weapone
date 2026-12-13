@@ -82,5 +82,17 @@
     "sounds": [
       "wrenchpuzzle:impact"
     ]
+  },
+  "bank": {
+    "subtitle": "wrenchpuzzle.subtitle.bank",
+    "sounds": [
+      "wrenchpuzzle:bank"
+    ]
+  },
+  "charge": {
+    "subtitle": "wrenchpuzzle.subtitle.charge",
+    "sounds": [
+      "wrenchpuzzle:charge"
+    ]
   }
 }

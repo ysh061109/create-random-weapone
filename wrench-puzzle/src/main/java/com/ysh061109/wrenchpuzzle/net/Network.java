@@ -70,6 +70,8 @@ public final class Network {
 			context.get().enqueueWork(() -> VirtualSolids.set(p.owner, p.boxes));
 			context.get().setPacketHandled(true);
 		}, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+		CHANNEL.registerMessage(4, ChargesPacket.class, ChargesPacket::encode, ChargesPacket::decode,
+			ChargesPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 	}
 
 	/** Everyone in the dimension needs the boxes, to bump into them too. */

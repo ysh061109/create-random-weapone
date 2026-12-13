@@ -81,5 +81,14 @@
   "wrenchpuzzle.config.tolerance_large": "RPM 허용치: 크게",
   "wrenchpuzzle.config.tolerance_large.desc": "목표 RPM에서 이만큼 벗어나도 성공으로 칩니다. 0이면 정확히 맞춰야 합니다.",
   "wrenchpuzzle.dir.cw": "시계 방향 ⟳",
-  "wrenchpuzzle.dir.ccw": "반시계 방향 ⟲"
+  "wrenchpuzzle.dir.ccw": "반시계 방향 ⟲",
+  "wrenchpuzzle.subtitle.bank": "공격이 저장됨",
+  "wrenchpuzzle.subtitle.charge": "저장한 공격이 방출되는 중",
+  "wrenchpuzzle.banked": "공격 저장됨 (%1$s/%2$s)",
+  "wrenchpuzzle.unlimited": "무제한",
+  "wrenchpuzzle.releasing": "저장한 공격을 방출하는 중...",
+  "wrenchpuzzle.config.charge_cap": "저장 용량",
+  "wrenchpuzzle.config.charge_cap.desc": "한 번에 저장할 수 있는 최대 개수입니다. 0이면 무제한입니다.",
+  "wrenchpuzzle.config.release_delay": "방출 지연",
+  "wrenchpuzzle.config.release_delay.desc": "저장한 공격을 우클릭으로 방출할 때, 실제로 나가기까지 걸리는 시간입니다. 상대가 보고 피할 수 있습니다."
 }

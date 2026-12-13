@@ -1,10 +1,13 @@
 package com.ysh061109.wrenchpuzzle;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.ysh061109.wrenchpuzzle.net.ChargesPacket;
 import com.ysh061109.wrenchpuzzle.net.Network;
 import com.ysh061109.wrenchpuzzle.net.StatePacket;
 
@@ -37,6 +40,25 @@ public final class Puzzles {
 	private static final String SIZE_KEY = "WrenchPuzzleSize";
 	private static final Map<UUID, Session> SESSIONS = new HashMap<>();
 	private static final Map<UUID, Long> COOLDOWN_UNTIL = new HashMap<>();
+	/** Solved puzzles, banked instead of fired at once, oldest first. */
+	private static final Map<UUID, Deque<StoredCharge>> CHARGES = new HashMap<>();
+	/** A banked attack that is winding up to launch. */
+	private static final Map<UUID, Pending> PENDING = new HashMap<>();
+
+	/** A solved puzzle's contraption, kept for release whenever the player wants it. */
+	private record StoredCharge(double damage, List<Part> parts) {}
+
+	private static final class Pending {
+		final Player player;
+		final StoredCharge charge;
+		int ticksLeft;
+
+		Pending(Player player, StoredCharge charge, int ticksLeft) {
+			this.player = player;
+			this.charge = charge;
+			this.ticksLeft = ticksLeft;
+		}
+	}
 	/** Puzzles solved in a row; a failure starts it again. */
 	private static final Map<UUID, Integer> STREAKS = new HashMap<>();
 
@@ -195,8 +217,77 @@ public final class Puzzles {
 		end(session, StatePacket.SUCCESS, Config.COOLDOWN_SECONDS.get());
 		play(player, Sounds.SUCCESS.get(), 1f);
 		particles(player, Particles.SPARK.get(), 22, 0.25);
-		// straight ahead of where the puzzle floated, whichever way the player looks by now
-		Flight.launch(player, session.size.damage(), contraption, session.plane.center(), session.plane.forward());
+		bank(player, session.size.damage(), contraption);
+	}
+
+	/** Solving a puzzle no longer fires at once: it is banked, to release with a later right-click. */
+	private static void bank(Player player, double damage, List<Part> contraption) {
+		UUID id = player.getUUID();
+		Deque<StoredCharge> deque = CHARGES.computeIfAbsent(id, k -> new ArrayDeque<>());
+		int cap = Config.CHARGE_CAP.get();
+		if (cap > 0 && deque.size() >= cap)
+			deque.pollFirst(); // the oldest makes room for the new one
+		deque.addLast(new StoredCharge(damage, contraption));
+		play(player, Sounds.BANK.get(), 1f);
+		say(player, Component.translatable("wrenchpuzzle.banked", deque.size(),
+			cap > 0 ? String.valueOf(cap) : Component.translatable("wrenchpuzzle.unlimited")));
+		sendCharges(player);
+	}
+
+	public static int charges(Player player) {
+		Deque<StoredCharge> deque = CHARGES.get(player.getUUID());
+		return deque == null ? 0 : deque.size();
+	}
+
+	/** Right-click releases the oldest banked attack: it winds up for a moment, loud enough to dodge, then fires. */
+	public static boolean releaseBanked(Player player) {
+		UUID id = player.getUUID();
+		if (PENDING.containsKey(id))
+			return false;
+		Deque<StoredCharge> deque = CHARGES.get(id);
+		if (deque == null || deque.isEmpty())
+			return false;
+		StoredCharge charge = deque.pollFirst();
+		if (deque.isEmpty())
+			CHARGES.remove(id);
+		PENDING.put(id, new Pending(player, charge, Config.RELEASE_DELAY_TICKS.get()));
+		play(player, Sounds.CHARGE.get(), 1f);
+		particles(player, Particles.SPARK.get(), 14, 0.3);
+		say(player, Component.translatable("wrenchpuzzle.releasing"));
+		sendCharges(player);
+		return true;
+	}
+
+	/**
+	 * Counts every wind-up down and fires the ones that are done; driven by the world tick, like {@link Flight},
+	 * so it runs whether or not a puzzle is active and whatever kind of player is holding the charge.
+	 */
+	private static void tickAllPending() {
+		for (var it = PENDING.entrySet().iterator(); it.hasNext();) {
+			Pending pending = it.next().getValue();
+			Player player = pending.player;
+			if (!player.isAlive()) {
+				it.remove();
+				continue;
+			}
+			if (--pending.ticksLeft <= 0) {
+				it.remove();
+				Vec3 origin = player.getEyePosition();
+				Vec3 direction = Vec3.directionFromRotation(player.getXRot(), player.getYRot());
+				Flight.launch(player, pending.charge.damage(), pending.charge.parts(), origin, direction);
+			} else if (pending.ticksLeft % 3 == 0) {
+				particles(player, Particles.SPARK.get(), 2, 0.15); // visible while it winds up, so it can be dodged
+			}
+			sendCharges(player);
+		}
+	}
+
+	private static void sendCharges(Player player) {
+		if (!(player instanceof ServerPlayer serverPlayer))
+			return;
+		Pending pending = PENDING.get(player.getUUID());
+		Network.sendTo(serverPlayer, new ChargesPacket(charges(player), Config.CHARGE_CAP.get(),
+			pending == null ? 0 : Math.max(0, pending.ticksLeft), Config.RELEASE_DELAY_TICKS.get()));
 	}
 
 	public static void fail(Player player) {
@@ -289,6 +380,9 @@ public final class Puzzles {
 			say(player, Component.translatable("wrenchpuzzle.size", Component.translatable(
 				"wrenchpuzzle.size." + next.ordinal()), next.grid, (int) next.damage() / 2));
 			play(player, Sounds.GRAB.get(), 0.8f + 0.2f * next.ordinal());
+		} else if (charges(player) > 0 && session(player) == null) {
+			if (!releaseBanked(player))
+				return;
 		} else if (!start(player)) {
 			return;
 		}
@@ -326,12 +420,16 @@ public final class Puzzles {
 
 	@SubscribeEvent
 	public static void onServerTick(TickEvent.ServerTickEvent event) {
-		if (event.phase == TickEvent.Phase.END)
+		if (event.phase == TickEvent.Phase.END) {
 			Flight.tickAll();
+			tickAllPending();
+		}
 	}
 
 	@SubscribeEvent
 	public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+		CHARGES.remove(event.getEntity().getUUID());
+		PENDING.remove(event.getEntity().getUUID());
 		fail(event.getEntity());
 	}
 
@@ -341,6 +439,8 @@ public final class Puzzles {
 		SESSIONS.clear();
 		COOLDOWN_UNTIL.clear();
 		STREAKS.clear();
+		CHARGES.clear();
+		PENDING.clear();
 		Flight.clear();
 		VirtualSolids.clear();
 	}

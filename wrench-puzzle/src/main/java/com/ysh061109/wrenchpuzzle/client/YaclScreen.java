@@ -27,6 +27,9 @@ public final class YaclScreen {
 				Config.FAIL_COOLDOWN_SECONDS::set))
 			.option(slider("hits", 3, 1, 10, "%s번", Config.HITS_TO_DISTURB::get, Config.HITS_TO_DISTURB::set))
 			.option(toggle("ramp", false, Config.DIFFICULTY_RAMP::get, Config.DIFFICULTY_RAMP::set))
+			.option(slider("charge_cap", 0, 0, 200, "%s", Config.CHARGE_CAP::get, Config.CHARGE_CAP::set))
+			.option(slider("release_delay", 15, 0, 100, "%s틱", Config.RELEASE_DELAY_TICKS::get,
+				Config.RELEASE_DELAY_TICKS::set))
 			.build();
 		ConfigCategory puzzles = ConfigCategory.createBuilder()
 			.name(text("category.puzzles"))
