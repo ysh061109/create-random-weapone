@@ -13,7 +13,8 @@ public final class Sounds {
 
 	public static final RegistryObject<SoundEvent> LEVER = sound("lever"), TICK = sound("tick"),
 		STOP = sound("stop"), RISER = sound("riser"), WIN_SMALL = sound("win_small"),
-		WIN_BIG = sound("win_big"), JACKPOT = sound("jackpot"), COIN = sound("coin");
+		WIN_BIG = sound("win_big"), JACKPOT = sound("jackpot"), COIN = sound("coin"),
+		MAGNET_PULL = sound("magnet_pull"), MAGNET_SNAP = sound("magnet_snap");
 
 	private Sounds() {}
 

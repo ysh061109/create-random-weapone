@@ -49,5 +49,7 @@
   "randomweapon.config.respins": "최대 다시 돌리기",
   "randomweapon.config.respins.desc": "세 칸이 안 맞을 때 다시 돌리는 최대 횟수입니다. 0이면 항상 바로 일치합니다.",
   "randomweapon.hud.congrats": "축하합니다!",
-  "itemGroup.randomweapon": "랜덤 탄약 룰렛"
+  "itemGroup.randomweapon": "랜덤 탄약 룰렛",
+  "randomweapon.subtitle.magnet_pull": "자석이 탄약을 끌어당김",
+  "randomweapon.subtitle.magnet_snap": "탄약이 자석에 붙음"
 }

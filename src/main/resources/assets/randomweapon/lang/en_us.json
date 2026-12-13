@@ -49,5 +49,7 @@
   "randomweapon.config.respins": "Most respins",
   "randomweapon.config.respins.desc": "How often the reels may miss before they match. 0 always matches at once.",
   "randomweapon.hud.congrats": "CONGRATS!",
-  "itemGroup.randomweapon": "Random Ammo Roulette"
+  "itemGroup.randomweapon": "Random Ammo Roulette",
+  "randomweapon.subtitle.magnet_pull": "Magnet pulls ammo",
+  "randomweapon.subtitle.magnet_snap": "Ammo snaps onto the magnet"
 }

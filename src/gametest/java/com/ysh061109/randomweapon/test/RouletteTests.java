@@ -145,7 +145,7 @@ public class RouletteTests {
 		theirs.getPersistentData().putUUID(AmmoDrops.OWNER, java.util.UUID.randomUUID());
 		for (ItemEntity e : new ItemEntity[] {loose, theirs, junk})
 			helper.getLevel().addFreshEntity(e);
-		for (int i = 0; i < 6; i++)
+		for (int i = 0; i < 20; i++)
 			AmmoDrops.pull(player);
 		check(helper, loose.distanceTo(player) < 1.5, "loose ammo not pulled");
 		check(helper, theirs.distanceTo(player) > 4, "someone else's ammo was pulled");

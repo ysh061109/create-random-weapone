@@ -46,5 +46,17 @@
     "sounds": [
       "randomweapon:coin"
     ]
+  },
+  "magnet_pull": {
+    "subtitle": "randomweapon.subtitle.magnet_pull",
+    "sounds": [
+      "randomweapon:magnet_pull"
+    ]
+  },
+  "magnet_snap": {
+    "subtitle": "randomweapon.subtitle.magnet_snap",
+    "sounds": [
+      "randomweapon:magnet_snap"
+    ]
   }
 }
