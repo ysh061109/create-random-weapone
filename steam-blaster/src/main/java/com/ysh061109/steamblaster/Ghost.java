@@ -1,5 +1,7 @@
 package com.ysh061109.steamblaster;
 
+import java.util.Map;
+
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -25,10 +27,10 @@ import net.minecraftforge.fml.common.Mod;
 public final class Ghost {
 	private static final String TAG = "steamblaster_ghost";
 
-	private final Display.ItemDisplay entity;
+	private final Display.BlockDisplay entity;
 	private boolean flip;
 
-	private Ghost(Display.ItemDisplay entity) {
+	private Ghost(Display.BlockDisplay entity) {
 		this.entity = entity;
 	}
 
@@ -36,30 +38,40 @@ public final class Ghost {
 		return new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation(id)));
 	}
 
-	public static Ghost spawn(ServerLevel level, Vec3 pos, String item, Vector3f offset, Quaternionf rotation,
-		Vector3f scale) {
-		Display.ItemDisplay entity = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
+	/**
+	 * A real block, drawn at a position as a block display. The position is the centre of the block, and the scale
+	 * is its edge length, so that growing it keeps it where it is.
+	 */
+	public static Ghost spawn(ServerLevel level, Vec3 pos, String block, Map<String, String> props,
+		Quaternionf rotation, float scale) {
+		Display.BlockDisplay entity = new Display.BlockDisplay(EntityType.BLOCK_DISPLAY, level);
 		entity.setPos(pos);
 		entity.getPersistentData().putBoolean(TAG, true);
 		Ghost ghost = new Ghost(entity);
 		ghost.edit(tag -> {
-			tag.put("item", item(item).save(new CompoundTag()));
-			tag.putString("item_display", "none");
+			CompoundTag state = new CompoundTag();
+			state.putString("Name", block);
+			if (!props.isEmpty()) {
+				CompoundTag values = new CompoundTag();
+				props.forEach(values::putString);
+				state.put("Properties", values);
+			}
+			tag.put("block_state", state);
 			CompoundTag light = new CompoundTag();
 			light.putInt("sky", 15);
 			light.putInt("block", 15);
 			tag.put("brightness", light);
-			tag.put("transformation", transformation(offset, rotation, scale));
+			tag.put("transformation", transformation(rotation, scale));
 		});
 		level.addFreshEntity(entity);
 		return ghost;
 	}
 
 	/** Glides to a new place and pose over the given number of ticks. */
-	public void move(Vector3f offset, Quaternionf rotation, Vector3f scale, int ticks) {
+	public void move(Quaternionf rotation, float scale, int ticks) {
 		flip = !flip;
 		edit(tag -> {
-			tag.put("transformation", transformation(offset, rotation, scale));
+			tag.put("transformation", transformation(rotation, scale));
 			tag.putInt("interpolation_duration", ticks);
 			tag.putInt("start_interpolation", flip ? -1 : 0); // a new value restarts the glide
 		});
@@ -78,7 +90,7 @@ public final class Ghost {
 		entity.discard();
 	}
 
-	public Display.ItemDisplay entity() {
+	public Display.BlockDisplay entity() {
 		return entity;
 	}
 
@@ -88,11 +100,13 @@ public final class Ghost {
 		entity.load(tag);
 	}
 
-	private static CompoundTag transformation(Vector3f offset, Quaternionf rotation, Vector3f scale) {
+	private static CompoundTag transformation(Quaternionf rotation, float size) {
+		// the model is drawn from its corner: shift by half an edge, turned, so that the centre stays on the entity
+		Vector3f offset = new Vector3f(size * 0.5f).rotate(rotation).negate();
 		CompoundTag tag = new CompoundTag();
 		tag.put("translation", floats(offset.x, offset.y, offset.z));
 		tag.put("left_rotation", floats(rotation.x, rotation.y, rotation.z, rotation.w));
-		tag.put("scale", floats(scale.x, scale.y, scale.z));
+		tag.put("scale", floats(size, size, size));
 		tag.put("right_rotation", floats(0, 0, 0, 1));
 		return tag;
 	}

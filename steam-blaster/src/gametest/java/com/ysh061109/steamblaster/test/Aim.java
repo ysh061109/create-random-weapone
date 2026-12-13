@@ -11,8 +11,7 @@ final class Aim {
 
 	static void slot(Player player, int slot) {
 		Blaster.Run run = Blaster.run(player);
-		double[] mount = Blaster.mount(slot);
-		Vec3 to = run.plane.at(mount[0], mount[1]).subtract(player.getEyePosition());
+		Vec3 to = Blaster.slotCentre(run, slot).subtract(player.getEyePosition());
 		float yRot = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
 		float xRot = (float) -Math.toDegrees(Math.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)));
 		Blaster.click(player, yRot, xRot);

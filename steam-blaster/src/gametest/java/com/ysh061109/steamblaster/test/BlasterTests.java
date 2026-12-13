@@ -61,7 +61,7 @@ public class BlasterTests {
 
 	private static int displays(GameTestHelper helper, Player player) {
 		return helper.getLevel()
-			.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(player.blockPosition()).inflate(8), e -> !e.isRemoved())
+			.getEntitiesOfClass(Display.BlockDisplay.class, new AABB(player.blockPosition()).inflate(8), e -> !e.isRemoved())
 			.size();
 	}
 
@@ -94,8 +94,8 @@ public class BlasterTests {
 		for (BlockPos p : BlockPos.betweenClosed(centre.offset(-8, -1, -8), centre.offset(8, 6, 8)))
 			after += helper.getLevel().getBlockState(p).isAir() ? 0 : 1;
 		check(helper, before == after, "blocks changed: " + before + " -> " + after);
-		// 3x3 tanks plus 8 mounts
-		check(helper, displays(helper, player) == 9 + Blaster.SLOTS, "wrong number of ghosts " + displays(helper, player));
+		// 36 merged tank blocks, 4 pipes, plus a marker for every slot
+		check(helper, displays(helper, player) == 36 + 4 + Blaster.SLOTS, "wrong number of ghosts " + displays(helper, player));
 		check(helper, VirtualSolids.all().containsKey(player.getUUID()), "no solids published");
 		Blaster.cancel(player);
 		check(helper, displays(helper, player) == 0, "ghosts left behind");
@@ -128,13 +128,14 @@ public class BlasterTests {
 		check(helper, run.engineLevel() == 1, "1 burner, 1 pump should be 1, got " + run.engineLevel());
 		for (int slot = 10; slot <= 17; slot++) // 9 burners, water still 3
 			Aim.slot(player, slot);
+		check(helper, run.engineLevel() == 1, "one engine can only carry level 1, got " + run.engineLevel());
+		for (int slot = 1; slot <= 8; slot++) // 9 engines
+			Aim.slot(player, slot);
 		check(helper, run.engineLevel() == 3, "water should limit to 3, got " + run.engineLevel());
 		Aim.slot(player, 19); // 6 water
 		check(helper, run.engineLevel() == 6, "should be 6, got " + run.engineLevel());
-		Aim.slot(player, 20); // 9 water: heat and water both 9
+		Aim.slot(player, 20); // 9 water: heat, water and engines all 9
 		check(helper, run.engineLevel() == 9, "level 9 expected, got " + run.engineLevel());
-		Aim.slot(player, 1); // a second engine adds no power, like Create
-		check(helper, run.engineLevel() == 9, "second engine changed the level: " + run.engineLevel());
 		Blaster.cancel(player);
 		helper.succeed();
 	}
@@ -234,11 +235,11 @@ public class BlasterTests {
 		check(helper, VirtualSolids.all().values().stream().flatMap(List::stream)
 			.noneMatch(box -> box.intersects(other.getBoundingBox().deflate(0.01))), "still inside a box");
 		// standing on top of the boiler
-		double top = middle.y + 1.5 * 0.42; // top face of the 3x3 boiler: 1.5 cells above its centre row
+		double top = middle.y + 2 * 0.34; // top face of the 4 block tall tank column: 2 blocks above its middle
 		other.setPos(middle.x, top - 0.3, middle.z);
 		other.setDeltaMovement(0, -0.1, 0);
 		VirtualSolids.resolve(other);
-		check(helper, other.getY() >= middle.y - 0.01 && other.onGround(),
+		check(helper, other.getY() >= top - 0.01 && other.onGround(),
 			"did not stand on the boiler: y=" + other.getY() + " centre=" + middle.y + " body="
 				+ other.getBoundingBox() + " boxes=" + VirtualSolids.all().values().stream().flatMap(List::stream).count());
 		check(helper, VirtualSolids.all().values().stream().flatMap(List::stream)
