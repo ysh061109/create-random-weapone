@@ -1,6 +1,6 @@
 {
   "wrenchpuzzle.pipes": "동력 잇기",
-  "wrenchpuzzle.pipes.how": "크리에이티브 모터 RPM을 맞춘 뒤, 모터에서 톱니까지 잇기",
+  "wrenchpuzzle.pipes.how": "모터 RPM을 맞추고 톱니까지 잇기",
   "wrenchpuzzle.demolish": "기계 해체",
   "wrenchpuzzle.demolish.how": "Shift+우클릭으로 전부 부수기",
   "wrenchpuzzle.speed": "회전 속도 맞추기",
