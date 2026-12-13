@@ -39,6 +39,18 @@ public final class Pipes {
 	}
 
 	public static Pipes generate(int size, RandomSource random) {
+		// the carved path is checked for an actual working solution before it is handed to the player; if some
+		// edge case ever produced a layout that cannot be solved, this retries instead of issuing it (capped so a
+		// persistent bug fails loudly rather than hanging)
+		for (int attempt = 0; attempt < 200; attempt++) {
+			Pipes pipes = attemptGenerate(size, random);
+			if (pipes.verifySolvable())
+				return pipes;
+		}
+		throw new IllegalStateException("could not generate a solvable power-link puzzle of size " + size);
+	}
+
+	private static Pipes attemptGenerate(int size, RandomSource random) {
 		int startRow, endRow;
 		List<Integer> path;
 		do {
@@ -70,6 +82,22 @@ public final class Pipes {
 				pipes.turns[cell] = random.nextInt(4);
 		} while (pipes.solved());
 		return pipes;
+	}
+
+	/**
+	 * Turns every path cell to its {@link #solution} and checks that rotation then actually reaches the end,
+	 * i.e. that the puzzle this generated really can be solved, before it is put in front of the player.
+	 */
+	private boolean verifySolvable() {
+		int[] attempt = turns.clone();
+		for (int cell : path)
+			if (solution[cell] >= 0)
+				attempt[cell] = solution[cell];
+		int[] saved = turns.clone();
+		System.arraycopy(attempt, 0, turns, 0, turns.length);
+		boolean ok = solved();
+		System.arraycopy(saved, 0, turns, 0, turns.length);
+		return ok;
 	}
 
 	private static boolean walk(int size, int cell, int goal, boolean[] seen, List<Integer> path, RandomSource random) {
