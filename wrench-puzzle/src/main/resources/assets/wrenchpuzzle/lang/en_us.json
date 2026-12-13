@@ -53,7 +53,7 @@
   "wrenchpuzzle.speed.screen": "Rotation Speed",
   "wrenchpuzzle.speed.label": "Rotation Speed",
   "wrenchpuzzle.speed.rpm": "%s RPM",
-  "wrenchpuzzle.speed.target_title": "Rotation Speed - target %s RPM",
+  "wrenchpuzzle.speed.target_title": "Target Speed (RPM) · goal %s",
   "wrenchpuzzle.speed.tip": "Move the mouse, release use to confirm - Shift: steps of 16 - Wheel: 1 - Esc: cancel",
   "wrenchpuzzle.config.category.puzzles": "Puzzle choice",
   "wrenchpuzzle.config.mode": "Puzzle that appears",

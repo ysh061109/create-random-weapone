@@ -53,7 +53,7 @@
   "wrenchpuzzle.speed.screen": "회전 속도",
   "wrenchpuzzle.speed.label": "회전 속도",
   "wrenchpuzzle.speed.rpm": "%s RPM",
-  "wrenchpuzzle.speed.target_title": "회전 속도 설정 · 목표 %s RPM",
+  "wrenchpuzzle.speed.target_title": "대상 속도 (RPM) · 목표 %s",
   "wrenchpuzzle.speed.tip": "마우스로 값을 고르고 우클릭을 놓아 확정 · Shift: 16 단위 · 휠: 1씩 · Esc: 취소",
   "wrenchpuzzle.config.category.puzzles": "퍼즐 선택",
   "wrenchpuzzle.config.mode": "나오는 퍼즐",
