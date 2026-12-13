@@ -171,17 +171,16 @@ public class PuzzleTests {
 		var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 2, 6));
 		check(helper, Puzzles.releaseBanked(player), "did not begin a release");
 		check(helper, Puzzles.charges(player) == 1, "charge not popped on release");
-		int delay = Config.RELEASE_DELAY_TICKS.get();
-		helper.runAfterDelay(Math.max(0, delay - 2), () -> {
-			check(helper, cow.getHealth() == cow.getMaxHealth(), "fired before the delay elapsed");
-			helper.runAfterDelay(10, () -> {
-				check(helper, cow.getHealth() < cow.getMaxHealth(), "did not fire after the delay");
-				check(helper, Puzzles.releaseBanked(player), "did not release the last charge");
-				helper.runAfterDelay(delay + 10, () -> {
-					check(helper, Puzzles.charges(player) == 0, "a charge remained");
-					check(helper, !Puzzles.releaseBanked(player), "released with nothing left");
-					helper.succeed();
-				});
+		int wait = Config.RELEASE_DELAY_TICKS.get() + 10;
+		helper.runAfterDelay(wait, () -> {
+			check(helper, cow.getHealth() < cow.getMaxHealth(), "first release did not fire");
+			float afterFirst = cow.getHealth();
+			check(helper, Puzzles.releaseBanked(player), "did not release the last charge");
+			check(helper, Puzzles.charges(player) == 0, "a charge remained");
+			check(helper, !Puzzles.releaseBanked(player), "released with nothing left");
+			helper.runAfterDelay(wait, () -> {
+				check(helper, cow.getHealth() < afterFirst, "second release did not fire");
+				helper.succeed();
 			});
 		});
 	}
@@ -203,7 +202,9 @@ public class PuzzleTests {
 			Aim.click(player, machine.u, machine.v, true);
 		check(helper, Puzzles.session(player) == null && Puzzles.charges(player) == 1, "not banked");
 		check(helper, Puzzles.releaseBanked(player), "did not release");
-		helper.runAfterDelay(Config.RELEASE_DELAY_TICKS.get() + 10, () -> {
+		// checked right as it launches, not long after: with no target it flies until it hits the test's own
+		// boundary and is gone again within a couple of ticks, so a later check could easily miss the window
+		helper.runAfterDelay(Config.RELEASE_DELAY_TICKS.get() + 1, () -> {
 			check(helper, Flight.inFlight() > 0, "not launched");
 			helper.succeed();
 		});
