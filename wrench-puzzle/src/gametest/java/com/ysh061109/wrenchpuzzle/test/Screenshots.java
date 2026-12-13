@@ -73,6 +73,7 @@ public class Screenshots {
 	private static void script() {
 		server(40, player -> {
 			player.serverLevel().setDayTime(6000);
+			player.setInvulnerable(true);
 			player.setItemInHand(InteractionHand.MAIN_HAND, Ghost.item("create:wrench"));
 			player.getInventory().setItem(1, Ghost.item("create:gearbox"));
 			player.getInventory().setItem(2, Ghost.item("create:shaft"));
