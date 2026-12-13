@@ -241,7 +241,6 @@ public final class Puzzles {
 		if (!player.isAlive() || player.isSpectator() || !isWrench(player.getMainHandItem())
 			|| player.level() != session.level || player.position().distanceToSqr(session.anchor) > 16
 			|| --session.ticksLeft <= 0) {
-			System.out.println("FAILWHY wrench=" + isWrench(player.getMainHandItem()) + " pos=" + player.position() + " anchor=" + session.anchor + " left=" + session.ticksLeft + " lvl=" + (player.level() == session.level));
 			fail(player);
 			return;
 		}

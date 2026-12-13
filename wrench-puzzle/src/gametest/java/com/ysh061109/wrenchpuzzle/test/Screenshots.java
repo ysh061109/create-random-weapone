@@ -66,7 +66,10 @@ public class Screenshots {
 	private static void begin(PuzzleType type, Size size) {
 		server(20, player -> {
 			Puzzles.resetCooldown(player);
-			System.out.println("START " + type + " " + Puzzles.start(player, type, size));
+			boolean started = Puzzles.start(player, type, size);
+			if (started)
+				Puzzles.session(player).ticksLeft = 100000;
+			System.out.println("START " + type + " " + started);
 		});
 	}
 
