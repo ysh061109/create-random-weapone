@@ -121,7 +121,10 @@ public class Screenshots {
 		begin(PuzzleType.SPEED, Size.MEDIUM);
 		shot(30, "speed");
 		// grabbing the controller opens the value panel on the client
-		server(2, player -> Aim.click(player, 0, 0, false));
+		server(2, player -> {
+			Puzzles.session(player).ticksLeft = 4000;
+			Aim.click(player, 0, 0, false);
+		});
 		shot(30, "speed_panel");
 		step(2, () -> Minecraft.getInstance().options.keyUse.setDown(false));
 		shot(10, "speed_released");
