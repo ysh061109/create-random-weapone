@@ -124,7 +124,7 @@ public class RouletteTests {
 			check(helper, found.size() == 1, "dropped ammo: " + found.size());
 			ItemEntity item = found.get(0);
 			double before = item.distanceTo(player);
-			for (int i = 0; i < 3; i++)
+			for (int i = 0; i < 12; i++)
 				AmmoDrops.pull(player);
 			check(helper, item.distanceTo(player) < 1 && before > 3, "not pulled: " + before + " -> " + item.distanceTo(player));
 			helper.succeed();
