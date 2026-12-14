@@ -88,13 +88,16 @@ save("flash", [img])
 ICON = 16
 icon = Image.new("RGBA", (ICON, ICON))
 d = ImageDraw.Draw(icon)
-d.rounded_rectangle([1, 2, 14, 13], 1, fill=(40, 95, 160, 255), outline=(20, 55, 95, 255))
-d.rounded_rectangle([2, 3, 13, 12], 1, fill=(55, 120, 195, 255))
-for y in (5, 7, 9):
-    d.line([3, y, 12, y], fill=(150, 205, 245, 220), width=1)
-d.line([5, 3, 5, 12], fill=(150, 205, 245, 150), width=1)
-d.rounded_rectangle([0, 1, 2, 14], 1, fill=(25, 60, 100, 255))
-d.rounded_rectangle([13, 1, 15, 14], 1, fill=(25, 60, 100, 255))
+# cyanotype ground (Prussian blue), faint grid, white drafting ink, title block: the look of a real print
+d.rectangle([0, 0, 15, 15], fill=(18, 62, 108, 255))
+for g_ in range(0, 16, 4):
+    d.line([g_, 0, g_, 15], fill=(60, 120, 176, 255))
+    d.line([0, g_, 15, g_], fill=(60, 120, 176, 255))
+d.rectangle([1, 1, 14, 14], outline=(220, 238, 252, 255))
+d.line([3, 11, 12, 11], fill=(236, 246, 255, 255))
+d.line([5, 3, 5, 9], fill=(236, 246, 255, 255))
+d.rectangle([9, 3, 12, 6], outline=(236, 246, 255, 255))
+d.point([(3, 4), (11, 13)], fill=(255, 255, 255, 255))
 ITEM_TEX.mkdir(parents=True, exist_ok=True)
 icon.save(ITEM_TEX / "blueprint_cannon.png")
 

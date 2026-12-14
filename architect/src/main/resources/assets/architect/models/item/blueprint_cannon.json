@@ -1,6 +1,47 @@
 {
-  "parent": "item/generated",
+  "parent": "item/handheld",
   "textures": {
     "layer0": "architect:item/blueprint_cannon"
-  }
+  },
+  "elements": [
+    {
+      "comment": "rolled blueprint barrel",
+      "from": [1, 5, 5],
+      "to": [13, 11, 11],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#layer0"}
+      }
+    },
+    {
+      "comment": "muzzle ring",
+      "from": [13, 4, 4],
+      "to": [15, 12, 12],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#layer0"}
+      }
+    },
+    {
+      "comment": "breech cap",
+      "from": [0, 4, 4],
+      "to": [1, 12, 12],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#layer0"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#layer0"}
+      }
+    }
+  ]
 }
