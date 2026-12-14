@@ -42,7 +42,7 @@ public class Screenshots {
 
 	private static final List<Step> STEPS = new ArrayList<>();
 	private static boolean created;
-	private static int next, wait = 60;
+	private static int next, wait = 60, frame;
 
 	private static void step(int delay, Runnable action) {
 		STEPS.add(new Step(delay, action));
@@ -156,6 +156,8 @@ public class Screenshots {
 		}
 		if (mc.level == null || mc.player == null || next >= STEPS.size())
 			return;
+		// one frame per client tick while the script runs, encoded into a video by CI
+		Screenshot.grab(mc.gameDirectory, String.format("frame_%05d.png", frame++), mc.getMainRenderTarget(), c -> {});
 		if (--wait <= 0) {
 			STEPS.get(next++).action.run();
 			if (next < STEPS.size())
