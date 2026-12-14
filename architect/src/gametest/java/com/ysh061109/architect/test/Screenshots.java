@@ -116,8 +116,14 @@ public class Screenshots {
 			cow.setNoAi(true);
 		});
 
-		Schem schem = Schematics.parse(towerSchematic(), 600);
-		server(2, player -> Architects.begin(player, schem));
+		Schem schem;
+		try {
+			schem = Schematics.parse(towerSchematic(), 600);
+		} catch (java.io.IOException e) {
+			throw new RuntimeException(e);
+		}
+		Schem finalSchem = schem;
+		server(2, player -> Architects.begin(player, finalSchem));
 		shot(10, "fire");
 		shot(20, "hologram");
 		server(2, player -> {}); // let assembly run its course
