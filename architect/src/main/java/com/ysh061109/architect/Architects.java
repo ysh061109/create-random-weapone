@@ -44,10 +44,10 @@ public final class Architects {
 		final Vec3 forward; // snapped to a cardinal direction, established when the cannon fired
 		final double damage;
 		final int[] order;
-		Phase phase = Phase.FIRE;
+		public Phase phase = Phase.FIRE;
 		int timer;
 		int built;
-		Choice choice;
+		public Choice choice;
 		double traveled;
 		double angle;
 		final Map<UUID, Integer> lastHit = new HashMap<>();
