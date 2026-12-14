@@ -139,9 +139,10 @@ public class Screenshots {
 		server(2, player -> {}); // let assembly run its course
 		shot(60, "assembling");
 		shot(50, "choice");
-		server(2, player -> Architects.choose(player, Architects.Choice.LAUNCH));
-		shot(15, "launch");
-		shot(25, "impact");
+		server(2, player -> Architects.choose(player, Architects.Choice.SLAM));
+		shot(20, "slam_rise");  // lifted up over the spot in front of the player
+		shot(34, "slam_drop");  // falling, accelerating
+		shot(15, "slam_impact"); // the drop lands
 		step(40, () -> Minecraft.getInstance().stop());
 	}
 

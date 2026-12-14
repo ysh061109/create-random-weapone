@@ -38,7 +38,7 @@ public final class ShowcaseRenderer {
 	private static final float PIXEL = 0.0125f; // one sheet pixel in blocks
 	private static final float ROLL_MAX = 11f, ROLL_MIN = 5f; // roll radius when closed / fully open
 	private static final int SEGMENTS = 20;
-	private static final String[] CHOICE_KEYS = {"forward", "orbit", "launch"};
+	private static final String[] CHOICE_KEYS = {"slam", "orbit", "launch"};
 
 	private static final int PRUSSIAN_TOP = 0xE61E5E8E, PRUSSIAN_BOTTOM = 0xE60A2A4E;
 	private static final int INK = 0xFFEAF6FF, INK_DIM = 0xFFA9D2EE, INK_FAINT = 0xFF6FA8D0;
@@ -47,6 +47,14 @@ public final class ShowcaseRenderer {
 	private static final int ROD = 0xFFD2DCE6, HALO = 0x33000000;
 	private static final int BOX = 0x881E5E8E, BOX_ON = 0xCC4FC3F7;
 	private static final int ROLL_DARK = 0xFF0E3050, ROLL_LIGHT = 0xFFD8EEFF;
+
+	/**
+	 * The sway of the blueprint being drawn, in sheet pixels, and the sheet's length. A point at height y on the
+	 * hanging sheet moves sideways by {@link #bendAt}: the top stays on the roll and the hem swings the most.
+	 */
+	private static float bendPx, sheetH;
+	/** Whether vertices drawn right now belong to the hanging sheet (and so take the sway) or to the roll. */
+	private static boolean bendOn;
 
 	private ShowcaseRenderer() {}
 
@@ -80,14 +88,18 @@ public final class ShowcaseRenderer {
 			poseStack.scale(-PIXEL, -PIXEL, PIXEL);
 			Matrix4f m = poseStack.last().pose();
 			float roll = ROLL_MIN + (ROLL_MAX - ROLL_MIN) * (1f - open);
-			drawSheet(m, show, now, open, fade, roll);
+			drawSheet(m, show, now, open, fade, roll, (float) (show.sway / PIXEL));
 			drawText(mc, m, show, now, open, fade, roll);
 			poseStack.popPose();
 		}
 	}
 
-	private static void drawSheet(Matrix4f m, ShowcaseClient.Show show, float now, float open, float fade, float roll) {
+	private static void drawSheet(Matrix4f m, ShowcaseClient.Show show, float now, float open, float fade, float roll,
+			float swayPx) {
 		float h = H * open; // the sheet's own length: zero when rolled up, H when fully open
+		bendPx = swayPx;
+		sheetH = h;
+		bendOn = false;
 		int l = -W / 2, r = W / 2;
 		BufferBuilder b = Tesselator.getInstance().getBuilder();
 		RenderSystem.setShader(GameRenderer::getPositionColorShader);
@@ -104,7 +116,8 @@ public final class ShowcaseRenderer {
 			int c = a(shade, fade);
 			float y0 = (float) (roll + roll * Math.sin(a0)), z0 = (float) (roll * Math.cos(a0));
 			float y1 = (float) (roll + roll * Math.sin(a1)), z1 = (float) (roll * Math.cos(a1));
-			float x1 = l - 8, x2 = r + 8;
+			float shift = bendAt(0); // the roll rocks with the sheet's top
+			float x1 = l - 8 + shift, x2 = r + 8 + shift;
 			vertex(b, m, x1, y0, z0, c);
 			vertex(b, m, x1, y1, z1, c);
 			vertex(b, m, x2, y1, z1, c);
@@ -112,6 +125,7 @@ public final class ShowcaseRenderer {
 		}
 
 		if (h > 0.5f) {
+			bendOn = true;
 			// the hanging sheet starts at the roll's front tangent (y = roll, z = roll), so it hangs off the roll
 			Matrix4f mf = new Matrix4f(m).translate(0, roll, roll + 0.3f);
 			gradient(b, mf, l, 0, r, h, a(PRUSSIAN_TOP, fade), a(PRUSSIAN_BOTTOM, fade));
@@ -139,9 +153,12 @@ public final class ShowcaseRenderer {
 			}
 		}
 
-		// the bottom rod the sheet hangs from
-		if (h > 0.5f)
-			rect(b, m, l - 8, roll + h + 2, r + 8, roll + h + 6, a(ROD, fade));
+		// the bottom rod the sheet hangs from; it swings with the hem
+		if (h > 0.5f) {
+			bendOn = true;
+			rect(b, new Matrix4f(m).translate(0, roll, roll + 0.3f), l - 8, h + 2, r + 8, h + 6, a(ROD, fade));
+		}
+		bendOn = false;
 		Tesselator.getInstance().end();
 		RenderSystem.enableCull();
 		RenderSystem.disableBlend();
@@ -197,7 +214,7 @@ public final class ShowcaseRenderer {
 	}
 
 	private static void text(Font font, MultiBufferSource buffers, Matrix4f m, String s, float y, int color, float cx) {
-		float x = cx - font.width(s) / 2f;
+		float x = cx - font.width(s) / 2f + bendAt(y);
 		font.drawInBatch(s, x, y, color, false, m, buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
 	}
 
@@ -208,9 +225,20 @@ public final class ShowcaseRenderer {
 		return font.plainSubstrByWidth(name, W - 24 - font.width("...")) + "...";
 	}
 
+	/**
+	 * How far sideways the hanging sheet is at height {@code y} (sheet pixels, top of the roll at 0): a point at the top
+	 * moves 30% of the sway, the hem all of it, and the curve between them is a parabola, as a hanging cloth bends.
+	 */
+	private static float bendAt(float y) {
+		float k = sheetH > 0 ? Math.min(1.2f, y / sheetH) : 0f;
+		return bendPx * (0.3f + 0.7f * k * k);
+	}
+
 	// ---- quads ---------------------------------------------------------------------------------------
 
 	private static void vertex(BufferBuilder b, Matrix4f m, float x, float y, float z, int argb) {
+		if (bendOn)
+			x += bendAt(y);
 		Vector4f v = m.transform(new Vector4f(x, y, z, 1f));
 		b.vertex(v.x(), v.y(), v.z()).color((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
 			.endVertex();

@@ -7,6 +7,8 @@ import com.ysh061109.architect.Architect;
 import com.ysh061109.architect.net.ShowcasePacket;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -17,6 +19,11 @@ import net.minecraftforge.fml.common.Mod;
 public final class ShowcaseClient {
 	/** Client ticks for a sheet to roll out, and for a closing sheet to roll back up. */
 	static final int UNROLL_TICKS = 14, CLOSE_TICKS = 10;
+	/**
+	 * The sheet's sway is a damped pendulum: a spring toward rest (OMEGA2 per tick squared, about a 1.5 second swing),
+	 * friction (DAMPING), a push from the player's sideways acceleration (GAIN), and a little kick when it lands.
+	 */
+	static final double OMEGA2 = 0.044, DAMPING = 0.08, GAIN = 0.3, SWAY_LIMIT = 0.3, LANDING_KICK = 0.04;
 
 	static final class Show {
 		int phase = ShowcasePacket.PREVIEW;
@@ -25,6 +32,28 @@ public final class ShowcaseClient {
 		float openedAt;
 		float flashAt = -100f;
 		float closedAt = -1f;
+		/** How far the hem has swung sideways, in blocks, and how fast it is moving, in blocks per tick. */
+		double sway, swayVel;
+		Vec3 lastVel; // the player's velocity last tick, so the acceleration can be worked out
+		boolean landed;
+
+		/** One tick of the pendulum, driven by the player's acceleration to their right. */
+		void step(LivingEntity living, float now) {
+			Vec3 vel = living.getDeltaMovement();
+			Vec3 prev = lastVel;
+			lastVel = vel;
+			if (prev == null)
+				return;
+			double yaw = Math.toRadians(living.getYRot());
+			Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw)); // the player's right-hand side, flat
+			double lateral = vel.subtract(prev).dot(right);
+			swayVel += -OMEGA2 * sway - DAMPING * swayVel - GAIN * lateral;
+			sway = Math.max(-SWAY_LIMIT, Math.min(SWAY_LIMIT, sway + swayVel));
+			if (!landed && now - openedAt >= UNROLL_TICKS) {
+				landed = true; // the sheet has dropped onto its rod: the hem bounces once
+				swayVel += LANDING_KICK;
+			}
+		}
 	}
 
 	private static final Map<Integer, Show> SHOWS = new HashMap<>();
@@ -64,8 +93,13 @@ public final class ShowcaseClient {
 		if (event.phase != TickEvent.Phase.END)
 			return;
 		age++;
-		if (Minecraft.getInstance().level == null)
+		var level = Minecraft.getInstance().level;
+		if (level == null)
 			SHOWS.clear();
+		else
+			for (var entry : SHOWS.entrySet())
+				if (level.getEntity(entry.getKey()) instanceof LivingEntity living)
+					entry.getValue().step(living, age);
 		SHOWS.values().removeIf(s -> s.closedAt >= 0 && age - s.closedAt > CLOSE_TICKS);
 	}
 }

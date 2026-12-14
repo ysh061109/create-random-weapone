@@ -8,8 +8,9 @@ public final class Config {
 	public static final ForgeConfigSpec.IntValue MAX_BLOCKS, COOLDOWN_SECONDS, CHOICE_TIMEOUT_SECONDS;
 	public static final ForgeConfigSpec.IntValue HOLOGRAM_TICKS, ASSEMBLE_TICKS;
 	public static final ForgeConfigSpec.DoubleValue BASE_DAMAGE, DAMAGE_PER_BLOCK, MAX_DAMAGE;
-	public static final ForgeConfigSpec.DoubleValue FORWARD_SPEED, ORBIT_RADIUS, ORBIT_SPEED, LAUNCH_SPEED;
-	public static final ForgeConfigSpec.IntValue FORWARD_TICKS, ORBIT_TICKS, LAUNCH_RANGE, HIT_INTERVAL_TICKS;
+	public static final ForgeConfigSpec.DoubleValue SLAM_HEIGHT, ORBIT_RADIUS, ORBIT_SPEED, LAUNCH_SPEED;
+	public static final ForgeConfigSpec.IntValue SLAM_RISE_TICKS, SLAM_HOLD_TICKS, SLAM_FALL_TICKS;
+	public static final ForgeConfigSpec.IntValue ORBIT_TICKS, LAUNCH_RANGE, HIT_INTERVAL_TICKS;
 
 	static {
 		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -27,9 +28,14 @@ public final class Config {
 			.defineInRange("baseDamage", 4.0, 0, 100);
 		DAMAGE_PER_BLOCK = builder.defineInRange("damagePerBlock", 0.05, 0, 10);
 		MAX_DAMAGE = builder.defineInRange("maxDamage", 40.0, 1, 500);
-		FORWARD_SPEED = builder.comment("March speed, blocks per tick / 전진 속도(틱당 블록)")
-			.defineInRange("forwardSpeed", 0.26, 0.02, 2);
-		FORWARD_TICKS = builder.defineInRange("forwardTicks", 70, 5, 1200);
+		SLAM_HEIGHT = builder.comment("How high the structure rises before it slams down, blocks / 내려찍기 전 올라가는 높이(블록)")
+			.defineInRange("slamHeight", 10.0, 2, 40);
+		SLAM_RISE_TICKS = builder.comment("Ticks spent lifting up / 들어 올리는 시간(틱)")
+			.defineInRange("slamRiseTicks", 24, 5, 200);
+		SLAM_HOLD_TICKS = builder.comment("Ticks it hangs high before the drop / 떠 있다가 내려오기 전 시간(틱)")
+			.defineInRange("slamHoldTicks", 8, 0, 100);
+		SLAM_FALL_TICKS = builder.comment("Ticks the drop takes, accelerating / 떨어지는 시간(틱)")
+			.defineInRange("slamFallTicks", 8, 3, 60);
 		ORBIT_RADIUS = builder.comment("How far from you it circles, blocks / 주위를 도는 반지름(블록)")
 			.defineInRange("orbitRadius", 5.0, 1, 30);
 		ORBIT_SPEED = builder.comment("Orbit speed, radians per tick / 공전 속도(틱당 라디안)")

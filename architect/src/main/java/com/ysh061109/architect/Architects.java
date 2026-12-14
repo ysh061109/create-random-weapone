@@ -15,10 +15,12 @@ import com.ysh061109.architect.net.Network;
 import com.ysh061109.architect.net.ShowcasePacket;
 import com.ysh061109.architect.net.StatePacket;
 
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityType;
@@ -36,22 +38,23 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = Architect.ID)
 public final class Architects {
 	public enum Phase { FIRE, HOLOGRAM, ASSEMBLE, CHOOSE, ACTIVE }
-	public enum Choice { FORWARD, ORBIT, LAUNCH }
+	public enum Choice { SLAM, ORBIT, LAUNCH }
 
-	/** Ticks a block spends in the air from the cannon's barrel to its place in the structure. */
-	private static final int FLIGHT_TICKS = 8;
-	/** Ticks the barrel takes to settle back after each shot. */
-	private static final int RECOIL_TICKS = 5;
-	/** How far the barrel kicks back on a shot, in blocks. */
-	private static final double RECOIL = 0.14;
+	/** Ticks the structure wobbles on the ground after a slam lands, before it's removed. */
+	private static final int SLAM_SETTLE_TICKS = 10;
+	/** The block's size while it flies, as Create draws its launched blocks. */
+	private static final float FLYING_SCALE = 0.3f;
 
 	private static final Map<UUID, Job> JOBS = new HashMap<>();
 	private static final Map<UUID, Long> COOLDOWN_UNTIL = new HashMap<>();
 
 	private Architects() {}
 
-	/** One block on its way from the barrel to its spot; {@code ghost} is the block itself, moved along the arc. */
-	record Shot(int index, int startTick, Vec3 start, Vec3 target, Ghost ghost) {}
+	/**
+	 * One block on its way from the barrel to its spot, flown the way Create's schematicannon throws it: along an arc
+	 * that is {@code throwHeight} high at the middle, over {@code flight} ticks, spinning as it goes.
+	 */
+	record Shot(int index, int startTick, int flight, Vec3 start, Vec3 target, double throwHeight, Ghost ghost) {}
 
 	public static final class Job {
 		final Player player;
@@ -167,17 +170,23 @@ public final class Architects {
 		return entity;
 	}
 
-	/** Points the barrel at {@code aim}, with a recoil kick that settles after each shot. */
+	/**
+	 * Points the barrel at {@code aim} with Create's angle: the pitch comes from the vertical, plus 10 degrees, and the
+	 * barrel kicks back on each shot. Create's recoil is 11 hundredths of a block on the shot, easing off over 10 ticks.
+	 */
 	private static void aimCannon(Job job) {
 		if (job.cannons.isEmpty())
 			return;
 		Display.ItemDisplay cannon = job.cannons.get(0);
 		Vec3 d = job.aim.subtract(job.cannonCenter);
 		double horizontal = Math.sqrt(d.x * d.x + d.z * d.z);
+		double pitch = Math.toDegrees(Math.atan2(horizontal, d.y * 3 + horizontal * 2)) + 10;
+		// the barrel model lies along +X, so its elevation above the horizon is 90 degrees less the pitch from vertical
 		Quaternionf rotation = new Quaternionf()
 			.rotationY((float) Math.atan2(-d.z, d.x))
-			.rotateZ((float) Math.atan2(d.y, horizontal));
-		double kick = Math.max(0, 1 - (job.timer - job.lastFire) / (double) RECOIL_TICKS) * RECOIL;
+			.rotateZ((float) Math.toRadians(90 - pitch));
+		int sinceShot = job.timer - job.lastFire;
+		double kick = Math.max(0, 11 - sinceShot) / 100.0;
 		Vec3 dir = d.normalize().scale(-kick);
 		CompoundTag tag = cannon.saveWithoutId(new CompoundTag());
 		tag.put("transformation", Ghost.transformation(new Vector3f((float) dir.x, (float) dir.y, (float) dir.z),
@@ -198,7 +207,7 @@ public final class Architects {
 			job.cannons.clear();
 			Showcases.send(player, ShowcasePacket.CHOSEN, job.name, choice.ordinal());
 			var sound = switch (choice) {
-				case FORWARD -> Sounds.MARCH.get();
+				case SLAM -> Sounds.MARCH.get();
 				case ORBIT -> Sounds.ORBIT.get();
 				case LAUNCH -> Sounds.LAUNCH.get();
 			};
@@ -280,24 +289,34 @@ public final class Architects {
 	private static void tickAssembly(Job job) {
 		int total = job.order.length;
 		int perTick = total == 0 ? 0 : (int) Math.ceil(total / (double) Math.max(1, Config.ASSEMBLE_TICKS.get()));
+		boolean fired = false;
 		for (int k = 0; k < perTick && job.nextShot < total; k++) {
 			int index = job.order[job.nextShot++];
 			Schem.Cell cell = job.schem.cells().get(index);
 			Vec3 target = job.corner.add(cell.x() + 0.5, cell.y() + 0.5, cell.z() + 0.5);
-			Vec3 barrel = job.cannonCenter.add(target.subtract(job.cannonCenter).normalize().scale(0.9));
-			Ghost projectile = Ghost.spawn(job.level, barrel, cell.block(), cell.props());
-			projectile.resize(0.55f);
-			job.shots.add(new Shot(index, job.timer, barrel, target, projectile));
+			Vec3 barrel = job.cannonCenter;
+			// Create's launch: the arc is 0.6 of the distance high, plus the height difference, and the block
+			// leaves 2 blocks out along that arc. The flight takes max(10, 4 * sqrt(distance)) ticks.
+			Vec3 distance = target.subtract(barrel);
+			double throwHeight = distance.length() * 0.6 + distance.y;
+			Vec3 start = barrel.add(distance.add(0, throwHeight, 0).normalize().scale(2));
+			int flight = (int) Math.max(10, Math.sqrt(barrel.distanceTo(target)) * 4);
+			if (job.nextShot == 1)
+				Particles.burst(job.level, ParticleTypes.CLOUD, barrel, 10, 0.3, 0.02); // the first shot puffs smoke
+			Ghost projectile = Ghost.spawn(job.level, start.subtract(0.5, 0.5, 0.5), cell.block(), cell.props());
+			projectile.resize(FLYING_SCALE);
+			job.shots.add(new Shot(index, job.timer, flight, start, target, throwHeight, projectile));
 			job.aim = target;
 			job.lastFire = job.timer;
+			fired = true;
 		}
-		if (perTick > 0 && job.timer % 4 == 0)
-			job.level.playSound(null, job.player.blockPosition(), Sounds.FIRE.get(), SoundSource.PLAYERS, 0.35f,
-				1.3f + job.player.getRandom().nextFloat() * 0.2f);
+		if (fired) // Create's launch sound is the vanilla explosion; here one plays per tick that fires
+			job.level.playSound(null, job.cannonCenter.x, job.cannonCenter.y, job.cannonCenter.z,
+				SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 0.6f, 1f);
 		for (Iterator<Shot> it = job.shots.iterator(); it.hasNext();) {
 			Shot shot = it.next();
-			double f = (job.timer - shot.startTick()) / (double) FLIGHT_TICKS;
-			if (f >= 1) {
+			int elapsed = job.timer - shot.startTick();
+			if (elapsed >= shot.flight()) {
 				// landed: the flying block becomes the real one in the structure
 				shot.ghost().move(shot.target().subtract(0.5, 0.5, 0.5));
 				shot.ghost().resize(1f);
@@ -308,8 +327,10 @@ public final class Architects {
 				it.remove();
 				Holograms.progress(job.player, job.built);
 			} else {
-				// a shallow arc from the barrel to the target
-				Vec3 p = shot.start().lerp(shot.target(), f).add(0, Math.sin(Math.PI * f) * 1.4, 0);
+				double t = elapsed / (double) shot.flight();
+				Vec3 p = arc(shot, t);
+				// the block turns a full revolution about X and Y over its flight, as Create's does
+				shot.ghost().spin(FLYING_SCALE, (float) (2 * Math.PI * t), (float) (2 * Math.PI * t));
 				shot.ghost().move(p.subtract(0.5, 0.5, 0.5));
 				Particles.burst(job.level, Particles.SPARK.get(), p, 1, 0.04, 0.0);
 			}
@@ -317,6 +338,17 @@ public final class Architects {
 		if (job.aim == null)
 			job.aim = job.corner.add(job.schem.sizeX() / 2.0, job.schem.sizeY() / 2.0, job.schem.sizeZ() / 2.0);
 		aimCannon(job);
+	}
+
+	/**
+	 * Where a flying block is at progress {@code t} (0 at the barrel, 1 at its spot). Create's curve: the horizontal
+	 * position moves in a straight line, and the height follows {@code 2(1-t)t * throwHeight + t^2 * dy}.
+	 */
+	private static Vec3 arc(Shot shot, double t) {
+		Vec3 a = shot.start(), b = shot.target();
+		double dy = b.y - a.y;
+		double y = a.y + 2 * (1 - t) * t * shot.throwHeight() + t * t * dy;
+		return new Vec3(a.x + (b.x - a.x) * t, y, a.z + (b.z - a.z) * t);
 	}
 
 	private static void sendChoicePrompt(Job job) {
@@ -327,12 +359,29 @@ public final class Architects {
 	/** Moves the whole structure for the chosen maneuver; true once it's done and ready to clean up. */
 	private static boolean tickActive(Job job) {
 		switch (job.choice) {
-			case FORWARD -> {
-				double speed = Config.FORWARD_SPEED.get();
-				job.moving = job.moving.add(job.forward.scale(speed));
-				job.traveled += speed;
-				damageOverlapping(job, false);
-				if (job.timer >= Config.FORWARD_TICKS.get())
+			case SLAM -> {
+				int rise = Config.SLAM_RISE_TICKS.get(), hold = Config.SLAM_HOLD_TICKS.get();
+				int fall = Config.SLAM_FALL_TICKS.get();
+				double height = Config.SLAM_HEIGHT.get();
+				int dropAt = rise + hold, landAt = dropAt + fall;
+				double lift;
+				if (job.timer <= rise) {
+					double f = job.timer / (double) rise;
+					lift = height * f * f * (3 - 2 * f); // smoothstep: eases off at the top
+				} else if (job.timer <= dropAt) {
+					lift = height;
+				} else if (job.timer <= landAt) {
+					double g = (job.timer - dropAt) / (double) fall;
+					lift = height * (1 - g * g); // the drop speeds up as it falls
+				} else {
+					// after the impact, the structure bounces a few times and dies down
+					double s = job.timer - landAt;
+					lift = s < SLAM_SETTLE_TICKS ? 0.35 * Math.exp(-s / 3.0) * Math.abs(Math.sin(s * 1.2)) : 0;
+				}
+				if (job.timer == landAt)
+					slamImpact(job);
+				job.moving = job.corner.add(0, lift, 0);
+				if (job.timer >= landAt + SLAM_SETTLE_TICKS)
 					return true;
 			}
 			case ORBIT -> {
@@ -357,6 +406,23 @@ public final class Architects {
 		}
 		moveGhosts(job);
 		return false;
+	}
+
+	/** The drop lands: everything under the structure's footprint takes the hit and is knocked away from its middle. */
+	private static void slamImpact(Job job) {
+		Vec3 middle = job.corner.add(job.schem.sizeX() / 2.0, 0, job.schem.sizeZ() / 2.0);
+		AABB box = new AABB(job.corner.x - 1, job.corner.y - 0.5, job.corner.z - 1,
+			job.corner.x + job.schem.sizeX() + 1, job.corner.y + 2.5, job.corner.z + job.schem.sizeZ() + 1);
+		List<LivingEntity> hit = job.level.getEntitiesOfClass(LivingEntity.class, box,
+			e -> e != job.player && e.isAlive() && !e.isSpectator());
+		for (LivingEntity target : hit) {
+			target.hurt(job.level.damageSources().playerAttack(job.player), (float) job.damage);
+			target.knockback(0.9, middle.x - target.getX(), middle.z - target.getZ());
+			Particles.burst(job.level, Particles.FLASH.get(), target.getBoundingBox().getCenter(), 14, 0.3, 0.2);
+		}
+		Particles.burst(job.level, Particles.FLASH.get(), middle, 24, job.schem.sizeX() / 2.0, 0.3);
+		Particles.burst(job.level, Particles.SPARK.get(), middle.add(0, 0.5, 0), 60, job.schem.sizeX() / 2.0, 0.3);
+		job.level.playSound(null, middle.x, middle.y, middle.z, Sounds.IMPACT.get(), SoundSource.PLAYERS, 1.4f, 0.8f);
 	}
 
 	private static void moveGhosts(Job job) {

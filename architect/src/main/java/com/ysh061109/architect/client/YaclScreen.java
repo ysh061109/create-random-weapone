@@ -32,7 +32,7 @@ public final class YaclScreen {
 			.option(doubleSlider("base_damage", 4, 0, 100, "%.1f", Config.BASE_DAMAGE::get, Config.BASE_DAMAGE::set))
 			.option(doubleSlider("damage_per_block", 0.05, 0, 10, "%.2f", Config.DAMAGE_PER_BLOCK::get, Config.DAMAGE_PER_BLOCK::set))
 			.option(doubleSlider("max_damage", 40, 1, 500, "%.1f", Config.MAX_DAMAGE::get, Config.MAX_DAMAGE::set))
-			.option(doubleSlider("forward_speed", 0.26, 0.02, 2, "%.2f", Config.FORWARD_SPEED::get, Config.FORWARD_SPEED::set))
+			.option(doubleSlider("slam_height", 10, 2, 40, "%.1f", Config.SLAM_HEIGHT::get, Config.SLAM_HEIGHT::set))
 			.option(doubleSlider("orbit_radius", 5, 1, 30, "%.1f", Config.ORBIT_RADIUS::get, Config.ORBIT_RADIUS::set))
 			.option(doubleSlider("orbit_speed", 0.12, 0.01, 1, "%.2f", Config.ORBIT_SPEED::get, Config.ORBIT_SPEED::set))
 			.option(doubleSlider("launch_speed", 1.0, 0.1, 4, "%.2f", Config.LAUNCH_SPEED::get, Config.LAUNCH_SPEED::set))

@@ -28,7 +28,7 @@ public final class ChoiceScreen extends Screen {
 	@Override
 	protected void init() {
 		int total = OPTION_W * 3 + GAP * 2, left = width / 2 - total / 2, y = height / 2 - 4;
-		option(left, y, Architects.Choice.FORWARD, "forward");
+		option(left, y, Architects.Choice.SLAM, "slam");
 		option(left + OPTION_W + GAP, y, Architects.Choice.ORBIT, "orbit");
 		option(left + 2 * (OPTION_W + GAP), y, Architects.Choice.LAUNCH, "launch");
 	}
@@ -52,7 +52,7 @@ public final class ChoiceScreen extends Screen {
 		BlueprintButton.outline(g, left + 4, top + 4, right - 4, bottom - 4, 0x88EAF6FF);
 		BlueprintButton.outline(g, left + 7, top + 7, right - 7, bottom - 7, 0x44A9D2EE);
 		g.drawCenteredString(font, title, width / 2, top + 14, 0xFFEAF6FF);
-		String[] keys = {"forward", "orbit", "launch"};
+		String[] keys = {"slam", "orbit", "launch"};
 		for (int i = 0; i < keys.length; i++) {
 			int cx = width / 2 + (i - 1) * (OPTION_W + GAP);
 			g.drawCenteredString(font, Component.translatable("architect.choice." + keys[i] + ".desc"), cx, height / 2 + 22,

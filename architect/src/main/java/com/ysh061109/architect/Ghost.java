@@ -90,6 +90,20 @@ public final class Ghost {
 		});
 	}
 
+	/**
+	 * Draws the block at {@code size} and turns it about its own middle. The entity's position is the block's corner,
+	 * so the transform moves the rotation pivot back to the centre of the block.
+	 */
+	public void spin(float size, float rotX, float rotY) {
+		Quaternionf rotation = new Quaternionf().rotationY(rotY).rotateX(rotX);
+		Vector3f centre = new Vector3f(0.5f, 0.5f, 0.5f);
+		Vector3f translation = new Vector3f(centre).sub(rotation.transform(new Vector3f(centre).mul(size)));
+		edit(tag -> {
+			tag.put("transformation", transformation(translation, rotation, size));
+			tag.putInt("teleport_duration", 1);
+		});
+	}
+
 	public void remove() {
 		entity.discard();
 	}
