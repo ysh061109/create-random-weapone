@@ -29,6 +29,8 @@ public final class Network {
 			PreviewPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 		CHANNEL.registerMessage(4, ShowcasePacket.class, ShowcasePacket::encode, ShowcasePacket::decode,
 			ShowcasePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+		CHANNEL.registerMessage(5, HologramPacket.class, HologramPacket::encode, HologramPacket::decode,
+			HologramPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 	}
 
 	public static void sendTo(ServerPlayer player, StatePacket packet) {
@@ -37,6 +39,11 @@ public final class Network {
 
 	/** Everyone currently seeing this player, plus the player themselves. */
 	public static void showcase(ServerPlayer player, ShowcasePacket packet) {
+		CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), packet);
+	}
+
+	/** Everyone currently seeing this player's build, plus the builder. */
+	public static void hologram(ServerPlayer player, HologramPacket packet) {
 		CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), packet);
 	}
 

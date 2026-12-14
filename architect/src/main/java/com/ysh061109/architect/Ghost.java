@@ -77,6 +77,19 @@ public final class Ghost {
 		hologram(false);
 	}
 
+	/** Moves the block; used for the projectile in flight (the display interpolates between positions). */
+	public void move(Vec3 pos) {
+		entity.setPos(pos);
+	}
+
+	/** Changes how big the block is drawn, without moving it. */
+	public void resize(float size) {
+		edit(tag -> {
+			tag.put("transformation", transformation(new Vector3f(), new Quaternionf(), size));
+			tag.putInt("teleport_duration", 1);
+		});
+	}
+
 	public void remove() {
 		entity.discard();
 	}

@@ -11,10 +11,11 @@ import java.util.UUID;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import com.ysh061109.architect.net.Network;
 import com.ysh061109.architect.net.ShowcasePacket;
 import com.ysh061109.architect.net.StatePacket;
-import com.ysh061109.architect.net.Network;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,7 +24,6 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
@@ -38,41 +38,48 @@ public final class Architects {
 	public enum Phase { FIRE, HOLOGRAM, ASSEMBLE, CHOOSE, ACTIVE }
 	public enum Choice { FORWARD, ORBIT, LAUNCH }
 
-	/** Ticks a block spends in the air between the cannon's muzzle and its place in the structure. */
-	private static final int FLIGHT_TICKS = 6;
+	/** Ticks a block spends in the air from the cannon's barrel to its place in the structure. */
+	private static final int FLIGHT_TICKS = 8;
+	/** Ticks the barrel takes to settle back after each shot. */
+	private static final int RECOIL_TICKS = 5;
+	/** How far the barrel kicks back on a shot, in blocks. */
+	private static final double RECOIL = 0.14;
 
 	private static final Map<UUID, Job> JOBS = new HashMap<>();
 	private static final Map<UUID, Long> COOLDOWN_UNTIL = new HashMap<>();
 
 	private Architects() {}
 
-	/** One block on its way from the muzzle to its spot. */
-	record Shot(int index, int startTick, Vec3 target) {}
+	/** One block on its way from the barrel to its spot; {@code ghost} is the block itself, moved along the arc. */
+	record Shot(int index, int startTick, Vec3 start, Vec3 target, Ghost ghost) {}
 
 	public static final class Job {
 		final Player player;
 		final ServerLevel level;
 		final Schem schem;
 		final String name;
+		/** One slot per cell, filled when that block lands; the hologram is drawn client-side, not from these. */
 		final List<Ghost> ghosts = new ArrayList<>();
 		final List<Display.ItemDisplay> cannons = new ArrayList<>();
 		final List<Shot> shots = new ArrayList<>();
 		final Vec3 corner; // the schematic's own (0,0,0), moves once a maneuver is under way
 		final Vec3 forward; // snapped to a cardinal direction, established when the cannon fired
-		final Vec3 muzzle; // where the cannon fires the blocks from
+		final Vec3 cannonCenter; // the cannon's pivot, in front of the player
 		final double damage;
 		final int[] order; // the order blocks are fired in: bottom layer first
 		public Phase phase = Phase.FIRE;
 		int timer;
 		int nextShot;
 		int built;
+		int lastFire = -1000;
+		Vec3 aim; // where the barrel points: the block just fired at, or the structure's middle when idle
 		public Choice choice;
 		double traveled;
 		double angle;
 		final Map<UUID, Integer> lastHit = new HashMap<>();
 		Vec3 moving; // current corner position while a maneuver runs
 
-		private Job(Player player, Schem schem, String name, Vec3 corner, Vec3 forward, Vec3 muzzle) {
+		private Job(Player player, Schem schem, String name, Vec3 corner, Vec3 forward, Vec3 cannonCenter) {
 			this.player = player;
 			this.level = (ServerLevel) player.level();
 			this.schem = schem;
@@ -80,10 +87,12 @@ public final class Architects {
 			this.corner = corner;
 			this.moving = corner;
 			this.forward = forward;
-			this.muzzle = muzzle;
+			this.cannonCenter = cannonCenter;
 			this.damage = Math.min(Config.MAX_DAMAGE.get(),
 				Config.BASE_DAMAGE.get() + Config.DAMAGE_PER_BLOCK.get() * schem.count());
 			this.order = bottomUpOrder(schem);
+			for (int i = 0; i < schem.cells().size(); i++)
+				ghosts.add(null);
 		}
 
 		public AABB box() {
@@ -126,9 +135,9 @@ public final class Architects {
 		Vec3 feet = player.position();
 		Vec3 target = feet.add(forward.scale(4));
 		Vec3 corner = new Vec3(target.x - schem.sizeX() / 2.0, feet.y, target.z - schem.sizeZ() / 2.0);
-		Vec3 cannon = feet.add(forward.scale(1.0)).add(0, 1.4, 0);
-		Job job = new Job(player, schem, name, corner, forward, cannon.add(forward.scale(0.9)));
-		job.cannons.add(spawnCannon(job.level, cannon, forward));
+		Vec3 cannonCenter = feet.add(forward.scale(1.0)).add(0, 1.4, 0);
+		Job job = new Job(player, schem, name, corner, forward, cannonCenter);
+		job.cannons.add(spawnCannon(job.level, cannonCenter, forward));
 		JOBS.put(player.getUUID(), job);
 		Showcases.send(player, ShowcasePacket.BUILDING, name, -1);
 		player.level().playSound(null, player.blockPosition(), Sounds.FIRE.get(), SoundSource.PLAYERS, 1f, 1f);
@@ -144,18 +153,36 @@ public final class Architects {
 		Display.ItemDisplay entity = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
 		entity.setPos(center);
 		entity.getPersistentData().putBoolean(Ghost.TAG, true);
-		// the barrel runs along +X in the model; turn it so +X points along the forward direction
-		float yaw = (float) Math.atan2(-forward.z, forward.x);
 		CompoundTag tag = entity.saveWithoutId(new CompoundTag());
 		CompoundTag item = new CompoundTag();
 		item.putString("id", Items.BLUEPRINT_CANNON.getId().toString());
 		item.putByte("Count", (byte) 1);
 		tag.put("item", item);
 		tag.putString("item_display", "fixed");
+		// the barrel runs along +X in the model; turn it so +X points along the forward direction
+		float yaw = (float) Math.atan2(-forward.z, forward.x);
 		tag.put("transformation", Ghost.transformation(new Vector3f(), new Quaternionf().rotationY(yaw), 1.2f));
 		entity.load(tag);
 		level.addFreshEntity(entity);
 		return entity;
+	}
+
+	/** Points the barrel at {@code aim}, with a recoil kick that settles after each shot. */
+	private static void aimCannon(Job job) {
+		if (job.cannons.isEmpty())
+			return;
+		Display.ItemDisplay cannon = job.cannons.get(0);
+		Vec3 d = job.aim.subtract(job.cannonCenter);
+		double horizontal = Math.sqrt(d.x * d.x + d.z * d.z);
+		Quaternionf rotation = new Quaternionf()
+			.rotationY((float) Math.atan2(-d.z, d.x))
+			.rotateZ((float) Math.atan2(d.y, horizontal));
+		double kick = Math.max(0, 1 - (job.timer - job.lastFire) / (double) RECOIL_TICKS) * RECOIL;
+		Vec3 dir = d.normalize().scale(-kick);
+		CompoundTag tag = cannon.saveWithoutId(new CompoundTag());
+		tag.put("transformation", Ghost.transformation(new Vector3f((float) dir.x, (float) dir.y, (float) dir.z),
+			rotation, 1.2f));
+		cannon.load(tag);
 	}
 
 	public static void choose(Player player, Choice choice) {
@@ -207,16 +234,17 @@ public final class Architects {
 					Particles.burst(job.level, Particles.BLUEPRINT.get(), job.corner.add(job.schem.sizeX() / 2.0, 0.5,
 						job.schem.sizeZ() / 2.0), 3, 0.3, 0.02);
 				if (job.timer >= 8) {
-					spawnHologram(job);
 					job.phase = Phase.HOLOGRAM;
 					job.timer = 0;
+					Holograms.show(job.player, job.corner, job.schem, job.order);
 					job.level.playSound(null, job.player.blockPosition(), Sounds.HOLOGRAM.get(), SoundSource.PLAYERS, 1f, 1f);
 				}
 			}
 			case HOLOGRAM -> {
-				if (job.timer % 6 == 0 && !job.ghosts.isEmpty()) {
-					Ghost ghost = job.ghosts.get(job.player.getRandom().nextInt(job.ghosts.size()));
-					Particles.burst(job.level, Particles.BLUEPRINT.get(), ghost.entity().position(), 1, 0.15, 0.01);
+				if (job.timer % 6 == 0 && !job.schem.cells().isEmpty()) {
+					var cell = job.schem.cells().get(job.player.getRandom().nextInt(job.schem.cells().size()));
+					Particles.burst(job.level, Particles.BLUEPRINT.get(), job.corner.add(cell.x() + 0.5, cell.y() + 0.5,
+						cell.z() + 0.5), 1, 0.15, 0.01);
 				}
 				if (job.timer >= Config.HOLOGRAM_TICKS.get()) {
 					job.phase = Phase.ASSEMBLE;
@@ -229,6 +257,7 @@ public final class Architects {
 				if (job.built >= job.order.length && job.shots.isEmpty() && job.timer >= Config.ASSEMBLE_TICKS.get()) {
 					job.phase = Phase.CHOOSE;
 					job.timer = 0;
+					Holograms.off(job.player);
 					sendChoicePrompt(job);
 					Showcases.send(job.player, ShowcasePacket.CHOOSING, job.name, -1);
 				}
@@ -244,14 +273,23 @@ public final class Architects {
 		return false;
 	}
 
-	/** The cannon fires a few blocks per tick, spread over ASSEMBLE_TICKS; each one flies in and lands on its spot. */
+	/**
+	 * The cannon fires a few blocks per tick, spread over ASSEMBLE_TICKS. Each block leaves the barrel as a real
+	 * block display, arcs through the air, and lands on its spot (where it becomes part of the structure).
+	 */
 	private static void tickAssembly(Job job) {
 		int total = job.order.length;
 		int perTick = total == 0 ? 0 : (int) Math.ceil(total / (double) Math.max(1, Config.ASSEMBLE_TICKS.get()));
 		for (int k = 0; k < perTick && job.nextShot < total; k++) {
 			int index = job.order[job.nextShot++];
 			Schem.Cell cell = job.schem.cells().get(index);
-			job.shots.add(new Shot(index, job.timer, job.corner.add(cell.x(), cell.y(), cell.z())));
+			Vec3 target = job.corner.add(cell.x() + 0.5, cell.y() + 0.5, cell.z() + 0.5);
+			Vec3 barrel = job.cannonCenter.add(target.subtract(job.cannonCenter).normalize().scale(0.9));
+			Ghost projectile = Ghost.spawn(job.level, barrel, cell.block(), cell.props());
+			projectile.resize(0.55f);
+			job.shots.add(new Shot(index, job.timer, barrel, target, projectile));
+			job.aim = target;
+			job.lastFire = job.timer;
 		}
 		if (perTick > 0 && job.timer % 4 == 0)
 			job.level.playSound(null, job.player.blockPosition(), Sounds.FIRE.get(), SoundSource.PLAYERS, 0.35f,
@@ -259,27 +297,26 @@ public final class Architects {
 		for (Iterator<Shot> it = job.shots.iterator(); it.hasNext();) {
 			Shot shot = it.next();
 			double f = (job.timer - shot.startTick()) / (double) FLIGHT_TICKS;
-			Vec3 center = shot.target().add(0.5, 0.5, 0.5);
 			if (f >= 1) {
-				job.ghosts.get(shot.index()).built(2);
-				Particles.burst(job.level, Particles.SPARK.get(), center, 4, 0.35, 0.05);
+				// landed: the flying block becomes the real one in the structure
+				shot.ghost().move(shot.target().subtract(0.5, 0.5, 0.5));
+				shot.ghost().resize(1f);
+				shot.ghost().built(2);
+				job.ghosts.set(shot.index(), shot.ghost());
+				Particles.burst(job.level, Particles.SPARK.get(), shot.target(), 4, 0.35, 0.05);
 				job.built++;
 				it.remove();
+				Holograms.progress(job.player, job.built);
 			} else {
-				// a shallow arc from the muzzle to the target
-				Vec3 p = job.muzzle.lerp(center, f).add(0, Math.sin(Math.PI * f) * 1.2, 0);
+				// a shallow arc from the barrel to the target
+				Vec3 p = shot.start().lerp(shot.target(), f).add(0, Math.sin(Math.PI * f) * 1.4, 0);
+				shot.ghost().move(p.subtract(0.5, 0.5, 0.5));
 				Particles.burst(job.level, Particles.SPARK.get(), p, 1, 0.04, 0.0);
 			}
 		}
-	}
-
-	private static void spawnHologram(Job job) {
-		for (Schem.Cell cell : job.schem.cells()) {
-			Vec3 pos = job.corner.add(cell.x(), cell.y(), cell.z());
-			Ghost ghost = Ghost.spawn(job.level, pos, cell.block(), cell.props());
-			ghost.hologram(true);
-			job.ghosts.add(ghost);
-		}
+		if (job.aim == null)
+			job.aim = job.corner.add(job.schem.sizeX() / 2.0, job.schem.sizeY() / 2.0, job.schem.sizeZ() / 2.0);
+		aimCannon(job);
 	}
 
 	private static void sendChoicePrompt(Job job) {
@@ -324,8 +361,11 @@ public final class Architects {
 
 	private static void moveGhosts(Job job) {
 		for (int i = 0; i < job.ghosts.size(); i++) {
+			Ghost ghost = job.ghosts.get(i);
+			if (ghost == null)
+				continue;
 			Schem.Cell cell = job.schem.cells().get(i);
-			job.ghosts.get(i).entity().setPos(job.moving.add(cell.x(), cell.y(), cell.z()));
+			ghost.entity().setPos(job.moving.add(cell.x(), cell.y(), cell.z()));
 		}
 	}
 
@@ -356,13 +396,19 @@ public final class Architects {
 
 	/** Removes the job's virtual entities without telling anyone; used when the server itself is going down. */
 	private static void discard(Job job) {
-		job.ghosts.forEach(Ghost::remove);
+		job.ghosts.forEach(g -> {
+			if (g != null)
+				g.remove();
+		});
+		job.shots.forEach(s -> s.ghost().remove());
+		job.shots.clear();
 		job.cannons.forEach(Display.ItemDisplay::discard);
 	}
 
-	/** Removes the job's virtual entities and tells every tracking client that this player's sheet is closed. */
+	/** Removes the job's virtual entities, hides the hologram and tells every tracking client the sheet is closed. */
 	private static void cleanup(Job job) {
 		discard(job);
+		Holograms.off(job.player);
 		Showcases.send(job.player, ShowcasePacket.CLOSED, "", -1);
 	}
 
