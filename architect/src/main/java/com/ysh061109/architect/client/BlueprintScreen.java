@@ -119,8 +119,8 @@ public final class BlueprintScreen extends Screen {
 	}
 
 	@Override
-	public boolean mouseScrolled(double x, double y, double hDelta, double vDelta) {
-		move(vDelta < 0 ? 1 : -1);
+	public boolean mouseScrolled(double x, double y, double delta) {
+		move(delta < 0 ? 1 : -1);
 		return true;
 	}
 
