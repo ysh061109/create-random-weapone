@@ -215,7 +215,9 @@ public final class ShowcaseRenderer {
 
 	private static void text(Font font, MultiBufferSource buffers, Matrix4f m, String s, float y, int color, float cx) {
 		float x = cx - font.width(s) / 2f + bendAt(y);
-		font.drawInBatch(s, x, y, color, false, m, buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+		// SEE_THROUGH skips the depth test: the sheet's own quads sit in front of the text in the depth buffer,
+		// so with the normal mode the text never got past them and no one could read it
+		font.drawInBatch(s, x, y, color, false, m, buffers, Font.DisplayMode.SEE_THROUGH, 0, LightTexture.FULL_BRIGHT);
 	}
 
 	/** Trims a name to the sheet's width. */

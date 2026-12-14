@@ -15,7 +15,11 @@ import com.ysh061109.architect.net.Network;
 import com.ysh061109.architect.net.ShowcasePacket;
 import com.ysh061109.architect.net.StatePacket;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -47,6 +51,17 @@ public final class Architects {
 
 	private static final Map<UUID, Job> JOBS = new HashMap<>();
 	private static final Map<UUID, Long> COOLDOWN_UNTIL = new HashMap<>();
+
+	/** Breaker id for the crack overlays a slam leaves on the ground; any id that no entity uses would do. */
+	private static final int CRACK_ID = 0x41524348;
+	/** How long the ground stays cracked after a slam, in ticks. */
+	private static final int CRACK_TICKS = 100;
+	/** The furthest from the middle a crack reaches, in blocks, so a huge build doesn't crack the whole world. */
+	private static final int CRACK_REACH = 16;
+
+	/** A ground block showing a crack overlay, which is cleared at {@code until} (game time). */
+	record Crack(ServerLevel level, BlockPos pos, long until) {}
+	private static final List<Crack> CRACKS = new ArrayList<>();
 
 	private Architects() {}
 
@@ -219,6 +234,13 @@ public final class Architects {
 	public static void onServerTick(TickEvent.ServerTickEvent event) {
 		if (event.phase != TickEvent.Phase.END)
 			return;
+		for (Iterator<Crack> it = CRACKS.iterator(); it.hasNext();) {
+			Crack crack = it.next();
+			if (crack.level().getGameTime() >= crack.until()) {
+				crack.level().destroyBlockProgress(CRACK_ID, crack.pos(), -1); // -1 clears the overlay
+				it.remove();
+			}
+		}
 		for (var it = JOBS.entrySet().iterator(); it.hasNext();) {
 			Job job = it.next().getValue();
 			if (!job.player.isAlive()) {
@@ -415,14 +437,49 @@ public final class Architects {
 			job.corner.x + job.schem.sizeX() + 1, job.corner.y + 2.5, job.corner.z + job.schem.sizeZ() + 1);
 		List<LivingEntity> hit = job.level.getEntitiesOfClass(LivingEntity.class, box,
 			e -> e != job.player && e.isAlive() && !e.isSpectator());
+		// the ground under the drop: its block is what gets thrown up as dust
+		BlockPos under = BlockPos.containing(middle.x, job.corner.y - 0.5, middle.z);
+		BlockState ground = job.level.getBlockState(under);
+		BlockParticleOption dust = new BlockParticleOption(ParticleTypes.BLOCK, ground);
 		for (LivingEntity target : hit) {
 			target.hurt(job.level.damageSources().playerAttack(job.player), (float) job.damage);
 			target.knockback(0.9, middle.x - target.getX(), middle.z - target.getZ());
-			Particles.burst(job.level, Particles.FLASH.get(), target.getBoundingBox().getCenter(), 14, 0.3, 0.2);
+			Particles.burst(job.level, dust, target.getBoundingBox().getCenter(), 14, 0.3, 0.15);
 		}
-		Particles.burst(job.level, Particles.FLASH.get(), middle, 24, job.schem.sizeX() / 2.0, 0.3);
-		Particles.burst(job.level, Particles.SPARK.get(), middle.add(0, 0.5, 0), 60, job.schem.sizeX() / 2.0, 0.3);
+		double radius = Math.max(job.schem.sizeX(), job.schem.sizeZ()) / 2.0 + 1.5;
+		Particles.burst(job.level, dust, middle.add(0, 0.2, 0), 140, radius * 0.6, 0.4);
+		// a ring of dust puffs that races outward from the footprint's edge
+		for (int k = 0; k < 24; k++) {
+			double a = 2 * Math.PI * k / 24;
+			Particles.burst(job.level, ParticleTypes.POOF,
+				new Vec3(middle.x + Math.cos(a) * radius, job.corner.y + 0.2, middle.z + Math.sin(a) * radius), 1, 0.05, 0.08);
+		}
+		Particles.burst(job.level, ParticleTypes.EXPLOSION, middle.add(0, 0.5, 0), 3, radius * 0.4, 0.0);
+		cracks(job, middle, radius);
 		job.level.playSound(null, middle.x, middle.y, middle.z, Sounds.IMPACT.get(), SoundSource.PLAYERS, 1.4f, 0.8f);
+	}
+
+	/**
+	 * Cracks the ground under the drop with vanilla's block-break overlay, so every nearby player sees it. The cracks
+	 * are densest near the middle and thin out toward the rim, and clear themselves after CRACK_TICKS.
+	 */
+	private static void cracks(Job job, Vec3 middle, double radius) {
+		int reach = Math.min(CRACK_REACH, (int) Math.ceil(radius) + 1);
+		int cx = Mth.floor(middle.x), cz = Mth.floor(middle.z), y = Mth.floor(job.corner.y) - 1;
+		long until = job.level.getGameTime() + CRACK_TICKS;
+		for (int dx = -reach; dx <= reach; dx++) {
+			for (int dz = -reach; dz <= reach; dz++) {
+				double d = Math.hypot(dx, dz);
+				if (d > reach || job.player.getRandom().nextFloat() < 0.45f)
+					continue; // only some blocks crack, so the cracks read as lines rather than a flat tint
+				BlockPos pos = new BlockPos(cx + dx, y, cz + dz);
+				if (job.level.getBlockState(pos).isAir())
+					continue;
+				int stage = Mth.clamp((int) Math.round(7 * (1 - d / reach) + job.player.getRandom().nextInt(3)), 1, 8);
+				job.level.destroyBlockProgress(CRACK_ID, pos, stage);
+				CRACKS.add(new Crack(job.level, pos, until));
+			}
+		}
 	}
 
 	private static void moveGhosts(Job job) {
@@ -495,5 +552,6 @@ public final class Architects {
 		JOBS.values().forEach(Architects::discard);
 		JOBS.clear();
 		COOLDOWN_UNTIL.clear();
+		CRACKS.clear();
 	}
 }
