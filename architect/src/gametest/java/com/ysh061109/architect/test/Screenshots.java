@@ -116,14 +116,23 @@ public class Screenshots {
 			cow.setNoAi(true);
 		});
 
-		Schem schem;
-		try {
-			schem = Schematics.parse(towerSchematic(), 600);
-		} catch (java.io.IOException e) {
-			throw new RuntimeException(e);
-		}
-		Schem finalSchem = schem;
-		server(2, player -> Architects.begin(player, finalSchem));
+		// open the real blueprint picker, let it unroll, then confirm with Enter (the same upload path a player uses)
+		step(10, () -> {
+			try {
+				java.nio.file.Path dir = com.ysh061109.architect.client.BlueprintScreen.folder();
+				java.nio.file.Files.createDirectories(dir);
+				java.nio.file.Files.write(dir.resolve("tower.nbt"), towerSchematic());
+			} catch (java.io.IOException e) {
+				throw new RuntimeException(e);
+			}
+			Minecraft.getInstance().setScreen(new com.ysh061109.architect.client.BlueprintScreen());
+		});
+		step(110, () -> {}); // the unroll and the file list coming in
+		step(2, () -> {
+			var screen = Minecraft.getInstance().screen;
+			if (screen != null)
+				screen.keyPressed(257, 0, 0);
+		});
 		shot(10, "fire");
 		shot(20, "hologram");
 		server(2, player -> {}); // let assembly run its course
