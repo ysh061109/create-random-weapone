@@ -67,7 +67,8 @@ public final class ShowcaseRenderer {
 			float open = Math.min(fade, easeOutCubic((now - show.openedAt) / ShowcaseClient.UNROLL_TICKS));
 			if (open <= 0.01f)
 				continue;
-			Vec3 base = living.getPosition(partial).add(0, living.getBbHeight() + 0.7, 0);
+			// the sheet hangs from its top edge, so lift the origin by its full height to keep its bottom just above the head
+			Vec3 base = living.getPosition(partial).add(0, living.getBbHeight() + 0.7 + H * PIXEL, 0);
 			poseStack.pushPose();
 			poseStack.translate(base.x - cam.x, base.y - cam.y, base.z - cam.z);
 			poseStack.mulPose(camera.rotation());
