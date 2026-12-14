@@ -81,7 +81,7 @@ public final class HologramRenderer {
 			int fill = (int) (255 * clamp01((0.16f + 0.42f * band) * flicker)) << 24 | FILL;
 			for (int f = 0; f < 6; f++) {
 				int[] n = FACE_NORMALS[f];
-				if (holo.occupied.contains(Holo.key(x + n[0], y + n[1], z + n[2])))
+				if (holo.occupied.contains(HologramClient.Holo.key(x + n[0], y + n[1], z + n[2])))
 					continue;
 				int[][] c = FACE_CORNERS[f];
 				for (int[] corner : c)
