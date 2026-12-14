@@ -1,21 +1,29 @@
 package com.ysh061109.architect;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import com.ysh061109.architect.net.ChoicePacket;
-import com.ysh061109.architect.net.Network;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import com.ysh061109.architect.net.ShowcasePacket;
 import com.ysh061109.architect.net.StatePacket;
+import com.ysh061109.architect.net.Network;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
@@ -30,22 +38,33 @@ public final class Architects {
 	public enum Phase { FIRE, HOLOGRAM, ASSEMBLE, CHOOSE, ACTIVE }
 	public enum Choice { FORWARD, ORBIT, LAUNCH }
 
+	/** Ticks a block spends in the air between the cannon's muzzle and its place in the structure. */
+	private static final int FLIGHT_TICKS = 6;
+
 	private static final Map<UUID, Job> JOBS = new HashMap<>();
 	private static final Map<UUID, Long> COOLDOWN_UNTIL = new HashMap<>();
 
 	private Architects() {}
 
+	/** One block on its way from the muzzle to its spot. */
+	record Shot(int index, int startTick, Vec3 target) {}
+
 	public static final class Job {
 		final Player player;
 		final ServerLevel level;
 		final Schem schem;
+		final String name;
 		final List<Ghost> ghosts = new ArrayList<>();
+		final List<Display.ItemDisplay> cannons = new ArrayList<>();
+		final List<Shot> shots = new ArrayList<>();
 		final Vec3 corner; // the schematic's own (0,0,0), moves once a maneuver is under way
 		final Vec3 forward; // snapped to a cardinal direction, established when the cannon fired
+		final Vec3 muzzle; // where the cannon fires the blocks from
 		final double damage;
-		final int[] order;
+		final int[] order; // the order blocks are fired in: bottom layer first
 		public Phase phase = Phase.FIRE;
 		int timer;
+		int nextShot;
 		int built;
 		public Choice choice;
 		double traveled;
@@ -53,16 +72,18 @@ public final class Architects {
 		final Map<UUID, Integer> lastHit = new HashMap<>();
 		Vec3 moving; // current corner position while a maneuver runs
 
-		private Job(Player player, Schem schem, Vec3 corner, Vec3 forward) {
+		private Job(Player player, Schem schem, String name, Vec3 corner, Vec3 forward, Vec3 muzzle) {
 			this.player = player;
 			this.level = (ServerLevel) player.level();
 			this.schem = schem;
+			this.name = name;
 			this.corner = corner;
 			this.moving = corner;
 			this.forward = forward;
+			this.muzzle = muzzle;
 			this.damage = Math.min(Config.MAX_DAMAGE.get(),
 				Config.BASE_DAMAGE.get() + Config.DAMAGE_PER_BLOCK.get() * schem.count());
-			this.order = shuffledOrder(schem.count());
+			this.order = bottomUpOrder(schem);
 		}
 
 		public AABB box() {
@@ -70,18 +91,16 @@ public final class Architects {
 		}
 	}
 
-	private static int[] shuffledOrder(int count) {
-		int[] order = new int[count];
-		for (int i = 0; i < count; i++)
-			order[i] = i;
-		var random = net.minecraft.util.RandomSource.create();
-		for (int i = count - 1; i > 0; i--) {
-			int j = random.nextInt(i + 1);
-			int t = order[i];
-			order[i] = order[j];
-			order[j] = t;
-		}
-		return order;
+	/** Create-style firing order: the cannon works the structure one layer at a time, from the bottom up. */
+	static int[] bottomUpOrder(Schem schem) {
+		List<Schem.Cell> cells = schem.cells();
+		List<Integer> indices = new ArrayList<>();
+		for (int i = 0; i < cells.size(); i++)
+			indices.add(i);
+		indices.sort(Comparator.<Integer>comparingInt(i -> cells.get(i).y())
+			.thenComparingInt(i -> cells.get(i).z())
+			.thenComparingInt(i -> cells.get(i).x()));
+		return indices.stream().mapToInt(Integer::intValue).toArray();
 	}
 
 	public static Job job(Player player) {
@@ -95,6 +114,10 @@ public final class Architects {
 
 	/** Starts a build from a freshly uploaded and parsed schematic. */
 	public static void begin(Player player, Schem schem) {
+		begin(player, schem, "");
+	}
+
+	public static void begin(Player player, Schem schem, String name) {
 		if (JOBS.containsKey(player.getUUID()) || cooldownTicks(player) > 0)
 			return;
 		double yaw = Math.round(player.getYRot() / 90.0) * 90.0;
@@ -103,14 +126,36 @@ public final class Architects {
 		Vec3 feet = player.position();
 		Vec3 target = feet.add(forward.scale(4));
 		Vec3 corner = new Vec3(target.x - schem.sizeX() / 2.0, feet.y, target.z - schem.sizeZ() / 2.0);
-		Job job = new Job(player, schem, corner, forward);
+		Vec3 cannon = feet.add(forward.scale(1.0)).add(0, 1.4, 0);
+		Job job = new Job(player, schem, name, corner, forward, cannon.add(forward.scale(0.9)));
+		job.cannons.add(spawnCannon(job.level, cannon, forward));
 		JOBS.put(player.getUUID(), job);
+		Showcases.send(player, ShowcasePacket.BUILDING, name, -1);
 		player.level().playSound(null, player.blockPosition(), Sounds.FIRE.get(), SoundSource.PLAYERS, 1f, 1f);
 		Particles.burst((ServerLevel) player.level(), Particles.FLASH.get(), target, 20, 0.4, 0.3);
 		if (schem.count() < schem.originalCount())
 			player.displayClientMessage(Component.translatable("architect.too_big", schem.originalCount(), schem.count()), false);
 		if (schem.fallbackCount() > 0)
 			player.displayClientMessage(Component.translatable("architect.fallback", schem.fallbackCount()), false);
+	}
+
+	/** The virtual cannon: a blueprint cannon item display sitting in front of the player, aimed at the build. */
+	private static Display.ItemDisplay spawnCannon(ServerLevel level, Vec3 center, Vec3 forward) {
+		Display.ItemDisplay entity = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
+		entity.setPos(center);
+		entity.getPersistentData().putBoolean(Ghost.TAG, true);
+		// the barrel runs along +X in the model; turn it so +X points along the forward direction
+		float yaw = (float) Math.atan2(-forward.z, forward.x);
+		CompoundTag tag = entity.saveWithoutId(new CompoundTag());
+		CompoundTag item = new CompoundTag();
+		item.putString("id", Items.BLUEPRINT_CANNON.getId().toString());
+		item.putByte("Count", (byte) 1);
+		tag.put("item", item);
+		tag.putString("item_display", "fixed");
+		tag.put("transformation", Ghost.transformation(new Vector3f(), new Quaternionf().rotationY(yaw), 1.2f));
+		entity.load(tag);
+		level.addFreshEntity(entity);
+		return entity;
 	}
 
 	public static void choose(Player player, Choice choice) {
@@ -122,6 +167,9 @@ public final class Architects {
 			job.traveled = 0;
 			job.angle = 0;
 			job.lastHit.clear();
+			job.cannons.forEach(Display.ItemDisplay::discard); // the cannon packs up once the attack starts
+			job.cannons.clear();
+			Showcases.send(player, ShowcasePacket.CHOSEN, job.name, choice.ordinal());
 			var sound = switch (choice) {
 				case FORWARD -> Sounds.MARCH.get();
 				case ORBIT -> Sounds.ORBIT.get();
@@ -177,21 +225,12 @@ public final class Architects {
 				}
 			}
 			case ASSEMBLE -> {
-				int total = job.order.length;
-				int target = total == 0 ? 0
-					: Math.min(total, (int) Math.ceil(total * (double) job.timer / Config.ASSEMBLE_TICKS.get()));
-				while (job.built < target) {
-					Ghost ghost = job.ghosts.get(job.order[job.built]);
-					ghost.built(2);
-					job.built++;
-				}
-				if (job.timer % 4 == 0)
-					Particles.burst(job.level, Particles.SPARK.get(), job.corner.add(job.schem.sizeX() / 2.0, job.schem.sizeY() / 2.0,
-						job.schem.sizeZ() / 2.0), 2, job.schem.sizeX() * 0.4, 0.02);
-				if (job.built >= total && job.timer >= Config.ASSEMBLE_TICKS.get()) {
+				tickAssembly(job);
+				if (job.built >= job.order.length && job.shots.isEmpty() && job.timer >= Config.ASSEMBLE_TICKS.get()) {
 					job.phase = Phase.CHOOSE;
 					job.timer = 0;
 					sendChoicePrompt(job);
+					Showcases.send(job.player, ShowcasePacket.CHOOSING, job.name, -1);
 				}
 			}
 			case CHOOSE -> {
@@ -203,6 +242,35 @@ public final class Architects {
 			}
 		}
 		return false;
+	}
+
+	/** The cannon fires a few blocks per tick, spread over ASSEMBLE_TICKS; each one flies in and lands on its spot. */
+	private static void tickAssembly(Job job) {
+		int total = job.order.length;
+		int perTick = total == 0 ? 0 : (int) Math.ceil(total / (double) Math.max(1, Config.ASSEMBLE_TICKS.get()));
+		for (int k = 0; k < perTick && job.nextShot < total; k++) {
+			int index = job.order[job.nextShot++];
+			Schem.Cell cell = job.schem.cells().get(index);
+			job.shots.add(new Shot(index, job.timer, job.corner.add(cell.x(), cell.y(), cell.z())));
+		}
+		if (perTick > 0 && job.timer % 4 == 0)
+			job.level.playSound(null, job.player.blockPosition(), Sounds.FIRE.get(), SoundSource.PLAYERS, 0.35f,
+				1.3f + job.player.getRandom().nextFloat() * 0.2f);
+		for (Iterator<Shot> it = job.shots.iterator(); it.hasNext();) {
+			Shot shot = it.next();
+			double f = (job.timer - shot.startTick()) / (double) FLIGHT_TICKS;
+			Vec3 center = shot.target().add(0.5, 0.5, 0.5);
+			if (f >= 1) {
+				job.ghosts.get(shot.index()).built(2);
+				Particles.burst(job.level, Particles.SPARK.get(), center, 4, 0.35, 0.05);
+				job.built++;
+				it.remove();
+			} else {
+				// a shallow arc from the muzzle to the target
+				Vec3 p = job.muzzle.lerp(center, f).add(0, Math.sin(Math.PI * f) * 1.2, 0);
+				Particles.burst(job.level, Particles.SPARK.get(), p, 1, 0.04, 0.0);
+			}
+		}
 	}
 
 	private static void spawnHologram(Job job) {
@@ -286,8 +354,16 @@ public final class Architects {
 		return stopOnHit && any;
 	}
 
-	private static void cleanup(Job job) {
+	/** Removes the job's virtual entities without telling anyone; used when the server itself is going down. */
+	private static void discard(Job job) {
 		job.ghosts.forEach(Ghost::remove);
+		job.cannons.forEach(Display.ItemDisplay::discard);
+	}
+
+	/** Removes the job's virtual entities and tells every tracking client that this player's sheet is closed. */
+	private static void cleanup(Job job) {
+		discard(job);
+		Showcases.send(job.player, ShowcasePacket.CLOSED, "", -1);
 	}
 
 	public static void cancel(Player player) {
@@ -304,7 +380,7 @@ public final class Architects {
 
 	@SubscribeEvent
 	public static void onStopping(ServerStoppingEvent event) {
-		JOBS.values().forEach(Architects::cleanup);
+		JOBS.values().forEach(Architects::discard);
 		JOBS.clear();
 		COOLDOWN_UNTIL.clear();
 	}

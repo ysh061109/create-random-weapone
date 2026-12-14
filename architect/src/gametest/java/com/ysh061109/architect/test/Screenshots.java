@@ -106,6 +106,7 @@ public class Screenshots {
 	}
 
 	private static void script() {
+		step(0, () -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
 		server(40, player -> {
 			player.serverLevel().setDayTime(6000);
 			player.setInvulnerable(true);

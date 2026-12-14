@@ -10,16 +10,18 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 
-/** Client -> server: the raw bytes of the .nbt file the player picked, to build server-side. */
-public record UploadPacket(byte[] data) {
+/** Client -> server: the name and raw bytes of the .nbt file the player picked, to build server-side. */
+public record UploadPacket(String name, byte[] data) {
 	private static final int MAX_BYTES = 2 * 1024 * 1024;
+	private static final int MAX_NAME = 64;
 
 	public void encode(FriendlyByteBuf buffer) {
+		buffer.writeUtf(name, MAX_NAME);
 		buffer.writeByteArray(data);
 	}
 
 	public static UploadPacket decode(FriendlyByteBuf buffer) {
-		return new UploadPacket(buffer.readByteArray(MAX_BYTES));
+		return new UploadPacket(buffer.readUtf(MAX_NAME), buffer.readByteArray(MAX_BYTES));
 	}
 
 	public void handle(Supplier<NetworkEvent.Context> context) {
@@ -28,7 +30,7 @@ public record UploadPacket(byte[] data) {
 			if (player == null || data.length > MAX_BYTES)
 				return;
 			try {
-				Architects.begin(player, Schematics.parse(data, Config.MAX_BLOCKS.get()));
+				Architects.begin(player, Schematics.parse(data, Config.MAX_BLOCKS.get()), name);
 			} catch (Exception e) {
 				player.displayClientMessage(
 					net.minecraft.network.chat.Component.translatable("architect.bad_file"), false);

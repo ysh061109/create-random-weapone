@@ -23,7 +23,8 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = Architect.ID)
 public final class Ghost {
-	private static final String TAG = "architect_ghost";
+	/** Marks every virtual entity this mod spawns, so leftovers from a crash can be removed on load. */
+	static final String TAG = "architect_ghost";
 
 	private final Display.BlockDisplay entity;
 	private boolean flip;
@@ -90,7 +91,7 @@ public final class Ghost {
 		entity.load(tag);
 	}
 
-	private static CompoundTag transformation(Vector3f translation, Quaternionf rotation, float size) {
+	static CompoundTag transformation(Vector3f translation, Quaternionf rotation, float size) {
 		CompoundTag tag = new CompoundTag();
 		tag.put("translation", floats(translation.x, translation.y, translation.z));
 		tag.put("left_rotation", floats(rotation.x, rotation.y, rotation.z, rotation.w));

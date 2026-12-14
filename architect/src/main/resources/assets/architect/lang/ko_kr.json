@@ -59,5 +59,10 @@
   "architect.subtitle.orbit": "구조물 공전",
   "architect.subtitle.launch": "구조물 발사",
   "architect.subtitle.impact": "구조물 명중",
-  "architect.bad_file": "설계도 파일을 읽을 수 없습니다"
+  "architect.bad_file": "설계도 파일을 읽을 수 없습니다",
+  "architect.showcase.title": "설계도",
+  "architect.showcase.preview": "선택 중",
+  "architect.showcase.building": "조립 중...",
+  "architect.showcase.choosing": "공격 방식 선택",
+  "architect.showcase.chosen": "선택 완료"
 }

@@ -59,5 +59,10 @@
   "architect.subtitle.orbit": "orbit",
   "architect.subtitle.launch": "launch",
   "architect.subtitle.impact": "impact",
-  "architect.bad_file": "Could not read that schematic file"
+  "architect.bad_file": "Could not read that schematic file",
+  "architect.showcase.title": "Blueprint",
+  "architect.showcase.preview": "Choosing",
+  "architect.showcase.building": "Building...",
+  "architect.showcase.choosing": "Pick an attack",
+  "architect.showcase.chosen": "Chosen"
 }

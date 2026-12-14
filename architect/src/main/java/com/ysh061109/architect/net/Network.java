@@ -25,10 +25,19 @@ public final class Network {
 			StatePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 		CHANNEL.registerMessage(2, ChoicePacket.class, ChoicePacket::encode, ChoicePacket::decode,
 			ChoicePacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+		CHANNEL.registerMessage(3, PreviewPacket.class, PreviewPacket::encode, PreviewPacket::decode,
+			PreviewPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+		CHANNEL.registerMessage(4, ShowcasePacket.class, ShowcasePacket::encode, ShowcasePacket::decode,
+			ShowcasePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 	}
 
 	public static void sendTo(ServerPlayer player, StatePacket packet) {
 		CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+	}
+
+	/** Everyone currently seeing this player, plus the player themselves. */
+	public static void showcase(ServerPlayer player, ShowcasePacket packet) {
+		CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), packet);
 	}
 
 	public static void sendToServer(Object packet) {

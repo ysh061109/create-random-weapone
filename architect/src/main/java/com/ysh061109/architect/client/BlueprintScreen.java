@@ -10,11 +10,11 @@ import java.util.stream.Stream;
 
 import com.ysh061109.architect.Sounds;
 import com.ysh061109.architect.net.Network;
+import com.ysh061109.architect.net.PreviewPacket;
 import com.ysh061109.architect.net.UploadPacket;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -59,7 +59,8 @@ public final class BlueprintScreen extends Screen {
 	private int selected;
 	private int scroll;
 	private int age;
-	private Button confirmButton, cancelButton;
+	private BlueprintButton confirmButton, cancelButton;
+	private boolean committed;
 
 	public BlueprintScreen() {
 		super(Component.translatable("architect.picker.title"));
@@ -94,13 +95,12 @@ public final class BlueprintScreen extends Screen {
 		selected = Math.min(selected, Math.max(0, files.size() - 1));
 		int top = finalTop(), bottom = top + FULL_H;
 		int left = width / 2 - PANEL_W / 2, right = left + PANEL_W;
-		confirmButton = addRenderableWidget(Button.builder(Component.translatable("architect.picker.confirm"), b -> confirm())
-			.bounds(left + 14, bottom - 26, 100, 20)
-			.build());
+		confirmButton = addRenderableWidget(new BlueprintButton(left + 14, bottom - 26, 100, 20,
+			Component.translatable("architect.picker.confirm"), this::confirm));
 		confirmButton.active = !files.isEmpty();
-		cancelButton = addRenderableWidget(Button.builder(Component.translatable("architect.picker.cancel"), b -> onClose())
-			.bounds(right - 114, bottom - 26, 100, 20)
-			.build());
+		cancelButton = addRenderableWidget(new BlueprintButton(right - 114, bottom - 26, 100, 20,
+			Component.translatable("architect.picker.cancel"), this::onClose));
+		sendPreview();
 		if (minecraft != null && minecraft.player != null)
 			minecraft.player.swing(InteractionHand.MAIN_HAND);
 		if (minecraft != null)
@@ -125,6 +125,20 @@ public final class BlueprintScreen extends Screen {
 		if (selected >= scroll + ROWS)
 			scroll = selected - ROWS + 1;
 		playFlip();
+		sendPreview();
+	}
+
+	/** Tells the server (and so everyone nearby) which schematic is under the cursor; "" means nothing is shown. */
+	private void sendPreview() {
+		String name = files.isEmpty() || selected >= files.size() ? "" : displayName(selected);
+		Network.sendToServer(new PreviewPacket(name));
+	}
+
+	private String displayName(int index) {
+		String name = files.get(index).getFileName().toString();
+		if (name.endsWith(".nbt"))
+			name = name.substring(0, name.length() - 4);
+		return name.length() > 64 ? name.substring(0, 64) : name;
 	}
 
 	private void playFlip() {
@@ -137,7 +151,8 @@ public final class BlueprintScreen extends Screen {
 			return;
 		try {
 			byte[] data = Files.readAllBytes(files.get(selected));
-			Network.sendToServer(new UploadPacket(data));
+			Network.sendToServer(new UploadPacket(displayName(selected), data));
+			committed = true;
 			if (minecraft != null && minecraft.player != null)
 				minecraft.player.swing(InteractionHand.MAIN_HAND);
 			if (minecraft != null)
@@ -146,6 +161,14 @@ public final class BlueprintScreen extends Screen {
 		} catch (IOException ignored) {
 			// the file vanished or can't be read; just leave the picker open
 		}
+	}
+
+	@Override
+	public void onClose() {
+		// closing without building clears the showcase for everyone; a confirmed build keeps its own
+		if (!committed)
+			Network.sendToServer(new PreviewPacket(""));
+		super.onClose();
 	}
 
 	@Override
@@ -183,6 +206,7 @@ public final class BlueprintScreen extends Screen {
 				else {
 					selected = scroll + row;
 					playFlip();
+					sendPreview();
 				}
 				return true;
 			}
