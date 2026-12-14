@@ -1,0 +1,98 @@
+{
+  "unfurl": {
+    "subtitle": "architect.subtitle.unfurl",
+    "sounds": [
+      {
+        "name": "architect:unfurl",
+        "stream": false
+      }
+    ]
+  },
+  "flip": {
+    "subtitle": "architect.subtitle.flip",
+    "sounds": [
+      {
+        "name": "architect:flip",
+        "stream": false
+      }
+    ]
+  },
+  "confirm": {
+    "subtitle": "architect.subtitle.confirm",
+    "sounds": [
+      {
+        "name": "architect:confirm",
+        "stream": false
+      }
+    ]
+  },
+  "fire": {
+    "subtitle": "architect.subtitle.fire",
+    "sounds": [
+      {
+        "name": "architect:fire",
+        "stream": false
+      }
+    ]
+  },
+  "hologram": {
+    "subtitle": "architect.subtitle.hologram",
+    "sounds": [
+      {
+        "name": "architect:hologram",
+        "stream": false
+      }
+    ]
+  },
+  "assemble": {
+    "subtitle": "architect.subtitle.assemble",
+    "sounds": [
+      {
+        "name": "architect:assemble",
+        "stream": false
+      }
+    ]
+  },
+  "choose": {
+    "subtitle": "architect.subtitle.choose",
+    "sounds": [
+      {
+        "name": "architect:choose",
+        "stream": false
+      }
+    ]
+  },
+  "march": {
+    "subtitle": "architect.subtitle.march",
+    "sounds": [
+      {
+        "name": "architect:march",
+        "stream": false
+      }
+    ]
+  },
+  "orbit": {
+    "subtitle": "architect.subtitle.orbit",
+    "sounds": [
+      "architect:orbit"
+    ]
+  },
+  "launch": {
+    "subtitle": "architect.subtitle.launch",
+    "sounds": [
+      {
+        "name": "architect:launch",
+        "stream": false
+      }
+    ]
+  },
+  "impact": {
+    "subtitle": "architect.subtitle.impact",
+    "sounds": [
+      {
+        "name": "architect:impact",
+        "stream": false
+      }
+    ]
+  }
+}
