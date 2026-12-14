@@ -23,6 +23,10 @@ public final class Schematics {
 
 	private Schematics() {}
 
+	public static boolean isRegistered(String blockId) {
+		return BuiltInRegistries.BLOCK.containsKey(new ResourceLocation(blockId));
+	}
+
 	public static Schem parse(byte[] raw, int maxBlocks) throws IOException {
 		CompoundTag root;
 		try (ByteArrayInputStream in = new ByteArrayInputStream(raw)) {

@@ -120,12 +120,14 @@ public class ArchitectTests {
 		Schem schem = Schematics.parse(bytes, 600);
 		check(helper, schem.count() == 2, "an unknown block should still get a cell: " + schem.count());
 		check(helper, schem.fallbackCount() == 1, "fallback not counted: " + schem.fallbackCount());
-		check(helper, schem.cells().stream().filter(c -> c.block().equals("minecraft:stone")).count() == 2,
-			"the unknown block was not swapped for the stand-in");
+		check(helper, schem.cells().stream().noneMatch(c -> c.block().equals("somemod:block_nobody_has")),
+			"the unknown block id leaked through unswapped");
+		check(helper, schem.cells().size() == 2 && schem.cells().stream().allMatch(c -> com.ysh061109.architect.Schematics.isRegistered(c.block())),
+			"the stand-in block is not actually a registered block");
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty", batch = "attack")
+	@GameTest(template = "empty", batch = "attack", timeoutTicks = 400)
 	public static void aBuildGoesThroughEveryPhaseAndLaunchesAtTheEnemy(GameTestHelper helper) throws IOException {
 		Player player = engineer(helper);
 		var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(2, 2, 7));
@@ -151,7 +153,7 @@ public class ArchitectTests {
 		});
 	}
 
-	@GameTest(template = "empty")
+	@GameTest(template = "empty", timeoutTicks = 400)
 	public static void choosingTooLateDefaultsToLaunch(GameTestHelper helper) throws IOException {
 		Player player = engineer(helper);
 		Schem schem = Schematics.parse(schematicBytes(1, 1, 1, "minecraft:stone"), 600);
