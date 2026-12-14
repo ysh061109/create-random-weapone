@@ -361,7 +361,7 @@ public final class BlueprintScreen extends Screen {
 		float hintA = clamp01((t - 32f) / 8f);
 		if (hintA > 0.02f) {
 			Component hint = Component.translatable("architect.picker.hint").withStyle(ChatFormatting.GRAY);
-			g.drawCenteredString(font, hint, width / 2, top + 172, alpha(0xFFFFFFFF, hintA));
+			g.drawCenteredString(font, hint, width / 2, top + 165, alpha(0xFFFFFFFF, hintA));
 		}
 
 		// the buttons only appear once the sheet is open, and keep their final place

@@ -149,6 +149,8 @@ public class Screenshots {
 		Minecraft mc = Minecraft.getInstance();
 		if (!ENABLED || event.phase != TickEvent.Phase.END || mc.getOverlay() != null)
 			return;
+		if (mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)
+			return; // don't film the loading screen
 		if (!created) {
 			if (mc.screen instanceof TitleScreen && --wait <= 0) {
 				created = true;
