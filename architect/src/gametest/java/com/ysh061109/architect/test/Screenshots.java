@@ -129,6 +129,7 @@ public class Screenshots {
 			Minecraft.getInstance().setScreen(new com.ysh061109.architect.client.BlueprintScreen());
 		});
 		step(110, () -> {}); // the unroll and the file list coming in
+		shot(2, "picker"); // the sheet with its requirements panel, before Enter
 		step(2, () -> {
 			var screen = Minecraft.getInstance().screen;
 			if (screen != null)
