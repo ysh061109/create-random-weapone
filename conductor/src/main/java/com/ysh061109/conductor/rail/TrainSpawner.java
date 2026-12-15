@@ -31,12 +31,12 @@ import net.minecraftforge.event.TickEvent;
 
 /**
  * 열차 구조물(cola_train)을 앞에 세우고, 맨 앞 레일에 정거장을 달아 Create의 조립 기능으로 열차로 만든 뒤,
- * 앞쪽에 레일을 깔고 올라탑니다. 구조물의 앞(조종석 쪽)이 플레이어가 바라보는 방향입니다.
+ * 앞쪽에 레일을 깔고 올라탑니다. 구조물의 z=0 쪽 끝이 열차의 앞이고, 그쪽이 플레이어가 바라보는 방향입니다.
  */
 public final class TrainSpawner {
 	public static final ResourceLocation STRUCTURE = new ResourceLocation(Conductor.ID, "cola_train");
 	/** 구조물 안에서 정거장이 붙을 레일 위치(맨 앞 대차 바로 앞)와 구조물 길이. */
-	private static final BlockPos STATION_TRACK = new BlockPos(2, 0, 50);
+	private static final BlockPos STATION_TRACK = new BlockPos(2, 0, 1);
 	private static final int LENGTH = 53;
 	private static final int SETTLE_TICKS = 20, RETRY_EVERY = 10, GIVE_UP_AFTER = 120;
 
@@ -66,9 +66,9 @@ public final class TrainSpawner {
 
 	private static Rotation rotationFor(Direction dir) {
 		return switch (dir) {
-			case WEST -> Rotation.CLOCKWISE_90;
-			case NORTH -> Rotation.CLOCKWISE_180;
-			case EAST -> Rotation.COUNTERCLOCKWISE_90;
+			case EAST -> Rotation.CLOCKWISE_90;
+			case SOUTH -> Rotation.CLOCKWISE_180;
+			case WEST -> Rotation.COUNTERCLOCKWISE_90;
 			default -> Rotation.NONE;
 		};
 	}
@@ -94,7 +94,7 @@ public final class TrainSpawner {
 		BlockPos origin = track.subtract(rotate(STATION_TRACK, rot));
 		template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setRotation(rot).setIgnoreEntities(true),
 			level.random, 3);
-		BlockPos stationPos = track.relative(dir, 3).relative(dir.getClockWise(), 2);
+		BlockPos stationPos = track.relative(dir, 2).relative(dir.getClockWise(), 2);
 		level.setBlock(stationPos, AllBlocks.TRACK_STATION.get().defaultBlockState(), 3);
 		Direction assembly = dir.getOpposite();
 		BlockEntity be = level.getBlockEntity(stationPos);
@@ -166,7 +166,7 @@ public final class TrainSpawner {
 			if (s.before.contains(train.id) || !s.player.getUUID().equals(train.owner))
 				continue;
 			s.assembled = true;
-			RailLayer.start(s.player, s.track.relative(s.dir, 3), s.dir, () -> s.railsDone = true);
+			RailLayer.start(s.player, s.track.relative(s.dir, 2), s.dir, () -> s.railsDone = true);
 			return;
 		}
 	}
