@@ -580,8 +580,8 @@ def generate():
     jdump({'parent': 'minecraft:item/generated', 'textures': {'layer0': 'turret:item/deployer'}}, 'models', 'item', 'deployer.json')
     for block in ('arrow_turret', 'frost_turret'):
         jdump({'parent': 'turret:block/' + block}, 'models', 'item', block + '.json')
-    jdump({'textures': {'particle': 'turret:particle/frost_flake'}, 'parent': None}, 'particles', 'frost_flake.json') if False else None
-    jdump({'textures': ['turret:particle/frost_flake']}, 'particles', 'frost_flake.json')
+    jdump({'textures': {'particle': 'turret:frost_flake'}, 'parent': None}, 'particles', 'frost_flake.json') if False else None
+    jdump({'textures': ['turret:frost_flake']}, 'particles', 'frost_flake.json')
     write_armor_java(armor_offsets)
     write_bolt_java(bolt_offsets)
     print('generated; armor nodes', len(ARMOR_NODES), 'bolt nodes', len(BOLT_NODES))
