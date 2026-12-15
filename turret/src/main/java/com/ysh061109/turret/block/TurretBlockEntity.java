@@ -135,6 +135,7 @@ public class TurretBlockEntity extends BlockEntity {
 
 	private static boolean clear(ServerLevel level, Vec3 from, Vec3 to) {
 		HitResult hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null));
+		if (hit.getType() != HitResult.Type.MISS) System.out.println("TURRETDBG blocked by " + (hit instanceof net.minecraft.world.phys.BlockHitResult bh ? level.getBlockState(bh.getBlockPos()) + " at " + bh.getBlockPos() + " loc " + bh.getLocation() : hit.getType()) + " from " + from + " to " + to);
 		return hit.getType() == HitResult.Type.MISS;
 	}
 
