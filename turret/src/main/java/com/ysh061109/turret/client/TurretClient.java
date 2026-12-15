@@ -31,7 +31,7 @@ public final class TurretClient {
 	@SubscribeEvent
 	public static void particles(RegisterParticleProvidersEvent event) {
 		// 불꽃 덩어리: 짧고 크게 퍼짐
-		event.registerSpriteSet(Registrations.BURST.get(), sprites -> new PuffParticle.Provider(sprites, 0.0F, 10, 0.9F));
+		event.registerSpriteSet(Registrations.BURST.get(), sprites -> new PuffParticle.Provider(sprites, 0.0F, 10, 0.5F));
 		// 연기: 천천히 떠오르며 오래 남음
 		event.registerSpriteSet(Registrations.SMOKE.get(), sprites -> new PuffParticle.Provider(sprites, -0.002F, 40, 0.8F));
 		// 불똥: 작고 빠르게 떨어짐

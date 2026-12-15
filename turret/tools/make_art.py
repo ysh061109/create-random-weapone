@@ -423,12 +423,12 @@ def gatling_turret_model():
         box_el('ammo_l', [0, 4, 5], [3, 8, 11], 'panel'),
         box_el('ammo_r', [13, 4, 5], [16, 8, 11], 'panel'),
         box_el('feed', [13, 8, 6], [16, 9.5, 10], 'vent'),
-        box_el('housing_a', [4.5, 8.5, 4], [7.5, 11.5, 13], 'steel', faces={'up': 'vent'}),
-        box_el('housing_b', [8.5, 8.5, 4], [11.5, 11.5, 13], 'steel', faces={'up': 'vent'}),
-        box_el('barrel_a', [5, 9, 13], [7, 11, 17], 'barrel'),
-        box_el('barrel_b', [9, 9, 13], [11, 11, 17], 'barrel'),
-        box_el('brake_a', [4.8, 8.8, 17], [7.2, 11.2, 18.2], 'tube'),
-        box_el('brake_b', [8.8, 8.8, 17], [11.2, 11.2, 18.2], 'tube'),
+        box_el('housing_a', [4.5, 8.5, 4], [7.5, 11.5, 15], 'steel', faces={'up': 'vent'}),
+        box_el('housing_b', [8.5, 8.5, 4], [11.5, 11.5, 15], 'steel', faces={'up': 'vent'}),
+        box_el('barrel_a', [5, 9, 15], [7, 11, 22], 'barrel'),
+        box_el('barrel_b', [9, 9, 15], [11, 11, 22], 'barrel'),
+        box_el('brake_a', [4.8, 8.8, 22], [7.2, 11.2, 23.4], 'tube'),
+        box_el('brake_b', [8.8, 8.8, 22], [11.2, 11.2, 23.4], 'tube'),
         box_el('sensor', [5, 11.5, 5], [8, 13.5, 8], 'steel'),
         box_el('lens', [5.5, 11.8, 8], [7.5, 13.2, 8.4], 'lens'),
         box_el('radar_stalk', [11, 11, 5], [11.6, 15, 5.6], 'steel'),
@@ -451,15 +451,15 @@ def mlrs_turret_model():
         box_el('pedestal', [4, 3.5, 4], [12, 6, 12], 'steel'),
         box_el('arm_l', [3, 6, 4], [5, 12, 12], 'steel'),
         box_el('arm_r', [11, 6, 4], [13, 12, 12], 'steel'),
-        box_el('pod', [3.5, 8, 2], [12.5, 12.5, 12], 'steel', faces={'up': 'vent'}),
+        box_el('pod', [3.0, 7.5, 1.5], [13.0, 13.5, 12], 'steel', faces={'up': 'vent'}),
         box_el('camera', [9, 12.5, 2.5], [12, 14, 5], 'steel'),
         box_el('lens', [9.5, 13, 1.9], [11.5, 13.6, 2.5], 'lens'),
         box_el('radar_stalk', [10.5, 14, 3.5], [11, 16, 4], 'steel'),
         box_el('radar_dish', [8.5, 15.2, 2.5], [12.5, 16, 5.5], 'steel'),
     ]
-    for row, y in enumerate((9.0, 10.5, 12.0)):
-        for col, x in enumerate((4.6, 6.0, 7.4, 8.8, 10.2, 11.6)):
-            els.append(box_el('tube_%d_%d' % (row, col), [x - 0.6, y - 0.6, 12], [x + 0.6, y + 0.6, 13.2], 'tube'))
+    for row, y in enumerate((9.2, 10.9, 12.6)):
+        for col, x in enumerate((4.2, 5.7, 7.2, 8.7, 10.2, 11.7)):
+            els.append(box_el('tube_%d_%d' % (row, col), [x - 0.7, y - 0.7, 12], [x + 0.7, y + 0.7, 13.6], 'tube'))
     return {
         'textures': {'base': 'turret:block/turret_base', 'steel': 'turret:block/turret_steel',
                      'vent': 'turret:block/turret_vent', 'tube': 'turret:block/turret_tube',
