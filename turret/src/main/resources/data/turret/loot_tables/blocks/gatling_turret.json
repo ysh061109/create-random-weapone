@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "turret:frost_turret"
+          "name": "turret:gatling_turret"
         }
       ],
       "conditions": [

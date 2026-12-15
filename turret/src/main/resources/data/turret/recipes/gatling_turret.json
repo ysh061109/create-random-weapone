@@ -1,22 +1,25 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "III",
-    "IDI",
-    "IRI"
+    "IHI",
+    "IRI",
+    "ISI"
   ],
   "key": {
     "I": {
       "item": "minecraft:iron_ingot"
     },
-    "D": {
-      "item": "minecraft:dispenser"
+    "H": {
+      "item": "minecraft:hopper"
     },
     "R": {
       "item": "minecraft:redstone"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone"
     }
   },
   "result": {
-    "item": "turret:arrow_turret"
+    "item": "turret:gatling_turret"
   }
 }

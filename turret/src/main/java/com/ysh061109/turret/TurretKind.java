@@ -7,37 +7,37 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
-/** The two turrets: an arrow turret that fires bolts, and a frost turret that slows what it hits. */
+/** 포탑 두 종류: 기관포 포탑(탄환)과 MLRS 로켓 포탑(폭발 로켓). */
 public enum TurretKind {
-	ARROW, FROST;
+	GATLING, MLRS;
 
-	/** The item this turret fires, taken from the inventory to load it. */
+	/** 장전할 때 인벤토리에서 가져오는 탄약. */
 	public Item ammo() {
-		return this == ARROW ? Registrations.TURRET_BOLT.get() : Registrations.FROST_SHARD.get();
+		return this == GATLING ? Registrations.GATLING_ROUND.get() : Registrations.MLRS_ROCKET.get();
 	}
 
 	public Block block() {
-		return this == ARROW ? Registrations.ARROW_TURRET_BLOCK.get() : Registrations.FROST_TURRET_BLOCK.get();
+		return this == GATLING ? Registrations.GATLING_TURRET_BLOCK.get() : Registrations.MLRS_TURRET_BLOCK.get();
 	}
 
-	/** The item that is consumed when a turret of this kind is placed. */
+	/** 설치할 때 소모되는 포탑 아이템. */
 	public Item turretItem() {
-		return this == ARROW ? Registrations.ARROW_TURRET.get() : Registrations.FROST_TURRET.get();
+		return this == GATLING ? Registrations.GATLING_TURRET.get() : Registrations.MLRS_TURRET.get();
 	}
 
 	public int cooldownTicks() {
-		return this == ARROW ? Config.ARROW_COOLDOWN_TICKS.get() : Config.FROST_COOLDOWN_TICKS.get();
+		return this == GATLING ? Config.GATLING_COOLDOWN_TICKS.get() : Config.MLRS_COOLDOWN_TICKS.get();
 	}
 
 	public TurretKind next() {
-		return this == ARROW ? FROST : ARROW;
+		return this == GATLING ? MLRS : GATLING;
 	}
 
 	public Component displayName() {
-		return Component.translatable(this == ARROW ? "turret.kind.arrow" : "turret.kind.frost");
+		return Component.translatable(this == GATLING ? "turret.kind.gatling" : "turret.kind.mlrs");
 	}
 
-	/** The kind stored on a deployer, which is arrow when nothing has been chosen. */
+	/** 디플로이어에 저장된 종류. 아무것도 고르지 않았으면 기관포입니다. */
 	public static TurretKind of(ItemStack deployer) {
 		return values()[Math.floorMod(deployer.hasTag() ? deployer.getTag().getInt(DeployerItem.KIND) : 0, values().length)];
 	}

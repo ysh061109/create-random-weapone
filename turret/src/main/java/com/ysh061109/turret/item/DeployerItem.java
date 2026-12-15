@@ -17,7 +17,7 @@ import net.minecraft.core.BlockPos;
 
 /**
  * The job's tool. Right-click a block face to install the chosen turret there (one turret item from the inventory),
- * right-click a turret to load it, and Shift + right-click to switch between the arrow and frost turret.
+ * right-click a turret to load it, and Shift + right-click to switch between the gatling and MLRS turret.
  */
 public class DeployerItem extends Item {
 	public static final String KIND = "Kind";

@@ -75,13 +75,13 @@ public class Screenshots {
 			player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Registrations.ENGINEER_CHESTPLATE.get()));
 			player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Registrations.ENGINEER_LEGGINGS.get()));
 			player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Registrations.ENGINEER_BOOTS.get()));
-			player.getInventory().add(new ItemStack(Registrations.ARROW_TURRET.get(), 2));
-			player.getInventory().add(new ItemStack(Registrations.FROST_TURRET.get(), 2));
-			player.getInventory().add(new ItemStack(Registrations.TURRET_BOLT.get(), 40));
-			player.getInventory().add(new ItemStack(Registrations.FROST_SHARD.get(), 20));
+			player.getInventory().add(new ItemStack(Registrations.GATLING_TURRET.get(), 2));
+			player.getInventory().add(new ItemStack(Registrations.MLRS_TURRET.get(), 2));
+			player.getInventory().add(new ItemStack(Registrations.GATLING_ROUND.get(), 40));
+			player.getInventory().add(new ItemStack(Registrations.MLRS_ROCKET.get(), 20));
 			BlockPos base = player.blockPosition();
-			Turrets.place(player, level, base.west(3), TurretKind.ARROW);
-			Turrets.place(player, level, base.east(3), TurretKind.FROST);
+			Turrets.place(player, level, base.west(3), TurretKind.GATLING);
+			Turrets.place(player, level, base.east(3), TurretKind.MLRS);
 			for (BlockPos pos : new BlockPos[] {base.west(3), base.east(3)}) {
 				TurretBlockEntity turret = (TurretBlockEntity) level.getBlockEntity(pos);
 				turret.addAmmo(20);
@@ -91,7 +91,7 @@ public class Screenshots {
 		});
 		shot(30, "outfit");     // the engineer in full outfit between the two turrets
 		shot(30, "turrets");    // both turrets loaded, barrels facing the camera
-		shot(50, "firing");     // bolts in flight, frost shots landing
+		shot(50, "firing");     // tracers and rockets in flight
 		step(40, () -> Minecraft.getInstance().stop());
 	}
 

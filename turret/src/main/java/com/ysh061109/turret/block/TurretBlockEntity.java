@@ -3,15 +3,14 @@ package com.ysh061109.turret.block;
 import com.ysh061109.turret.Config;
 import com.ysh061109.turret.Registrations;
 import com.ysh061109.turret.TurretKind;
-import com.ysh061109.turret.entity.TurretBoltEntity;
+import com.ysh061109.turret.entity.GatlingBulletEntity;
+import com.ysh061109.turret.entity.RocketEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -28,7 +27,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Holds a turret's ammo and fires it at the nearest hostile mob it can see. */
+/** 포탑의 탄약을 담고, 볼 수 있는 가장 가까운 적대 몹에게 발사합니다. */
 public class TurretBlockEntity extends BlockEntity {
 	private static final String AMMO = "Ammo", COOLDOWN = "Cooldown";
 	/** Looking for a target every tick is wasteful; every few ticks is plenty for a turret. */
@@ -102,10 +101,10 @@ public class TurretBlockEntity extends BlockEntity {
 		LivingEntity target = findTarget(level, muzzle);
 		if (target == null)
 			return;
-		if (kind() == TurretKind.ARROW)
-			fireArrow(level, pos, muzzle, target);
+		if (kind() == TurretKind.GATLING)
+			fireGatling(level, pos, muzzle, target);
 		else
-			fireFrost(level, pos, muzzle, target);
+			fireRocket(level, pos, muzzle, target);
 		ammo--;
 		cooldown = kind().cooldownTicks();
 		setChanged();
@@ -132,28 +131,30 @@ public class TurretBlockEntity extends BlockEntity {
 		return hit.getType() == HitResult.Type.MISS;
 	}
 
-	private void fireArrow(ServerLevel level, BlockPos pos, Vec3 muzzle, LivingEntity target) {
+	/** 기관포: 탄환을 빠르게 한 발 쏘고, 총구에서 불꽃과 불똥이 튑니다. */
+	private void fireGatling(ServerLevel level, BlockPos pos, Vec3 muzzle, LivingEntity target) {
 		Vec3 aim = target.getEyePosition().subtract(muzzle);
-		TurretBoltEntity bolt = new TurretBoltEntity(level, muzzle.x, muzzle.y, muzzle.z);
-		bolt.setBaseDamage(Config.ARROW_DAMAGE.get());
-		bolt.pickup = AbstractArrow.Pickup.DISALLOWED; // the turret keeps its bolts, nobody picks these up
-		bolt.shoot(aim.x, aim.y, aim.z, 1.6F, 1.0F);
-		level.addFreshEntity(bolt);
-		level.playSound(null, pos, SoundEvents.ARROW_SHOOT, SoundSource.BLOCKS, 0.8F, 1.2F);
+		GatlingBulletEntity bullet = new GatlingBulletEntity(Registrations.GATLING_BULLET_ENTITY.get(), level);
+		bullet.setPos(muzzle.x, muzzle.y, muzzle.z);
+		bullet.setBaseDamage(Config.GATLING_DAMAGE.get());
+		bullet.pickup = AbstractArrow.Pickup.DISALLOWED; // 포탑이 탄을 보관하므로 주워 갈 수 없습니다
+		bullet.shoot(aim.x, aim.y, aim.z, 3.2F, 1.5F);
+		level.addFreshEntity(bullet);
+		level.sendParticles(Registrations.BURST.get(), muzzle.x, muzzle.y, muzzle.z, 3, 0.05, 0.05, 0.05, 0.01);
+		level.sendParticles(Registrations.SPARK.get(), muzzle.x, muzzle.y, muzzle.z, 6, 0.1, 0.1, 0.1, 0.15);
+		level.playSound(null, pos, SoundEvents.DISPENSER_DISPENSE, SoundSource.BLOCKS, 0.9F, 1.4F);
 	}
 
-	/** A frost shot lands at once: a trail of snowflakes, a little damage, and a slowing chill. */
-	private void fireFrost(ServerLevel level, BlockPos pos, Vec3 muzzle, LivingEntity target) {
-		Vec3 end = target.getEyePosition();
-		Vec3 path = end.subtract(muzzle);
-		int steps = 12;
-		for (int step = 1; step <= steps; step++) {
-			Vec3 point = muzzle.add(path.scale(step / (double) steps));
-			level.sendParticles(Registrations.FROST_FLAKE.get(), point.x, point.y, point.z, 1, 0, 0, 0, 0);
-		}
-		target.hurt(level.damageSources().magic(), (float) (double) Config.FROST_DAMAGE.get());
-		target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Config.FROST_SLOW_TICKS.get(), 1));
-		level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.7F, 1.6F);
+	/** MLRS: 로켓 한 발을 발사합니다. 꼬리의 연기는 로켓이 직접 만듭니다. */
+	private void fireRocket(ServerLevel level, BlockPos pos, Vec3 muzzle, LivingEntity target) {
+		Vec3 aim = target.getEyePosition().subtract(muzzle);
+		RocketEntity rocket = new RocketEntity(Registrations.ROCKET_ENTITY.get(), level);
+		rocket.setPos(muzzle.x, muzzle.y, muzzle.z);
+		rocket.shoot(aim.x, aim.y, aim.z, 1.1F, 0.0F);
+		level.addFreshEntity(rocket);
+		level.sendParticles(Registrations.BURST.get(), muzzle.x, muzzle.y, muzzle.z, 10, 0.15, 0.15, 0.15, 0.03);
+		level.sendParticles(Registrations.SMOKE.get(), muzzle.x, muzzle.y, muzzle.z, 16, 0.2, 0.2, 0.2, 0.02);
+		level.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.BLOCKS, 1.2F, 0.9F);
 	}
 
 	@Override

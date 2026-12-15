@@ -11,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -47,12 +46,12 @@ public class TurretTests {
 	@GameTest(template = "empty", batch = "turret")
 	public static void placingUsesOneTurretFromTheInventory(GameTestHelper helper) {
 		Player player = engineer(helper);
-		player.getInventory().add(new ItemStack(Registrations.ARROW_TURRET.get(), 2));
+		player.getInventory().add(new ItemStack(Registrations.GATLING_TURRET.get(), 2));
 		ServerLevel level = helper.getLevel();
 		BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
-		check(helper, Turrets.place(player, level, pos, TurretKind.ARROW), "did not place");
-		check(helper, level.getBlockState(pos).is(Registrations.ARROW_TURRET_BLOCK.get()), "no arrow turret was placed");
-		check(helper, count(player, Registrations.ARROW_TURRET.get()) == 1, "turret item not used up: " + count(player, Registrations.ARROW_TURRET.get()));
+		check(helper, Turrets.place(player, level, pos, TurretKind.GATLING), "did not place");
+		check(helper, level.getBlockState(pos).is(Registrations.GATLING_TURRET_BLOCK.get()), "no gatling turret was placed");
+		check(helper, count(player, Registrations.GATLING_TURRET.get()) == 1, "turret item not used up: " + count(player, Registrations.GATLING_TURRET.get()));
 		helper.succeed();
 	}
 
@@ -61,7 +60,7 @@ public class TurretTests {
 		Player player = engineer(helper);
 		ServerLevel level = helper.getLevel();
 		BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
-		check(helper, !Turrets.place(player, level, pos, TurretKind.FROST), "placed without an item");
+		check(helper, !Turrets.place(player, level, pos, TurretKind.MLRS), "placed without an item");
 		check(helper, level.getBlockState(pos).isAir(), "a block appeared anyway");
 		helper.succeed();
 	}
@@ -69,51 +68,52 @@ public class TurretTests {
 	@GameTest(template = "empty", batch = "turret")
 	public static void loadingTakesAmmoFromTheInventory(GameTestHelper helper) {
 		Player player = engineer(helper);
-		player.getInventory().add(new ItemStack(Registrations.ARROW_TURRET.get(), 1));
-		player.getInventory().add(new ItemStack(Registrations.TURRET_BOLT.get(), 40));
+		player.getInventory().add(new ItemStack(Registrations.GATLING_TURRET.get(), 1));
+		player.getInventory().add(new ItemStack(Registrations.GATLING_ROUND.get(), 40));
 		ServerLevel level = helper.getLevel();
 		BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
-		check(helper, Turrets.place(player, level, pos, TurretKind.ARROW), "did not place");
+		check(helper, Turrets.place(player, level, pos, TurretKind.GATLING), "did not place");
 		TurretBlockEntity turret = (TurretBlockEntity) level.getBlockEntity(pos);
 		int moved = turret.loadFrom(player);
 		check(helper, moved == Math.min(40, Math.min(Config.AMMO_PER_LOAD.get(), Config.MAX_AMMO.get())), "moved " + moved);
 		check(helper, turret.ammo() == moved, "ammo " + turret.ammo());
-		check(helper, count(player, Registrations.TURRET_BOLT.get()) == 40 - moved, "arrows left " + count(player, Registrations.TURRET_BOLT.get()));
+		check(helper, count(player, Registrations.GATLING_ROUND.get()) == 40 - moved, "rounds left " + count(player, Registrations.GATLING_ROUND.get()));
 		helper.succeed();
 	}
 
 	@GameTest(template = "empty", batch = "turret")
-	public static void arrowTurretShootsAHostileMob(GameTestHelper helper) {
+	public static void gatlingTurretShootsAHostileMob(GameTestHelper helper) {
 		floor(helper);
 		Player player = engineer(helper);
-		player.getInventory().add(new ItemStack(Registrations.ARROW_TURRET.get(), 1));
+		player.getInventory().add(new ItemStack(Registrations.GATLING_TURRET.get(), 1));
 		ServerLevel level = helper.getLevel();
 		BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
-		check(helper, Turrets.place(player, level, pos, TurretKind.ARROW), "did not place");
+		check(helper, Turrets.place(player, level, pos, TurretKind.GATLING), "did not place");
 		TurretBlockEntity turret = (TurretBlockEntity) level.getBlockEntity(pos);
 		turret.addAmmo(5);
 		var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 5));
 		helper.runAfterDelay(60, () -> {
-			check(helper, turret.ammo() < 5, "the turret never fired at the zombie: ammo " + turret.ammo()
+			check(helper, turret.ammo() < 5, "the gatling turret never fired at the zombie: ammo " + turret.ammo()
 				+ " zombie alive " + zombie.isAlive() + " at " + zombie.position());
 			helper.succeed();
 		});
 	}
 
 	@GameTest(template = "empty", batch = "turret")
-	public static void frostTurretSlowsTheMob(GameTestHelper helper) {
+	public static void mlrsRocketHurtsAMobInTheBlast(GameTestHelper helper) {
 		floor(helper);
 		Player player = engineer(helper);
-		player.getInventory().add(new ItemStack(Registrations.FROST_TURRET.get(), 1));
+		player.getInventory().add(new ItemStack(Registrations.MLRS_TURRET.get(), 1));
 		ServerLevel level = helper.getLevel();
 		BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
-		check(helper, Turrets.place(player, level, pos, TurretKind.FROST), "did not place");
+		check(helper, Turrets.place(player, level, pos, TurretKind.MLRS), "did not place");
 		TurretBlockEntity turret = (TurretBlockEntity) level.getBlockEntity(pos);
 		turret.addAmmo(3);
 		var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 5));
-		helper.runAfterDelay(60, () -> {
-			check(helper, zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the frost turret never slowed the zombie: alive "
-				+ zombie.isAlive() + " at " + zombie.position() + " ammo " + turret.ammo());
+		helper.runAfterDelay(80, () -> {
+			boolean hurt = !zombie.isAlive() || zombie.getHealth() < zombie.getMaxHealth();
+			check(helper, hurt, "the MLRS never hit the zombie: ammo " + turret.ammo() + " zombie alive " + zombie.isAlive()
+				+ " at " + zombie.position());
 			helper.succeed();
 		});
 	}
@@ -122,17 +122,17 @@ public class TurretTests {
 	public static void placedTurretsAreCappedPerPlayer(GameTestHelper helper) {
 		Player player = engineer(helper);
 		int cap = Config.MAX_TURRETS.get();
-		player.getInventory().add(new ItemStack(Registrations.ARROW_TURRET.get(), cap + 1));
+		player.getInventory().add(new ItemStack(Registrations.GATLING_TURRET.get(), cap + 1));
 		ServerLevel level = helper.getLevel();
 		BlockPos first = helper.absolutePos(new BlockPos(1, 2, 1));
 		for (int i = 0; i <= cap; i++) {
 			BlockPos pos = helper.absolutePos(new BlockPos(1 + i % 6, 2, 1 + i / 6));
-			check(helper, Turrets.place(player, level, pos, TurretKind.ARROW), "did not place " + i);
+			check(helper, Turrets.place(player, level, pos, TurretKind.GATLING), "did not place " + i);
 		}
-		check(helper, !level.getBlockState(first).is(Registrations.ARROW_TURRET_BLOCK.get()), "the oldest turret was not removed");
+		check(helper, !level.getBlockState(first).is(Registrations.GATLING_TURRET_BLOCK.get()), "the oldest turret was not removed");
 		int standing = 0;
 		for (int i = 0; i <= cap; i++)
-			if (level.getBlockState(helper.absolutePos(new BlockPos(1 + i % 6, 2, 1 + i / 6))).is(Registrations.ARROW_TURRET_BLOCK.get()))
+			if (level.getBlockState(helper.absolutePos(new BlockPos(1 + i % 6, 2, 1 + i / 6))).is(Registrations.GATLING_TURRET_BLOCK.get()))
 				standing++;
 		check(helper, standing == cap, "standing turrets " + standing + " != cap " + cap);
 		helper.succeed();

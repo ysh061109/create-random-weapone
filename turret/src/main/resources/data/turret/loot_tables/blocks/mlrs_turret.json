@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "turret:arrow_turret"
+          "name": "turret:mlrs_turret"
         }
       ],
       "conditions": [

@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=south": {
-      "model": "turret:block/arrow_turret"
+      "model": "turret:block/mlrs_turret"
     },
     "facing=west": {
-      "model": "turret:block/arrow_turret",
+      "model": "turret:block/mlrs_turret",
       "y": 90
     },
     "facing=north": {
-      "model": "turret:block/arrow_turret",
+      "model": "turret:block/mlrs_turret",
       "y": 180
     },
     "facing=east": {
-      "model": "turret:block/arrow_turret",
+      "model": "turret:block/mlrs_turret",
       "y": 270
     }
   }

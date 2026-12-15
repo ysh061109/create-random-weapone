@@ -27,12 +27,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * A placed turret. Its 3D model is a set of boxes and tilted parts (see models/block); FACING turns the barrel toward
- * the way the player was looking when it went up. The block entity holds the ammo and does the shooting.
+ * 설치된 포탑. 3D 모델은 상자들의 모음이고(models/block), FACING은 설치한 플레이어가 보던 방향으로 포구를 돌립니다. 탄약과 발사는 블록 엔티티가 맡습니다.
  */
 public class TurretBlock extends BaseEntityBlock {
 	public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-	/** Covers the plinth and the body; the barrel and crystal spikes stick out past it visually only. */
+	/** 받침대와 몸체를 덮는 충돌 범위. 포구나 로켓 발사대는 모양으로만 튀어나옵니다. */
 	private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 12, 14);
 
 	private final TurretKind kind;
