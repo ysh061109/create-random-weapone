@@ -10,6 +10,7 @@ import com.ysh061109.architect.Architect;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
@@ -19,25 +20,14 @@ import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 /**
- * The hologram: every block still to land is drawn as a translucent cyan volume. Only the faces that touch air are
- * drawn, a bright scan band climbs through the structure, each block flickers a little, the edges are lit, and a
- * projector curtain and rotating ring sit under it. It's drawn in the world, so the builder and everyone around
- * sees the same thing.
+ * The hologram: every block still to land is drawn as its real outline. Each box of a block's shape (a stair's
+ * steps, a slab's half) gets a translucent face and lit edges, tinted by its kind of block. A scan band climbs
+ * through the structure, each block flickers a little, a projector curtain sits at the scan height, and a rotating
+ * ring sits under it. It's drawn in the world, so the builder and everyone around sees the same thing.
  */
 @Mod.EventBusSubscriber(modid = Architect.ID, value = Dist.CLIENT)
 public final class HologramRenderer {
 	private static final int FILL = 0x6FD8FF, EDGE = 0xB8F0FF, CURTAIN = 0x9FE6FF, RING = 0xC8F4FF;
-
-	/** Each face: its neighbour offset, then its four corners (as offsets from the block's min corner). */
-	private static final int[][] FACE_NORMALS = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-	private static final int[][][] FACE_CORNERS = {
-		{{1, 0, 0}, {1, 1, 0}, {1, 1, 1}, {1, 0, 1}},
-		{{0, 0, 0}, {0, 0, 1}, {0, 1, 1}, {0, 1, 0}},
-		{{0, 1, 0}, {0, 1, 1}, {1, 1, 1}, {1, 1, 0}},
-		{{0, 0, 0}, {1, 0, 0}, {1, 0, 1}, {0, 0, 1}},
-		{{0, 0, 1}, {1, 0, 1}, {1, 1, 1}, {0, 1, 1}},
-		{{0, 0, 0}, {0, 1, 0}, {1, 1, 0}, {1, 0, 0}},
-	};
 
 	private HologramRenderer() {}
 
@@ -73,39 +63,29 @@ public final class HologramRenderer {
 		float cy = Math.max(0f, Math.min(holo.height, sweep));
 		int curtain = (int) (255 * 0.10f) << 24 | CURTAIN;
 		quad(b, m, holo.minX, cy, holo.minZ, holo.maxX, cy, holo.maxZ, curtain);
+
+		// faces of every box of every block still to land
 		for (int k = holo.built; k < holo.order.length; k++) {
 			int idx = holo.order[k];
 			int x = holo.xyz[3 * idx], y = holo.xyz[3 * idx + 1], z = holo.xyz[3 * idx + 2];
 			float band = clamp01(1f - Math.abs(y + 0.5f - sweep) / 1.6f);
 			float flicker = 0.8f + 0.2f * (float) Math.sin(t * 0.9f + x * 1.7f + y * 2.3f + z * 3.1f);
-			int fill = (int) (255 * clamp01((0.16f + 0.42f * band) * flicker)) << 24 | FILL;
-			for (int f = 0; f < 6; f++) {
-				int[] n = FACE_NORMALS[f];
-				if (holo.occupied.contains(HologramClient.Holo.key(x + n[0], y + n[1], z + n[2])))
-					continue;
-				int[][] c = FACE_CORNERS[f];
-				for (int[] corner : c)
-					vertex(b, m, x + corner[0], y + corner[1], z + corner[2], fill);
-			}
+			int fill = (int) (255 * clamp01((0.12f + 0.30f * band) * flicker)) << 24 | mix(FILL, holo.tints[idx], 0.5f);
+			for (AABB box : holo.boxes[idx])
+				faces(b, m, x, y, z, box, fill);
 		}
 		Tesselator.getInstance().end();
 
-		// edges of every visible block, lit a little brighter than the faces
+		// edges of every box, brighter where the scan band is
 		RenderSystem.lineWidth(1.0f);
 		b.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR);
 		for (int k = holo.built; k < holo.order.length; k++) {
 			int idx = holo.order[k];
 			int x = holo.xyz[3 * idx], y = holo.xyz[3 * idx + 1], z = holo.xyz[3 * idx + 2];
 			float band = clamp01(1f - Math.abs(y + 0.5f - sweep) / 1.6f);
-			int edge = (int) (255 * clamp01(0.30f + 0.55f * band)) << 24 | EDGE;
-			for (int i = 0; i < 8; i++)
-				for (int bit : new int[] {1, 2, 4}) {
-					if ((i & bit) != 0)
-						continue;
-					int j = i | bit;
-					vertex(b, m, x + (i & 1), y + (i >> 1 & 1), z + (i >> 2 & 1), edge);
-					vertex(b, m, x + (j & 1), y + (j >> 1 & 1), z + (j >> 2 & 1), edge);
-				}
+			int edge = (int) (255 * clamp01(0.35f + 0.55f * band)) << 24 | mix(EDGE, holo.tints[idx], 0.35f);
+			for (AABB box : holo.boxes[idx])
+				edges(b, m, x, y, z, box, edge);
 		}
 		Tesselator.getInstance().end();
 
@@ -128,6 +108,73 @@ public final class HologramRenderer {
 		RenderSystem.disableBlend();
 	}
 
+	/** The six faces of one box, offset to its cell. */
+	private static void faces(BufferBuilder b, Matrix4f m, int x, int y, int z, AABB box, int argb) {
+		double x1 = x + box.minX, x2 = x + box.maxX, y1 = y + box.minY, y2 = y + box.maxY, z1 = z + box.minZ, z2 = z + box.maxZ;
+		quadXY(b, m, x1, y1, z1, x2, y2, z1, argb);
+		quadXY(b, m, x1, y1, z2, x2, y2, z2, argb);
+		quadYZ(b, m, x1, y1, z1, x1, y2, z2, argb);
+		quadYZ(b, m, x2, y1, z1, x2, y2, z2, argb);
+		quadXZ(b, m, x1, y1, z1, x2, y1, z2, argb);
+		quadXZ(b, m, x1, y2, z1, x2, y2, z2, argb);
+	}
+
+	/** The twelve edges of one box, offset to its cell. */
+	private static void edges(BufferBuilder b, Matrix4f m, int x, int y, int z, AABB box, int argb) {
+		float x1 = (float) (x + box.minX), x2 = (float) (x + box.maxX);
+		float y1 = (float) (y + box.minY), y2 = (float) (y + box.maxY);
+		float z1 = (float) (z + box.minZ), z2 = (float) (z + box.maxZ);
+		line(b, m, x1, y1, z1, x2, y1, z1, argb);
+		line(b, m, x1, y2, z1, x2, y2, z1, argb);
+		line(b, m, x1, y1, z2, x2, y1, z2, argb);
+		line(b, m, x1, y2, z2, x2, y2, z2, argb);
+		line(b, m, x1, y1, z1, x1, y2, z1, argb);
+		line(b, m, x2, y1, z1, x2, y2, z1, argb);
+		line(b, m, x1, y1, z2, x1, y2, z2, argb);
+		line(b, m, x2, y1, z2, x2, y2, z2, argb);
+		line(b, m, x1, y1, z1, x1, y1, z2, argb);
+		line(b, m, x2, y1, z1, x2, y1, z2, argb);
+		line(b, m, x1, y2, z1, x1, y2, z2, argb);
+		line(b, m, x2, y2, z1, x2, y2, z2, argb);
+	}
+
+	private static void quadXY(BufferBuilder b, Matrix4f m, double x1, double y1, double z1, double x2, double y2, double z2, int argb) {
+		quadAt(b, m, (float) x1, (float) y1, (float) z1, (float) x2, (float) y2, (float) z2, argb);
+	}
+
+	private static void quadYZ(BufferBuilder b, Matrix4f m, double x1, double y1, double z1, double x2, double y2, double z2, int argb) {
+		quadAt(b, m, (float) x1, (float) y1, (float) z1, (float) x1, (float) y2, (float) z2, argb);
+	}
+
+	private static void quadXZ(BufferBuilder b, Matrix4f m, double x1, double y1, double z1, double x2, double y2, double z2, int argb) {
+		quadAt(b, m, (float) x1, (float) y1, (float) z1, (float) x2, (float) y1, (float) z2, argb);
+	}
+
+	/** A flat quad from the corner (x1,y1,z1) to the opposite corner (x2,y2,z2), whichever plane it lies in. */
+	private static void quadAt(BufferBuilder b, Matrix4f m, float x1, float y1, float z1, float x2, float y2, float z2, int argb) {
+		if (x1 == x2) {
+			vertex(b, m, x1, y1, z1, argb);
+			vertex(b, m, x1, y2, z1, argb);
+			vertex(b, m, x2, y2, z2, argb);
+			vertex(b, m, x2, y1, z2, argb);
+		} else if (y1 == y2) {
+			vertex(b, m, x1, y1, z1, argb);
+			vertex(b, m, x1, y1, z2, argb);
+			vertex(b, m, x2, y2, z2, argb);
+			vertex(b, m, x2, y2, z1, argb);
+		} else {
+			vertex(b, m, x1, y1, z1, argb);
+			vertex(b, m, x1, y2, z1, argb);
+			vertex(b, m, x2, y2, z2, argb);
+			vertex(b, m, x2, y1, z2, argb);
+		}
+	}
+
+	private static void line(BufferBuilder b, Matrix4f m, float x1, float y1, float z1, float x2, float y2, float z2, int argb) {
+		vertex(b, m, x1, y1, z1, argb);
+		vertex(b, m, x2, y2, z2, argb);
+	}
+
 	private static void quad(BufferBuilder b, Matrix4f m, float x1, float y, float z1, float x2, float y2, float z2, int argb) {
 		vertex(b, m, x1, y, z1, argb);
 		vertex(b, m, x1, y2, z2, argb);
@@ -139,6 +186,14 @@ public final class HologramRenderer {
 		Vector4f v = m.transform(new Vector4f(x, y, z, 1f));
 		b.vertex(v.x(), v.y(), v.z()).color((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
 			.endVertex();
+	}
+
+	/** Blends two RGB colours; {@code t} = 0 gives {@code a}, 1 gives {@code b}. */
+	private static int mix(int a, int b, float t) {
+		int r = (int) ((a >> 16 & 0xFF) + ((b >> 16 & 0xFF) - (a >> 16 & 0xFF)) * t);
+		int g = (int) ((a >> 8 & 0xFF) + ((b >> 8 & 0xFF) - (a >> 8 & 0xFF)) * t);
+		int bl = (int) ((a & 0xFF) + ((b & 0xFF) - (a & 0xFF)) * t);
+		return r << 16 | g << 8 | bl;
 	}
 
 	private static float clamp01(float v) {

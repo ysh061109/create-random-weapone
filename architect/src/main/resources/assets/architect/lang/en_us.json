@@ -64,5 +64,13 @@
   "architect.showcase.preview": "Choosing",
   "architect.showcase.building": "Building...",
   "architect.showcase.choosing": "Pick an attack",
-  "architect.showcase.chosen": "Chosen"
+  "architect.showcase.chosen": "Chosen",
+  "architect.picker.requires": "Required mods",
+  "architect.picker.blocks": "%s blocks",
+  "architect.picker.installed": "Installed",
+  "architect.picker.missing": "Missing",
+  "architect.picker.all_present": "All mods installed",
+  "architect.picker.some_missing": "%s mod(s) missing",
+  "architect.picker.fallback_note": "Missing blocks become gray concrete",
+  "architect.picker.unreadable": "Can't read this file"
 }

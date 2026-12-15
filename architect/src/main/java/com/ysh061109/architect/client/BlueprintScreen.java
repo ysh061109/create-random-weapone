@@ -8,17 +8,29 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
 
+import com.ysh061109.architect.Schem;
+import com.ysh061109.architect.Schematics;
 import com.ysh061109.architect.Sounds;
 import com.ysh061109.architect.net.Network;
 import com.ysh061109.architect.net.PreviewPacket;
 import com.ysh061109.architect.net.UploadPacket;
 
+import java.util.Comparator;
+import java.util.Map;
+import java.util.TreeMap;
+
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLPaths;
 
 /**
@@ -36,6 +48,9 @@ public final class BlueprintScreen extends Screen {
 	private static final int ROW_H = 14;
 	private static final int FULL_H = 202;
 	private static final int UNROLL_TICKS = 14;
+	/** The requirements panel beside the sheet, and the gap between them. */
+	private static final int REQ_W = 176, GAP = 10, REQ_ROW_H = 26;
+	private static final int GREEN = 0xFF7CFF9A, RED = 0xFFFF8A8A, AMBER = 0xFFFFD27A;
 
 	// cyanotype palette
 	private static final int PRUSSIAN_TOP = 0xF21E5E8E, PRUSSIAN_BOTTOM = 0xF20A2A4E;
@@ -61,6 +76,12 @@ public final class BlueprintScreen extends Screen {
 	private int age;
 	private BlueprintButton confirmButton, cancelButton;
 	private boolean committed;
+
+	/** One mod the selected file needs: its block count, whether it's installed, and a block to show as its icon. */
+	private record Need(String namespace, String name, int blocks, boolean installed, ItemStack icon) {}
+	private List<Need> needs = new ArrayList<>();
+	private int needsFor = -1;
+	private boolean needsBroken;
 
 	public BlueprintScreen() {
 		super(Component.translatable("architect.picker.title"));
@@ -94,7 +115,7 @@ public final class BlueprintScreen extends Screen {
 		}
 		selected = Math.min(selected, Math.max(0, files.size() - 1));
 		int top = finalTop(), bottom = top + FULL_H;
-		int left = width / 2 - PANEL_W / 2, right = left + PANEL_W;
+		int left = sheetLeft(), right = left + PANEL_W;
 		confirmButton = addRenderableWidget(new BlueprintButton(left + 14, bottom - 26, 100, 20,
 			Component.translatable("architect.picker.confirm"), this::confirm));
 		confirmButton.active = !files.isEmpty();
@@ -109,6 +130,51 @@ public final class BlueprintScreen extends Screen {
 
 	private int finalTop() {
 		return height / 2 - FULL_H / 2;
+	}
+
+	/** The sheet and the requirements panel are centred together, so the sheet's own left edge moves with the width. */
+	private int sheetLeft() {
+		return width / 2 - (PANEL_W + GAP + REQ_W) / 2;
+	}
+
+	/** Works out which mods the selected file needs, once per selection. */
+	private void loadNeeds() {
+		if (needsFor == selected)
+			return;
+		needsFor = selected;
+		needs = new ArrayList<>();
+		needsBroken = false;
+		if (files.isEmpty() || selected >= files.size())
+			return;
+		try {
+			Schem schem = Schematics.parse(Files.readAllBytes(files.get(selected)), Integer.MAX_VALUE);
+			Map<String, Integer> blocksByMod = new TreeMap<>();
+			Map<String, String> bestBlock = new TreeMap<>();
+			Map<String, Integer> bestCount = new TreeMap<>();
+			for (Map.Entry<String, Integer> e : schem.sources().entrySet()) {
+				String id = e.getKey();
+				int colon = id.indexOf(':');
+				String ns = colon < 0 ? "minecraft" : id.substring(0, colon);
+				blocksByMod.merge(ns, e.getValue(), Integer::sum);
+				if (e.getValue() > bestCount.getOrDefault(ns, 0)) {
+					bestCount.put(ns, e.getValue());
+					bestBlock.put(ns, id);
+				}
+			}
+			for (Map.Entry<String, Integer> e : blocksByMod.entrySet()) {
+				String ns = e.getKey();
+				Item item = BuiltInRegistries.BLOCK.get(new ResourceLocation(bestBlock.get(ns))).asItem();
+				if (item == Items.AIR)
+					item = Items.BARRIER; // a block with no item form still gets an icon
+				boolean installed = ns.equals("minecraft") || ModList.get().isLoaded(ns);
+				String name = ModList.get().getModContainerById(ns).map(c -> c.getModInfo().getDisplayName()).orElse(ns);
+				needs.add(new Need(ns, name, e.getValue(), installed, new ItemStack(item)));
+			}
+			// missing mods first, then the ones with the most blocks
+			needs.sort(Comparator.comparing(Need::installed).thenComparing(Need::blocks, Comparator.reverseOrder()));
+		} catch (IOException | RuntimeException e) {
+			needsBroken = true;
+		}
 	}
 
 	@Override
@@ -197,7 +263,7 @@ public final class BlueprintScreen extends Screen {
 	@Override
 	public boolean mouseClicked(double x, double y, int button) {
 		int top = finalTop();
-		int left = width / 2 - PANEL_W / 2 + 10, right = width / 2 + PANEL_W / 2 - 10;
+		int left = sheetLeft() + 10, right = sheetLeft() + PANEL_W - 10;
 		if (x >= left && x <= right) {
 			int row = (int) ((y - (top + LIST_TOP)) / ROW_H);
 			if (y >= top + LIST_TOP && row >= 0 && row < ROWS && scroll + row < files.size()) {
@@ -267,7 +333,7 @@ public final class BlueprintScreen extends Screen {
 		float t = age + partialTick;
 		float p = easeOutCubic(t / UNROLL_TICKS);
 		int h = Math.max(4, Math.round(FULL_H * p));
-		int left = width / 2 - PANEL_W / 2, right = left + PANEL_W;
+		int left = sheetLeft(), right = left + PANEL_W;
 		int top = height / 2 - h / 2, bottom = top + h;
 
 		// soft shadow and a faint cyan halo while the sheet is open
@@ -328,12 +394,14 @@ public final class BlueprintScreen extends Screen {
 		if (t < 16f)
 			return; // still unrolling: nothing readable yet
 
+		loadNeeds();
+
 		// title block, with the rule under it inked left to right
 		float titleA = clamp01((t - 16f) / 8f);
 		if (titleA > 0.02f) {
 			int ty = top + 10;
 			String title = this.title.getString();
-			text(g, title, width / 2 - font.width(title) / 2, ty, alpha(INK, titleA), true);
+			text(g, title, sheetLeft() + PANEL_W / 2 - font.width(title) / 2, ty, alpha(INK, titleA), true);
 			text(g, "A-01", left + 14, ty, alpha(INK_FAINT, titleA), false);
 			int ruleW = Math.round((PANEL_W - 28) * clamp01((t - 18f) / 8f));
 			g.fill(left + 14, top + LIST_TOP - 6, left + 14 + ruleW, top + LIST_TOP - 5, alpha(INK_DIM, titleA));
@@ -343,7 +411,7 @@ public final class BlueprintScreen extends Screen {
 			float a = clamp01((t - 22f) / 6f);
 			if (a > 0.02f) {
 				Component none = Component.translatable("architect.no_schematics").withStyle(ChatFormatting.GRAY);
-				g.drawCenteredString(font, none, width / 2, top + h / 2, alpha(INK_DIM, a));
+				g.drawCenteredString(font, none, sheetLeft() + PANEL_W / 2, top + h / 2, alpha(INK_DIM, a));
 			}
 		} else {
 			// file list: rows slide in one after another
@@ -378,15 +446,18 @@ public final class BlueprintScreen extends Screen {
 				g.fill(x1, dy - 3, x1 + 1, dy + 4, c);
 				g.fill(x2 - 1, dy - 3, x2, dy + 4, c);
 				String label = sizeLabel(sizes.get(selected));
-				text(g, label, width / 2 - font.width(label) / 2, dy - 10, alpha(INK, da), true);
+				text(g, label, sheetLeft() + PANEL_W / 2 - font.width(label) / 2, dy - 10, alpha(INK, da), true);
 			}
 		}
 
 		float hintA = clamp01((t - 32f) / 8f);
 		if (hintA > 0.02f) {
 			Component hint = Component.translatable("architect.picker.hint").withStyle(ChatFormatting.GRAY);
-			g.drawCenteredString(font, hint, width / 2, top + 165, alpha(0xFFFFFFFF, hintA));
+			g.drawCenteredString(font, hint, sheetLeft() + PANEL_W / 2, top + 165, alpha(0xFFFFFFFF, hintA));
 		}
+
+		if (t > 24f)
+			renderNeeds(g, t, top, bottom, left + PANEL_W + GAP);
 
 		// the buttons only appear once the sheet is open, and keep their final place
 		boolean buttonsOn = t >= UNROLL_TICKS + 4;
@@ -394,6 +465,53 @@ public final class BlueprintScreen extends Screen {
 		cancelButton.visible = buttonsOn;
 		confirmButton.active = buttonsOn && !files.isEmpty();
 		super.render(g, mouseX, mouseY, partialTick);
+	}
+
+	/** The requirements panel: the mods the selected file needs, with an icon, a block count and whether each is here. */
+	private void renderNeeds(GuiGraphics g, float t, int top, int bottom, int reqLeft) {
+		float a = clamp01((t - 24f) / 8f);
+		int reqRight = reqLeft + REQ_W;
+		g.fillGradient(reqLeft, top, reqRight, bottom, PRUSSIAN_TOP, PRUSSIAN_BOTTOM);
+		outline(g, reqLeft + 4, top + 4, reqRight - 4, bottom - 4, alpha(0x88EAF6FF, a));
+		outline(g, reqLeft + 7, top + 7, reqRight - 7, bottom - 7, alpha(0x44A9D2EE, a));
+		String title = Component.translatable("architect.picker.requires").getString();
+		text(g, title, reqLeft + REQ_W / 2 - font.width(title) / 2, top + 14, alpha(INK, a), true);
+
+		if (needsBroken) {
+			g.drawCenteredString(font, Component.translatable("architect.picker.unreadable"), reqLeft + REQ_W / 2,
+				top + 60, alpha(RED, a));
+			return;
+		}
+		int y = top + 32;
+		int maxRows = (FULL_H - 32 - 44) / REQ_ROW_H;
+		for (int i = 0; i < needs.size() && i < maxRows; i++) {
+			Need need = needs.get(i);
+			int rowY = y + i * REQ_ROW_H;
+			g.renderItem(need.icon(), reqLeft + 12, rowY + 2);
+			int tx = reqLeft + 34;
+			String name = font.plainSubstrByWidth(need.name(), REQ_W - 44);
+			text(g, name, tx, rowY, alpha(INK, a), false);
+			String count = Component.translatable("architect.picker.blocks", need.blocks()).getString();
+			String status = Component.translatable(need.installed() ? "architect.picker.installed"
+				: "architect.picker.missing").getString();
+			text(g, count, tx, rowY + 10, alpha(INK_DIM, a), false);
+			text(g, status, reqLeft + REQ_W - 12 - font.width(status), rowY + 10,
+				alpha(need.installed() ? GREEN : RED, a), false);
+		}
+		if (needs.size() > maxRows)
+			text(g, "+" + (needs.size() - maxRows), reqLeft + 12, y + maxRows * REQ_ROW_H, alpha(INK_DIM, a), false);
+
+		long missing = needs.stream().filter(n -> !n.installed()).count();
+		int summaryY = bottom - 36;
+		if (missing == 0) {
+			text(g, font.plainSubstrByWidth(Component.translatable("architect.picker.all_present").getString(), REQ_W - 24),
+				reqLeft + 12, summaryY, alpha(GREEN, a), false);
+		} else {
+			text(g, Component.translatable("architect.picker.some_missing", missing).getString(), reqLeft + 12, summaryY,
+				alpha(AMBER, a), false);
+			text(g, font.plainSubstrByWidth(Component.translatable("architect.picker.fallback_note").getString(),
+				REQ_W - 24), reqLeft + 12, summaryY + 10, alpha(INK_DIM, a), false);
+		}
 	}
 
 	@Override

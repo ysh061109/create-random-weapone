@@ -52,15 +52,19 @@ public final class Architects {
 	private static final Map<UUID, Job> JOBS = new HashMap<>();
 	private static final Map<UUID, Long> COOLDOWN_UNTIL = new HashMap<>();
 
-	/** Breaker id for the crack overlays a slam leaves on the ground; any id that no entity uses would do. */
-	private static final int CRACK_ID = 0x41524348;
+	/**
+	 * Vanilla keeps one crack overlay per breaker id, so every cracked block needs an id of its own. These start at a
+	 * value no entity uses and count up from there.
+	 */
+	private static final int CRACK_ID_BASE = 0x41524348;
+	private static int nextCrackId;
 	/** How long the ground stays cracked after a slam, in ticks. */
 	private static final int CRACK_TICKS = 100;
 	/** The furthest from the middle a crack reaches, in blocks, so a huge build doesn't crack the whole world. */
 	private static final int CRACK_REACH = 16;
 
 	/** A ground block showing a crack overlay, which is cleared at {@code until} (game time). */
-	record Crack(ServerLevel level, BlockPos pos, long until) {}
+	record Crack(ServerLevel level, BlockPos pos, int breaker, long until) {}
 	private static final List<Crack> CRACKS = new ArrayList<>();
 
 	private Architects() {}
@@ -237,7 +241,7 @@ public final class Architects {
 		for (Iterator<Crack> it = CRACKS.iterator(); it.hasNext();) {
 			Crack crack = it.next();
 			if (crack.level().getGameTime() >= crack.until()) {
-				crack.level().destroyBlockProgress(CRACK_ID, crack.pos(), -1); // -1 clears the overlay
+				crack.level().destroyBlockProgress(crack.breaker(), crack.pos(), -1); // -1 clears the overlay
 				it.remove();
 			}
 		}
@@ -476,8 +480,9 @@ public final class Architects {
 				if (job.level.getBlockState(pos).isAir())
 					continue;
 				int stage = Mth.clamp((int) Math.round(7 * (1 - d / reach) + job.player.getRandom().nextInt(3)), 1, 8);
-				job.level.destroyBlockProgress(CRACK_ID, pos, stage);
-				CRACKS.add(new Crack(job.level, pos, until));
+				int breaker = CRACK_ID_BASE + nextCrackId++;
+				job.level.destroyBlockProgress(breaker, pos, stage);
+				CRACKS.add(new Crack(job.level, pos, breaker, until));
 			}
 		}
 	}

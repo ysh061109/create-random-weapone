@@ -64,5 +64,13 @@
   "architect.showcase.preview": "선택 중",
   "architect.showcase.building": "조립 중...",
   "architect.showcase.choosing": "공격 방식 선택",
-  "architect.showcase.chosen": "선택 완료"
+  "architect.showcase.chosen": "선택 완료",
+  "architect.picker.requires": "필요한 모드",
+  "architect.picker.blocks": "블록 %s개",
+  "architect.picker.installed": "설치됨",
+  "architect.picker.missing": "없음",
+  "architect.picker.all_present": "모든 모드가 설치되어 있습니다",
+  "architect.picker.some_missing": "모드 %s개 없음",
+  "architect.picker.fallback_note": "없는 블록은 회색 콘크리트로 대체",
+  "architect.picker.unreadable": "파일을 읽을 수 없습니다"
 }

@@ -9,6 +9,7 @@ import com.ysh061109.architect.Architect;
 import com.ysh061109.architect.net.HologramPacket;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -23,6 +24,9 @@ public final class HologramClient {
 		final int[] xyz;
 		final int[] order;
 		final int height, minX, maxX, minZ, maxZ;
+		/** Per cell: the boxes of its real outline, and its tint. */
+		final AABB[][] boxes;
+		final int[] tints;
 		final Set<Long> occupied = new HashSet<>();
 		int built;
 
@@ -41,6 +45,14 @@ public final class HologramClient {
 				x1 = Math.max(x1, x + 1);
 				z0 = Math.min(z0, z);
 				z1 = Math.max(z1, z + 1);
+			}
+			int cells = xyz.length / 3;
+			this.boxes = new AABB[cells][];
+			this.tints = new int[cells];
+			for (int i = 0; i < cells; i++) {
+				String state = p.states()[i];
+				boxes[i] = BlockShapes.boxes(state);
+				tints[i] = BlockShapes.tint(state);
 			}
 			this.height = top;
 			this.minX = x0 == Integer.MAX_VALUE ? 0 : x0;

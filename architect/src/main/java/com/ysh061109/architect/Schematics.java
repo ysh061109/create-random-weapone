@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -59,6 +60,7 @@ public final class Schematics {
 		var blocksList = root.getList("blocks", Tag.TAG_COMPOUND);
 		List<Schem.Cell> cells = new ArrayList<>();
 		int fallback = 0;
+		Map<String, Integer> sources = new TreeMap<>();
 		for (int i = 0; i < blocksList.size(); i++) {
 			CompoundTag entry = blocksList.getCompound(i);
 			var pos = entry.getList("pos", Tag.TAG_INT);
@@ -82,6 +84,6 @@ public final class Schematics {
 				b.x() * b.x() + b.y() * b.y() + b.z() * b.z()));
 			cells = new ArrayList<>(cells.subList(0, maxBlocks));
 		}
-		return new Schem(sizeX, sizeY, sizeZ, cells, original, fallback);
+		return new Schem(sizeX, sizeY, sizeZ, cells, original, fallback, sources);
 	}
 }
