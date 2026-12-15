@@ -90,5 +90,13 @@
   "wrenchpuzzle.config.charge_cap": "저장 용량",
   "wrenchpuzzle.config.charge_cap.desc": "한 번에 저장할 수 있는 최대 개수입니다. 0이면 무제한입니다.",
   "wrenchpuzzle.config.release_delay": "방출 지연",
-  "wrenchpuzzle.config.release_delay.desc": "저장한 공격을 우클릭으로 방출할 때, 실제로 나가기까지 걸리는 시간입니다. 상대가 보고 피할 수 있습니다."
+  "wrenchpuzzle.config.release_delay.desc": "저장한 공격을 우클릭으로 방출할 때, 실제로 나가기까지 걸리는 시간입니다. 상대가 보고 피할 수 있습니다.",
+  "wrenchpuzzle.menu.title": "저장 또는 반출",
+  "wrenchpuzzle.menu.store": "저장",
+  "wrenchpuzzle.menu.release": "반출",
+  "wrenchpuzzle.menu.start": "퍼즐",
+  "wrenchpuzzle.menu.info_ready": "준비된 공격 있음",
+  "wrenchpuzzle.menu.info_none": "준비된 공격 없음",
+  "wrenchpuzzle.menu.stored": "보관 %s개",
+  "wrenchpuzzle.ready": "준비 완료: 우클릭으로 저장하거나 반출하세요"
 }

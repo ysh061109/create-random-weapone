@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.ysh061109.wrenchpuzzle.net.ChargesPacket;
+import com.ysh061109.wrenchpuzzle.net.MenuPacket;
 import com.ysh061109.wrenchpuzzle.net.Network;
 import com.ysh061109.wrenchpuzzle.net.StatePacket;
 
@@ -40,6 +41,8 @@ public final class Puzzles {
 	private static final String SIZE_KEY = "WrenchPuzzleSize";
 	private static final Map<UUID, Session> SESSIONS = new HashMap<>();
 	private static final Map<UUID, Long> COOLDOWN_UNTIL = new HashMap<>();
+	/** A solved puzzle waiting for the player to choose: store it, or release it now. One at a time. */
+	private static final Map<UUID, StoredCharge> READY = new HashMap<>();
 	/** Solved puzzles, banked instead of fired at once, oldest first. */
 	private static final Map<UUID, Deque<StoredCharge>> CHARGES = new HashMap<>();
 	/** A banked attack that is winding up to launch. */
@@ -217,7 +220,17 @@ public final class Puzzles {
 		end(session, StatePacket.SUCCESS, Config.COOLDOWN_SECONDS.get());
 		play(player, Sounds.SUCCESS.get(), 1f);
 		particles(player, Particles.SPARK.get(), 22, 0.25);
-		bank(player, session.size.damage(), contraption);
+		ready(player, new StoredCharge(session.size.damage(), contraption));
+	}
+
+	/** A solved puzzle waits until the player picks: an earlier one still unpicked is stored rather than lost. */
+	private static void ready(Player player, StoredCharge charge) {
+		StoredCharge old = READY.put(player.getUUID(), charge);
+		if (old != null)
+			bank(player, old.damage(), old.parts());
+		play(player, Sounds.BANK.get(), 1f);
+		say(player, Component.translatable("wrenchpuzzle.ready"));
+		sendCharges(player);
 	}
 
 	/** Solving a puzzle no longer fires at once: it is banked, to release with a later right-click. */
@@ -239,7 +252,7 @@ public final class Puzzles {
 		return deque == null ? 0 : deque.size();
 	}
 
-	/** Right-click releases the oldest banked attack: it winds up for a moment, loud enough to dodge, then fires. */
+	/** Releases the oldest stored attack. */
 	public static boolean releaseBanked(Player player) {
 		UUID id = player.getUUID();
 		if (PENDING.containsKey(id))
@@ -250,12 +263,50 @@ public final class Puzzles {
 		StoredCharge charge = deque.pollFirst();
 		if (deque.isEmpty())
 			CHARGES.remove(id);
-		PENDING.put(id, new Pending(player, charge, Config.RELEASE_DELAY_TICKS.get()));
+		windUp(player, charge);
+		return true;
+	}
+
+	/** The attack winds up for a moment, loud enough to dodge, then fires. */
+	private static void windUp(Player player, StoredCharge charge) {
+		PENDING.put(player.getUUID(), new Pending(player, charge, Config.RELEASE_DELAY_TICKS.get()));
 		play(player, Sounds.CHARGE.get(), 1f);
 		particles(player, Particles.SPARK.get(), 14, 0.3);
 		say(player, Component.translatable("wrenchpuzzle.releasing"));
 		sendCharges(player);
-		return true;
+	}
+
+	/** Whether right-click should open the store-or-release menu instead of starting a puzzle. */
+	public static boolean hasChoice(Player player) {
+		return READY.containsKey(player.getUUID()) || charges(player) > 0;
+	}
+
+	public static void openMenu(ServerPlayer player) {
+		Network.sendTo(player, new MenuPacket(READY.containsKey(player.getUUID()), charges(player),
+			Config.CHARGE_CAP.get()));
+	}
+
+	/** The player's pick in the menu. */
+	public static void menuAction(Player player, int action) {
+		UUID id = player.getUUID();
+		switch (action) {
+			case MenuPacket.STORE -> {
+				StoredCharge ready = READY.remove(id);
+				if (ready != null)
+					bank(player, ready.damage(), ready.parts());
+			}
+			case MenuPacket.RELEASE -> {
+				if (PENDING.containsKey(id))
+					return;
+				StoredCharge ready = READY.remove(id);
+				if (ready != null)
+					windUp(player, ready);
+				else
+					releaseBanked(player);
+			}
+			case MenuPacket.START -> start(player);
+			default -> { }
+		}
 	}
 
 	/**
@@ -380,9 +431,8 @@ public final class Puzzles {
 			say(player, Component.translatable("wrenchpuzzle.size", Component.translatable(
 				"wrenchpuzzle.size." + next.ordinal()), next.grid, (int) next.damage() / 2));
 			play(player, Sounds.GRAB.get(), 0.8f + 0.2f * next.ordinal());
-		} else if (charges(player) > 0 && session(player) == null) {
-			if (!releaseBanked(player))
-				return;
+		} else if (session(player) == null && hasChoice(player) && player instanceof ServerPlayer server) {
+			openMenu(server);
 		} else if (!start(player)) {
 			return;
 		}

@@ -20,7 +20,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-	private static final String VERSION = "4";
+	private static final String VERSION = "5"; // 5: the store-or-release menu
 	private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
 		new ResourceLocation(WrenchPuzzle.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -29,6 +29,9 @@ public final class Network {
 
 	/** Client -> server: the use key went up again after this many ticks. */
 	public record Release(int value, int row) {}
+
+	/** Client -> server: the pick in the store-or-release menu (see {@link MenuPacket}). */
+	public record MenuAction(int action) {}
 
 	/** Server -> client: the virtual boxes of one player (none: they are gone). */
 	public record Solids(UUID owner, List<AABB> boxes) {}
@@ -72,6 +75,14 @@ public final class Network {
 		}, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 		CHANNEL.registerMessage(4, ChargesPacket.class, ChargesPacket::encode, ChargesPacket::decode,
 			ChargesPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+		CHANNEL.registerMessage(5, MenuPacket.class, MenuPacket::encode, MenuPacket::decode, MenuPacket::handle,
+			Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+		CHANNEL.registerMessage(6, MenuAction.class, (MenuAction p, FriendlyByteBuf buffer) -> buffer.writeVarInt(p.action),
+			buffer -> new MenuAction(buffer.readVarInt()), (p, context) -> {
+				ServerPlayer player = context.get().getSender();
+				context.get().enqueueWork(() -> Puzzles.menuAction(player, p.action));
+				context.get().setPacketHandled(true);
+			}, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 	}
 
 	/** Everyone in the dimension needs the boxes, to bump into them too. */
