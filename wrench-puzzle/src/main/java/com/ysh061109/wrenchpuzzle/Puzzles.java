@@ -125,7 +125,12 @@ public final class Puzzles {
 
 	/** The puzzle the settings ask for: one fixed puzzle, or a weighted draw. */
 	public static PuzzleType pick(net.minecraft.util.RandomSource random) {
-		switch (Config.mode()) {
+		return pick(random, Config.mode(), Config.WEIGHT_PIPES.get(), Config.WEIGHT_DEMOLISH.get(), Config.WEIGHT_SPEED.get());
+	}
+
+	/** The pick itself, with the settings passed in so it can be tested without touching the shared config. */
+	public static PuzzleType pick(net.minecraft.util.RandomSource random, Config.Mode mode, int wPipes, int wDemolish, int wSpeed) {
+		switch (mode) {
 			case PIPES:
 				return PuzzleType.PIPES;
 			case DEMOLISH:
@@ -135,7 +140,7 @@ public final class Puzzles {
 			default:
 				break;
 		}
-		int[] weights = {Config.WEIGHT_PIPES.get(), Config.WEIGHT_DEMOLISH.get(), Config.WEIGHT_SPEED.get()};
+		int[] weights = {wPipes, wDemolish, wSpeed};
 		int total = weights[0] + weights[1] + weights[2];
 		if (total <= 0)
 			return PuzzleType.values()[random.nextInt(PuzzleType.values().length)];

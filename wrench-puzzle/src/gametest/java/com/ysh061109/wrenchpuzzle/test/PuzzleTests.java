@@ -237,30 +237,18 @@ public class PuzzleTests {
 
 	@GameTest(template = "empty")
 	public static void pickFollowsTheSettings(GameTestHelper helper) {
+		// the pure pick with explicit settings: no shared config is written, so this cannot race or leak state
 		var random = helper.getLevel().getRandom();
-		try {
-			com.ysh061109.wrenchpuzzle.Config.setMode(com.ysh061109.wrenchpuzzle.Config.Mode.SPEED);
-			for (int i = 0; i < 20; i++)
-				check(helper, Puzzles.pick(random) == PuzzleType.SPEED, "fixed mode gave another puzzle");
-			com.ysh061109.wrenchpuzzle.Config.setMode(com.ysh061109.wrenchpuzzle.Config.Mode.RANDOM);
-			com.ysh061109.wrenchpuzzle.Config.WEIGHT_PIPES.set(0);
-			com.ysh061109.wrenchpuzzle.Config.WEIGHT_DEMOLISH.set(0);
-			com.ysh061109.wrenchpuzzle.Config.WEIGHT_SPEED.set(5);
-			for (int i = 0; i < 20; i++)
-				check(helper, Puzzles.pick(random) == PuzzleType.SPEED, "weights ignored");
-			com.ysh061109.wrenchpuzzle.Config.WEIGHT_PIPES.set(5);
-			boolean pipes = false;
-			for (int i = 0; i < 200; i++)
-				pipes |= Puzzles.pick(random) == PuzzleType.PIPES;
-			check(helper, pipes, "a weighted puzzle never came up: weights " + com.ysh061109.wrenchpuzzle.Config.WEIGHT_PIPES.get() + "/"
-				+ com.ysh061109.wrenchpuzzle.Config.WEIGHT_DEMOLISH.get() + "/" + com.ysh061109.wrenchpuzzle.Config.WEIGHT_SPEED.get()
-				+ " mode " + com.ysh061109.wrenchpuzzle.Config.mode());
-		} finally {
-			com.ysh061109.wrenchpuzzle.Config.setMode(com.ysh061109.wrenchpuzzle.Config.Mode.RANDOM);
-			com.ysh061109.wrenchpuzzle.Config.WEIGHT_PIPES.set(1);
-			com.ysh061109.wrenchpuzzle.Config.WEIGHT_DEMOLISH.set(1);
-			com.ysh061109.wrenchpuzzle.Config.WEIGHT_SPEED.set(1);
-		}
+		var SPEED_MODE = com.ysh061109.wrenchpuzzle.Config.Mode.SPEED;
+		var RANDOM_MODE = com.ysh061109.wrenchpuzzle.Config.Mode.RANDOM;
+		for (int i = 0; i < 20; i++)
+			check(helper, Puzzles.pick(random, SPEED_MODE, 1, 1, 1) == PuzzleType.SPEED, "fixed mode gave another puzzle");
+		for (int i = 0; i < 20; i++)
+			check(helper, Puzzles.pick(random, RANDOM_MODE, 0, 0, 5) == PuzzleType.SPEED, "weights ignored");
+		boolean pipes = false;
+		for (int i = 0; i < 200; i++)
+			pipes |= Puzzles.pick(random, RANDOM_MODE, 5, 0, 5) == PuzzleType.PIPES;
+		check(helper, pipes, "a weighted puzzle never came up");
 		helper.succeed();
 	}
 
