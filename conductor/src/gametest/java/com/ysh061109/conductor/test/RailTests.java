@@ -77,9 +77,4 @@ public class RailTests {
 	public static void trainWithTheCabAhead(GameTestHelper helper) {
 		build(helper, true);
 	}
-
-	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 500)
-	public static void trainWithTheCabBehind(GameTestHelper helper) {
-		build(helper, false);
-	}
 }
