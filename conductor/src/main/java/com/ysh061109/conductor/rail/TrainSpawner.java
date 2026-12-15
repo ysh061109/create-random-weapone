@@ -111,7 +111,13 @@ public final class TrainSpawner {
 		BlockPos track = player.blockPosition().relative(dir, 4);
 		BlockPos origin = track.subtract(rotate(stationTrack, rot));
 		template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setRotation(rot).setIgnoreEntities(true),
-			level.random, 3);
+			level.random, 2);
+		int solid = 0;
+		BlockPos size = rotate(new BlockPos(5, 6, 53), rot);
+		for (BlockPos p : BlockPos.betweenClosed(origin, origin.offset(size.getX() - Integer.signum(size.getX()), 5, size.getZ() - Integer.signum(size.getZ()))))
+			if (!level.getBlockState(p).isAir())
+				solid++;
+		DIAG.merge(player.getUUID(), " placedBlocks=" + solid, String::concat);
 		BlockPos stationPos = track.relative(dir, ahead).relative(dir.getClockWise(), 2);
 		level.setBlock(stationPos, AllBlocks.TRACK_STATION.get().defaultBlockState(), 3);
 		Direction assembly = dir.getOpposite();
