@@ -24,9 +24,14 @@ public class RocketEntity extends ThrowableProjectile {
 	}
 
 	@Override
+	protected void defineSynchedData() {
+		// 로켓은 동기화할 데이터가 없습니다
+	}
+
+	@Override
 	public void tick() {
 		super.tick();
-		if (this.level instanceof ServerLevel server && tickCount > 0) {
+		if (level() instanceof ServerLevel server && tickCount > 0) {
 			server.sendParticles(Registrations.SMOKE.get(), getX(), getY(), getZ(), 2, 0.08, 0.08, 0.08, 0.01);
 			server.sendParticles(Registrations.SPARK.get(), getX(), getY(), getZ(), 1, 0.04, 0.04, 0.04, 0.0);
 		}
@@ -35,7 +40,7 @@ public class RocketEntity extends ThrowableProjectile {
 	@Override
 	protected void onHit(HitResult hit) {
 		super.onHit(hit);
-		if (this.level instanceof ServerLevel server)
+		if (level() instanceof ServerLevel server)
 			explode(server, hit.getLocation());
 		discard();
 	}
