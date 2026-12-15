@@ -32,6 +32,17 @@ jobs:
           ./gradlew -p turret runGameTestServer 2>&1 | tee out/gametest.log
           exit ${PIPESTATUS[0]}
 
+      - name: Show the outfit and turrets in a world
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri ffmpeg
+          mkdir -p turret/run
+          printf 'onboardAccessibility:false\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:4\nlang:ko_kr\nguiScale:2\nfullscreen:false\n' > turret/run/options.txt
+          timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -p turret runShots 2>&1 | tee out/client.log
+          mkdir -p out/video out/shots
+          ffmpeg -y -loglevel error -framerate 20 -i turret/run/screenshots/frame_%05d.png -c:v libx264 -pix_fmt yuv420p -crf 23 out/video/turret_demo.mp4 || true
+          cp turret/run/screenshots/outfit.png turret/run/screenshots/turrets.png turret/run/screenshots/firing.png out/shots/ 2>/dev/null || true
+
       - name: Publish results
         if: always()
         run: |

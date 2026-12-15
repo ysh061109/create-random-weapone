@@ -36,6 +36,12 @@ legacyForge {
         client {
             client()
         }
+        shots {
+            client()
+            sourceSet = sourceSets.gametest
+            systemProperty 'turret.screenshots', 'true'
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
         gameTestServer {
             type = 'gameTestServer'
             sourceSet = sourceSets.gametest
