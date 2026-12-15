@@ -33,6 +33,13 @@ public class TurretTests {
 		return player;
 	}
 
+	/** A stone floor under the whole test area, so mobs stand still instead of falling out of the world. */
+	private static void floor(GameTestHelper helper) {
+		for (int x = 0; x <= 6; x++)
+			for (int z = 0; z <= 7; z++)
+				helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+	}
+
 	private static int count(Player player, net.minecraft.world.item.Item item) {
 		return player.getInventory().countItem(item);
 	}
@@ -77,6 +84,7 @@ public class TurretTests {
 
 	@GameTest(template = "empty", batch = "turret")
 	public static void arrowTurretShootsAHostileMob(GameTestHelper helper) {
+		floor(helper);
 		Player player = engineer(helper);
 		player.getInventory().add(new ItemStack(Registrations.ARROW_TURRET.get(), 1));
 		ServerLevel level = helper.getLevel();
@@ -84,15 +92,17 @@ public class TurretTests {
 		check(helper, Turrets.place(player, level, pos, TurretKind.ARROW), "did not place");
 		TurretBlockEntity turret = (TurretBlockEntity) level.getBlockEntity(pos);
 		turret.addAmmo(5);
-		helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 6));
+		var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 6));
 		helper.runAfterDelay(60, () -> {
-			check(helper, turret.ammo() < 5, "the turret never fired at the zombie: ammo " + turret.ammo());
+			check(helper, turret.ammo() < 5, "the turret never fired at the zombie: ammo " + turret.ammo()
+				+ " zombie alive " + zombie.isAlive() + " at " + zombie.position());
 			helper.succeed();
 		});
 	}
 
 	@GameTest(template = "empty", batch = "turret")
 	public static void frostTurretSlowsTheMob(GameTestHelper helper) {
+		floor(helper);
 		Player player = engineer(helper);
 		player.getInventory().add(new ItemStack(Registrations.FROST_TURRET.get(), 1));
 		ServerLevel level = helper.getLevel();
@@ -102,7 +112,8 @@ public class TurretTests {
 		turret.addAmmo(3);
 		var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 6));
 		helper.runAfterDelay(60, () -> {
-			check(helper, zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the frost turret never slowed the zombie");
+			check(helper, zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the frost turret never slowed the zombie: alive "
+				+ zombie.isAlive() + " at " + zombie.position() + " ammo " + turret.ammo());
 			helper.succeed();
 		});
 	}
