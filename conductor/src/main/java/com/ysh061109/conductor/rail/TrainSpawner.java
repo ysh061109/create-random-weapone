@@ -41,7 +41,7 @@ import net.minecraftforge.event.TickEvent;
 public final class TrainSpawner {
 	public static final ResourceLocation STRUCTURE = new ResourceLocation(Conductor.ID, "cola_train");
 	/** 구조물 안에서 정거장이 붙을 레일 위치(맨 앞 대차 바로 앞)와 구조물 길이. */
-	private static final BlockPos STATION_TRACK = new BlockPos(2, 0, 50);
+	private static final BlockPos STATION_TRACK_CAB_AHEAD = new BlockPos(2, 0, 50), STATION_TRACK_CAB_BEHIND = new BlockPos(2, 0, 1);
 	private static final int LENGTH = 53;
 	private static final int SETTLE_TICKS = 20, RETRY_EVERY = 10, GIVE_UP_AFTER = 120;
 
@@ -56,11 +56,13 @@ public final class TrainSpawner {
 		final ServerLevel level;
 		final BlockPos track, stationPos;
 		final Direction dir;
+		final int ahead;
 		final Set<UUID> before = new HashSet<>();
 		int age;
 		boolean assembled, railsDone;
 
-		Spawn(ServerPlayer player, ServerLevel level, BlockPos track, BlockPos stationPos, Direction dir) {
+		Spawn(ServerPlayer player, ServerLevel level, BlockPos track, BlockPos stationPos, Direction dir, int ahead) {
+			this.ahead = ahead;
 			this.player = player;
 			this.level = level;
 			this.track = track;
@@ -69,8 +71,10 @@ public final class TrainSpawner {
 		}
 	}
 
-	private static Rotation rotationFor(Direction dir) {
-		return switch (dir) {
+	/** cabAhead: 구조물의 +z 끝(조종석 쪽)을 앞으로 세웁니다. 아니면 z=0 쪽 끝이 앞입니다. */
+	private static Rotation rotationFor(Direction dir, boolean cabAhead) {
+		Direction target = cabAhead ? dir : dir.getOpposite(); // 구조물의 +z가 향할 방향
+		return switch (target) {
 			case WEST -> Rotation.CLOCKWISE_90;
 			case NORTH -> Rotation.CLOCKWISE_180;
 			case EAST -> Rotation.COUNTERCLOCKWISE_90;
@@ -90,16 +94,24 @@ public final class TrainSpawner {
 
 	/** 열차를 세우기 시작합니다. 실패하면 false. */
 	public static boolean start(ServerPlayer player, Direction dir) {
+		return start(player, dir, CAB_AHEAD);
+	}
+
+	public static final boolean CAB_AHEAD = true;
+
+	public static boolean start(ServerPlayer player, Direction dir, boolean cabAhead) {
 		ServerLevel level = player.serverLevel();
 		StructureTemplate template = load(level);
 		if (template == null)
 			return false;
-		Rotation rot = rotationFor(dir);
+		Rotation rot = rotationFor(dir, cabAhead);
+		BlockPos stationTrack = cabAhead ? STATION_TRACK_CAB_AHEAD : STATION_TRACK_CAB_BEHIND;
+		int ahead = cabAhead ? 3 : 2;
 		BlockPos track = player.blockPosition().relative(dir, 4);
-		BlockPos origin = track.subtract(rotate(STATION_TRACK, rot));
+		BlockPos origin = track.subtract(rotate(stationTrack, rot));
 		template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setRotation(rot).setIgnoreEntities(true),
 			level.random, 3);
-		BlockPos stationPos = track.relative(dir, 3).relative(dir.getClockWise(), 2);
+		BlockPos stationPos = track.relative(dir, ahead).relative(dir.getClockWise(), 2);
 		level.setBlock(stationPos, AllBlocks.TRACK_STATION.get().defaultBlockState(), 3);
 		Direction assembly = dir.getOpposite();
 		BlockEntity be = level.getBlockEntity(stationPos);
@@ -110,7 +122,9 @@ public final class TrainSpawner {
 		tag.put("TargetTrack", NbtUtils.writeBlockPos(track.subtract(stationPos)));
 		be.load(tag);
 		be.setChanged();
-		Spawn spawn = new Spawn(player, level, track, stationPos, dir);
+		Spawn spawn = new Spawn(player, level, track, stationPos, dir, ahead);
+		for (BlockPos controls : new BlockPos[] {new BlockPos(1, 3, 49), new BlockPos(3, 3, 49)})
+			lastDiagnostic += " controls@" + level.getBlockState(origin.offset(rotate(controls, rot))).getBlock();
 		spawn.before.addAll(Create.RAILWAYS.trains.keySet());
 		SPAWNS.add(spawn);
 		player.displayClientMessage(Component.translatable("conductor.building"), true);
@@ -193,7 +207,7 @@ public final class TrainSpawner {
 			lastDiagnostic = "no station block entity at " + s.stationPos + ": " + s.level.getBlockState(s.stationPos);
 			return;
 		}
-		lastDiagnostic = "valid=" + (station.edgePoint != null && station.edgePoint.hasValidTrack()) + " globalStation="
+		lastDiagnostic = lastDiagnostic.substring(0, Math.min(lastDiagnostic.length(), 400)) + " valid=" + (station.edgePoint != null && station.edgePoint.hasValidTrack()) + " globalStation="
 			+ (station.getStation() != null) + " track=" + s.level.getBlockState(s.track) + " tag="
 			+ station.saveWithFullMetadata();
 		if (station.edgePoint == null || !station.edgePoint.hasValidTrack() || station.getStation() == null)
@@ -206,7 +220,7 @@ public final class TrainSpawner {
 			if (s.before.contains(train.id) || !s.player.getUUID().equals(train.owner))
 				continue;
 			s.assembled = true;
-			RailLayer.start(s.player, s.track.relative(s.dir, 3), s.dir, () -> s.railsDone = true);
+			RailLayer.start(s.player, s.track.relative(s.dir, s.ahead), s.dir, () -> s.railsDone = true);
 			return;
 		}
 	}

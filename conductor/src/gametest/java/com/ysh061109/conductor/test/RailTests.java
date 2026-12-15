@@ -55,8 +55,7 @@ public class RailTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 500)
-	public static void theTrainIsBuiltAndAssembled(GameTestHelper helper) {
+	private static void build(GameTestHelper helper, boolean cabAhead) {
 		BlockPos feet = helper.absolutePos(new BlockPos(3, 2, 1));
 		var level = helper.getLevel();
 		for (int x = -6; x <= 6; x++)
@@ -64,7 +63,7 @@ public class RailTests {
 				level.setBlock(feet.offset(x, -1, z), Blocks.STONE.defaultBlockState(), 3);
 		ServerPlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "conductor-test"));
 		player.setPos(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
-		if (!TrainSpawner.start(player, Direction.SOUTH))
+		if (!TrainSpawner.start(player, Direction.SOUTH, cabAhead))
 			helper.fail("the train could not be started (structure missing?)");
 		helper.runAfterDelay(300, () -> {
 			boolean found = Create.RAILWAYS.trains.values().stream().anyMatch(t -> player.getUUID().equals(t.owner));
@@ -72,5 +71,15 @@ public class RailTests {
 				helper.fail("no train was assembled; trains: " + Create.RAILWAYS.trains.size() + " diag: " + TrainSpawner.lastDiagnostic);
 			helper.succeed();
 		});
+	}
+
+	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 500)
+	public static void trainWithTheCabAhead(GameTestHelper helper) {
+		build(helper, true);
+	}
+
+	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 500)
+	public static void trainWithTheCabBehind(GameTestHelper helper) {
+		build(helper, false);
 	}
 }
