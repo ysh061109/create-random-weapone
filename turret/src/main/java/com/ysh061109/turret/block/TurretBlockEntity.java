@@ -119,6 +119,9 @@ public class TurretBlockEntity extends BlockEntity {
 		double range = Config.RANGE.get();
 		LivingEntity best = null;
 		double bestDistance = range * range;
+		var dbgList = level.getEntitiesOfClass(Monster.class, new AABB(muzzle, muzzle).inflate(range));
+		System.out.println("TURRETDBG monsters=" + dbgList.size() + " range=" + range);
+		for (Monster dm : dbgList) System.out.println("TURRETDBG mob " + dm.getType() + " at " + dm.position() + " clear=" + clear(level, muzzle, dm.getEyePosition()) + " alive=" + dm.isAlive());
 		for (Monster monster : level.getEntitiesOfClass(Monster.class, new AABB(muzzle, muzzle).inflate(range),
 			m -> m.isAlive() && !m.isSpectator())) {
 			double distance = monster.distanceToSqr(muzzle);
