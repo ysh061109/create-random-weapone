@@ -70,7 +70,7 @@ public class TurretTests {
 	public static void loadingTakesAmmoFromTheInventory(GameTestHelper helper) {
 		Player player = engineer(helper);
 		player.getInventory().add(new ItemStack(Registrations.ARROW_TURRET.get(), 1));
-		player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ARROW, 40));
+		player.getInventory().add(new ItemStack(Registrations.TURRET_BOLT.get(), 40));
 		ServerLevel level = helper.getLevel();
 		BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
 		check(helper, Turrets.place(player, level, pos, TurretKind.ARROW), "did not place");
@@ -78,7 +78,7 @@ public class TurretTests {
 		int moved = turret.loadFrom(player);
 		check(helper, moved == Math.min(40, Math.min(Config.AMMO_PER_LOAD.get(), Config.MAX_AMMO.get())), "moved " + moved);
 		check(helper, turret.ammo() == moved, "ammo " + turret.ammo());
-		check(helper, count(player, net.minecraft.world.item.Items.ARROW) == 40 - moved, "arrows left " + count(player, net.minecraft.world.item.Items.ARROW));
+		check(helper, count(player, Registrations.TURRET_BOLT.get()) == 40 - moved, "arrows left " + count(player, Registrations.TURRET_BOLT.get()));
 		helper.succeed();
 	}
 

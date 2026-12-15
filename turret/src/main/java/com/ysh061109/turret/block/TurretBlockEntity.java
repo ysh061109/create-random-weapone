@@ -3,9 +3,9 @@ package com.ysh061109.turret.block;
 import com.ysh061109.turret.Config;
 import com.ysh061109.turret.Registrations;
 import com.ysh061109.turret.TurretKind;
+import com.ysh061109.turret.entity.TurretBoltEntity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -17,7 +17,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -57,7 +56,7 @@ public class TurretBlockEntity extends BlockEntity {
 
 	/** Takes matching ammo from the player's inventory, up to the load size and what the turret has room for. */
 	public int loadFrom(Player player) {
-		Item item = kind().ammo;
+		Item item = kind().ammo();
 		int want = Math.min(Config.MAX_AMMO.get() - ammo, Config.AMMO_PER_LOAD.get());
 		if (want <= 0)
 			return 0;
@@ -75,7 +74,7 @@ public class TurretBlockEntity extends BlockEntity {
 
 	/** Drops the ammo that is still inside, split into stacks the item can actually hold. */
 	public void dropAmmo(Level level, BlockPos pos) {
-		Item item = kind().ammo;
+		Item item = kind().ammo();
 		int left = ammo;
 		while (left > 0) {
 			int count = Math.min(left, item.getMaxStackSize());
@@ -135,11 +134,11 @@ public class TurretBlockEntity extends BlockEntity {
 
 	private void fireArrow(ServerLevel level, BlockPos pos, Vec3 muzzle, LivingEntity target) {
 		Vec3 aim = target.getEyePosition().subtract(muzzle);
-		Arrow arrow = new Arrow(level, muzzle.x, muzzle.y, muzzle.z);
-		arrow.setBaseDamage(Config.ARROW_DAMAGE.get());
-		arrow.pickup = AbstractArrow.Pickup.DISALLOWED; // the turret keeps its arrows, nobody picks these up
-		arrow.shoot(aim.x, aim.y, aim.z, 1.6F, 1.0F);
-		level.addFreshEntity(arrow);
+		TurretBoltEntity bolt = new TurretBoltEntity(level, muzzle.x, muzzle.y, muzzle.z);
+		bolt.setBaseDamage(Config.ARROW_DAMAGE.get());
+		bolt.pickup = AbstractArrow.Pickup.DISALLOWED; // the turret keeps its bolts, nobody picks these up
+		bolt.shoot(aim.x, aim.y, aim.z, 1.6F, 1.0F);
+		level.addFreshEntity(bolt);
 		level.playSound(null, pos, SoundEvents.ARROW_SHOOT, SoundSource.BLOCKS, 0.8F, 1.2F);
 	}
 
@@ -150,7 +149,7 @@ public class TurretBlockEntity extends BlockEntity {
 		int steps = 12;
 		for (int step = 1; step <= steps; step++) {
 			Vec3 point = muzzle.add(path.scale(step / (double) steps));
-			level.sendParticles(ParticleTypes.SNOWFLAKE, point.x, point.y, point.z, 1, 0, 0, 0, 0);
+			level.sendParticles(Registrations.FROST_FLAKE.get(), point.x, point.y, point.z, 1, 0, 0, 0, 0);
 		}
 		target.hurt(level.damageSources().magic(), (float) (double) Config.FROST_DAMAGE.get());
 		target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Config.FROST_SLOW_TICKS.get(), 1));

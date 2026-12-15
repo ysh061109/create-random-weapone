@@ -9,5 +9,12 @@
   "turret.kind.frost": "Frost",
   "turret.deployer.selected": "Deploying: %s",
   "turret.deployer.loaded": "Loaded %s ammo (%s/%s)",
-  "turret.deployer.fail": "No turret of this kind in your inventory"
+  "turret.deployer.fail": "No turret of this kind in your inventory",
+  "item.turret.turret_bolt": "Turret Bolt",
+  "item.turret.frost_shard": "Frost Shard",
+  "item.turret.engineer_helmet": "Engineer Helmet",
+  "item.turret.engineer_chestplate": "Engineer Vest",
+  "item.turret.engineer_leggings": "Engineer Leggings",
+  "item.turret.engineer_boots": "Engineer Boots",
+  "entity.turret.turret_bolt": "Turret Bolt"
 }

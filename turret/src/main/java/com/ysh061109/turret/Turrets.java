@@ -37,7 +37,7 @@ public final class Turrets {
 			return false;
 		if (slot >= 0 && !creative)
 			inventory.removeItem(slot, 1);
-		level.setBlock(pos, kind.block().defaultBlockState(), Block.UPDATE_ALL);
+		level.setBlock(pos, kind.block().defaultBlockState().setValue(TurretBlock.FACING, player.getDirection()), Block.UPDATE_ALL);
 		remember(player.getUUID(), level, pos);
 		level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 1.0F);
 		return true;

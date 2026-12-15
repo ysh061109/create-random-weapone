@@ -9,5 +9,12 @@
   "turret.kind.frost": "서리",
   "turret.deployer.selected": "설치 종류: %s",
   "turret.deployer.loaded": "탄 %s발 장전 (%s/%s)",
-  "turret.deployer.fail": "인벤토리에 이 종류의 포탑이 없습니다"
+  "turret.deployer.fail": "인벤토리에 이 종류의 포탑이 없습니다",
+  "item.turret.turret_bolt": "포탑 볼트",
+  "item.turret.frost_shard": "서리 파편",
+  "item.turret.engineer_helmet": "공병 헬멧",
+  "item.turret.engineer_chestplate": "공병 조끼",
+  "item.turret.engineer_leggings": "공병 바지",
+  "item.turret.engineer_boots": "공병 부츠",
+  "entity.turret.turret_bolt": "포탑 볼트"
 }

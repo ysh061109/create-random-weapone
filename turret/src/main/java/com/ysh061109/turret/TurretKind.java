@@ -1,22 +1,19 @@
 package com.ysh061109.turret;
 
+import com.ysh061109.turret.item.DeployerItem;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
-import com.ysh061109.turret.item.DeployerItem;
-
-/** The two turrets: an arrow turret, and a frost turret that slows what it hits. */
+/** The two turrets: an arrow turret that fires bolts, and a frost turret that slows what it hits. */
 public enum TurretKind {
-	ARROW(Items.ARROW), FROST(Items.SNOWBALL);
+	ARROW, FROST;
 
 	/** The item this turret fires, taken from the inventory to load it. */
-	public final Item ammo;
-
-	TurretKind(Item ammo) {
-		this.ammo = ammo;
+	public Item ammo() {
+		return this == ARROW ? Registrations.TURRET_BOLT.get() : Registrations.FROST_SHARD.get();
 	}
 
 	public Block block() {
