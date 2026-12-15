@@ -36,8 +36,10 @@ public final class RailLayer {
 		final List<BlockPos> tiles;
 		final TrackShape shape;
 		final Iterator<BlockPos> next;
+		final Runnable done;
 
-		Job(ServerPlayer player, ServerLevel level, List<BlockPos> tiles, TrackShape shape) {
+		Job(ServerPlayer player, ServerLevel level, List<BlockPos> tiles, TrackShape shape, Runnable done) {
+			this.done = done;
 			this.player = player;
 			this.level = level;
 			this.tiles = tiles;
@@ -51,18 +53,17 @@ public final class RailLayer {
 		return JOBS.stream().anyMatch(job -> job.player.getUUID().equals(id));
 	}
 
-	/** 플레이어가 보는 방향으로 레일을 깔기 시작합니다. 다 깔리면 내 기차에 올라탑니다. */
-	public static void start(ServerPlayer player) {
+	/** start 위치부터 dir 방향으로 레일을 깔기 시작합니다. 다 깔리면 done을 실행합니다(깔 곳이 없어도 실행). */
+	public static void start(ServerPlayer player, BlockPos start, Direction dir, Runnable done) {
 		ServerLevel level = player.serverLevel();
-		Direction dir = player.getDirection();
-		BlockPos start = player.blockPosition().relative(dir);
 		List<BlockPos> tiles = plan(level, start, dir, Config.RAIL_LENGTH.get());
 		if (tiles.isEmpty()) {
 			player.displayClientMessage(net.minecraft.network.chat.Component.translatable("conductor.blocked"), true);
+			done.run();
 			return;
 		}
 		TrackShape shape = dir.getAxis() == Direction.Axis.X ? TrackShape.XO : TrackShape.ZO;
-		JOBS.add(new Job(player, level, tiles, shape));
+		JOBS.add(new Job(player, level, tiles, shape, done));
 		player.displayClientMessage(net.minecraft.network.chat.Component.translatable("conductor.laying", tiles.size()), true);
 	}
 
@@ -106,7 +107,7 @@ public final class RailLayer {
 			}
 			if (!job.next.hasNext()) {
 				jobs.remove();
-				Boarding.boardOwnTrain(job.player);
+				job.done.run();
 			}
 		}
 	}

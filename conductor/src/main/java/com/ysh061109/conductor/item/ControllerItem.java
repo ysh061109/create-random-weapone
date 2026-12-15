@@ -2,6 +2,7 @@ package com.ysh061109.conductor.item;
 
 import com.ysh061109.conductor.rail.Boarding;
 import com.ysh061109.conductor.rail.RailLayer;
+import com.ysh061109.conductor.rail.TrainSpawner;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,11 +30,17 @@ public class ControllerItem extends Item {
 			Boarding.getOff(serverPlayer);
 			return InteractionResultHolder.success(player.getItemInHand(hand));
 		}
-		if (RailLayer.isLaying(serverPlayer)) {
+		if (RailLayer.isLaying(serverPlayer) || TrainSpawner.isBuilding(serverPlayer)) {
 			serverPlayer.displayClientMessage(Component.translatable("conductor.busy"), true);
 			return InteractionResultHolder.fail(player.getItemInHand(hand));
 		}
-		RailLayer.start(serverPlayer);
+		if (Boarding.hasOwnTrain(serverPlayer)) {
+			RailLayer.start(serverPlayer, player.blockPosition().relative(player.getDirection()), player.getDirection(),
+				() -> Boarding.boardOwnTrain(serverPlayer));
+		} else if (!TrainSpawner.start(serverPlayer, player.getDirection())) {
+			serverPlayer.displayClientMessage(Component.translatable("conductor.no_structure"), true);
+			return InteractionResultHolder.fail(player.getItemInHand(hand));
+		}
 		return InteractionResultHolder.success(player.getItemInHand(hand));
 	}
 }

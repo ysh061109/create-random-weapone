@@ -16,5 +16,7 @@ public class Conductor {
 		ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
 		Registrations.register(FMLJavaModLoadingContext.get().getModEventBus());
 		MinecraftForge.EVENT_BUS.addListener(RailLayer::tick);
+		MinecraftForge.EVENT_BUS.addListener(com.ysh061109.conductor.rail.TrainSpawner::tick);
+		MinecraftForge.EVENT_BUS.addListener(com.ysh061109.conductor.rail.Driver::tick);
 	}
 }

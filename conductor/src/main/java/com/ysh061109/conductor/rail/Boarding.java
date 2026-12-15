@@ -36,17 +36,22 @@ public final class Boarding {
 			return;
 		}
 		carriage.addSittingPassenger(player, 0);
-		train.throttle = 1.0;
+		Driver.add(player.getUUID(), train);
 		player.displayClientMessage(Component.translatable("conductor.boarded"), true);
 	}
 
 	/** 내려서 기차를 세웁니다. */
 	public static void getOff(ServerPlayer player) {
 		Train train = nearestOwnTrain(player);
+		Driver.remove(player.getUUID());
 		if (train != null)
-			train.throttle = 0.0;
+			train.targetSpeed = 0.0;
 		player.stopRiding();
 		player.displayClientMessage(Component.translatable("conductor.stopped"), true);
+	}
+
+	public static boolean hasOwnTrain(ServerPlayer player) {
+		return nearestOwnTrain(player) != null;
 	}
 
 	private static Train nearestOwnTrain(ServerPlayer player) {

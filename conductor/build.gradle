@@ -58,6 +58,10 @@ repositories {
         url = 'https://maven.isxander.dev/releases'
         content { includeGroupByRegex 'dev\\.isxander.*|org\\.quiltmc.*' }
     }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
     mavenCentral()
 }
 
@@ -67,6 +71,7 @@ dependencies {
     modCompileOnly "dev.engine-room.flywheel:flywheel-forge-api-${minecraft_version}:${flywheel_version}"
     modRuntimeOnly "dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}"
     modImplementation "com.tterrag.registrate:Registrate:${registrate_version}"
+    modRuntimeOnly "maven.modrinth:create-steam-n-rails:1.7.0+forge-mc1.20.1"
     implementation "io.github.llamalad7:mixinextras-forge:${mixin_extras_version}"
 }
 

@@ -8,5 +8,8 @@
   "conductor.boarded": "기차에 탑승했습니다. 전진합니다",
   "conductor.no_train": "가까이에 내 기차가 없습니다",
   "conductor.no_seat": "이 기차에는 앉을 자리가 없습니다",
-  "conductor.stopped": "기차에서 내려 멈췄습니다"
+  "conductor.stopped": "기차에서 내려 멈췄습니다",
+  "conductor.building": "열차를 세우는 중입니다",
+  "conductor.assemble_failed": "열차 조립에 실패했습니다",
+  "conductor.no_structure": "열차 구조물을 찾을 수 없습니다"
 }

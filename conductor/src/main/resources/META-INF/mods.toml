@@ -27,7 +27,7 @@ side="BOTH"
 
 [[dependencies.conductor]]
 modId="railways"
-mandatory=false
+mandatory=true
 versionRange="[1.7,)"
 ordering="NONE"
 side="BOTH"

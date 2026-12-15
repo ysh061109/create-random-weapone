@@ -8,7 +8,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import com.mojang.authlib.GameProfile;
+import com.simibubi.create.Create;
+import com.ysh061109.conductor.rail.TrainSpawner;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraftforge.common.util.FakePlayerFactory;
+import java.util.UUID;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -47,5 +53,24 @@ public class RailTests {
 		if (((ArmorItem) Registrations.CONDUCTOR_HAT.get()).getType() != ArmorItem.Type.HELMET)
 			helper.fail("the conductor hat is not a helmet");
 		helper.succeed();
+	}
+
+	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 500)
+	public static void theTrainIsBuiltAndAssembled(GameTestHelper helper) {
+		BlockPos feet = helper.absolutePos(new BlockPos(3, 2, 1));
+		var level = helper.getLevel();
+		for (int x = -6; x <= 6; x++)
+			for (int z = -10; z <= 130; z++)
+				level.setBlock(feet.offset(x, -1, z), Blocks.STONE.defaultBlockState(), 3);
+		ServerPlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "conductor-test"));
+		player.setPos(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+		if (!TrainSpawner.start(player, Direction.SOUTH))
+			helper.fail("the train could not be started (structure missing?)");
+		helper.runAfterDelay(300, () -> {
+			boolean found = Create.RAILWAYS.trains.values().stream().anyMatch(t -> player.getUUID().equals(t.owner));
+			if (!found)
+				helper.fail("no train was assembled for the player; trains: " + Create.RAILWAYS.trains.size());
+			helper.succeed();
+		});
 	}
 }
