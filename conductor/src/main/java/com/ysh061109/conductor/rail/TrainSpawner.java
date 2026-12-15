@@ -11,6 +11,7 @@ import com.ysh061109.conductor.Conductor;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.Create;
+import com.simibubi.create.content.contraptions.glue.SuperGlueEntity;
 import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.content.trains.station.StationBlockEntity;
@@ -72,6 +73,19 @@ public final class TrainSpawner {
 		}
 	}
 
+	/**
+	 * 보내온 구조물에는 슈퍼글루가 없어 Create가 객차를 한 덩어리로 묶지 못합니다. 대차 두 개씩을 한 객차로 보고,
+	 * 객차마다 글루 상자를 하나씩 붙입니다. 레일(y=0)은 제외합니다.
+	 */
+	private static void glue(ServerLevel level, BlockPos origin, Rotation rot) {
+		int[][] carriages = {{0, 11}, {12, 24}, {25, 38}, {39, 52}};
+		for (int[] range : carriages) {
+			BlockPos a = origin.offset(rotate(new BlockPos(0, 1, range[0]), rot));
+			BlockPos b = origin.offset(rotate(new BlockPos(4, 5, range[1]), rot));
+			level.addFreshEntity(new SuperGlueEntity(level, SuperGlueEntity.span(a, b)));
+		}
+	}
+
 	/** cabAhead: 구조물의 +z 끝(조종석 쪽)을 앞으로 세웁니다. 아니면 z=0 쪽 끝이 앞입니다. */
 	private static Rotation rotationFor(Direction dir, boolean cabAhead) {
 		Direction target = cabAhead ? dir : dir.getOpposite(); // 구조물의 +z가 향할 방향
@@ -112,6 +126,7 @@ public final class TrainSpawner {
 		BlockPos origin = track.subtract(rotate(stationTrack, rot));
 		template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setRotation(rot).setIgnoreEntities(true),
 			level.random, 2);
+		glue(level, origin, rot);
 		int solid = 0;
 		BlockPos size = rotate(new BlockPos(5, 6, 53), rot);
 		for (BlockPos p : BlockPos.betweenClosed(origin, origin.offset(size.getX() - Integer.signum(size.getX()), 5, size.getZ() - Integer.signum(size.getZ()))))
