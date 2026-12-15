@@ -1,0 +1,112 @@
+package com.ysh061109.conductor.test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+import com.ysh061109.conductor.Conductor;
+import com.ysh061109.conductor.Registrations;
+import com.ysh061109.conductor.rail.TrainSpawner;
+
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** CI 전용: 평평한 월드에서 모자를 쓰고 조종기를 든 채 열차를 세우고 레일을 깔고 달리는 장면을 찍습니다. */
+@Mod.EventBusSubscriber(modid = Conductor.ID, value = Dist.CLIENT)
+public class Screenshots {
+	private static final boolean ENABLED = Boolean.getBoolean("conductor.screenshots");
+
+	private record Step(int delay, Runnable action) {}
+
+	private static final List<Step> STEPS = new ArrayList<>();
+	private static boolean created;
+	private static int next, wait = 60, frame;
+
+	private static void step(int delay, Runnable action) {
+		STEPS.add(new Step(delay, action));
+	}
+
+	private static void shot(int delay, String name) {
+		step(delay, () -> {
+			Minecraft mc = Minecraft.getInstance();
+			Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), c -> {});
+			System.out.println("SHOT " + name);
+		});
+	}
+
+	private static void server(int delay, Consumer<ServerPlayer> action) {
+		step(delay, () -> {
+			var server = Minecraft.getInstance().getSingleplayerServer();
+			server.execute(() -> action.accept(server.getPlayerList().getPlayers().get(0)));
+		});
+	}
+
+	private static void script() {
+		step(0, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+		server(40, player -> {
+			player.serverLevel().setDayTime(6000);
+			player.setInvulnerable(true);
+			player.setYRot(0);
+			player.setXRot(0);
+			player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Registrations.CONDUCTOR_HAT.get()));
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registrations.CONTROLLER.get()));
+		});
+		shot(30, "hat");
+		server(5, player -> TrainSpawner.start(player, player.getDirection()));
+		step(2, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		shot(40, "building");
+		shot(60, "rails");
+		shot(120, "riding");
+		shot(120, "riding2");
+		step(200, () -> Minecraft.getInstance().stop());
+	}
+
+	@SubscribeEvent
+	public static void onTick(TickEvent.ClientTickEvent event) {
+		Minecraft mc = Minecraft.getInstance();
+		if (!ENABLED || event.phase != TickEvent.Phase.END || mc.getOverlay() != null)
+			return;
+		if (mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)
+			return;
+		if (!created) {
+			if (mc.screen instanceof TitleScreen && --wait <= 0) {
+				created = true;
+				script();
+				wait = STEPS.get(0).delay;
+				mc.createWorldOpenFlows().createFreshLevel("shots",
+					new LevelSettings("shots", GameType.SURVIVAL, false, Difficulty.EASY, true, new GameRules(),
+						WorldDataConfiguration.DEFAULT),
+					new WorldOptions(1L, false, false),
+					access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value()
+						.createWorldDimensions());
+			}
+			return;
+		}
+		if (mc.level == null || mc.player == null || next >= STEPS.size())
+			return;
+		Screenshot.grab(mc.gameDirectory, String.format("frame_%05d.png", frame++), mc.getMainRenderTarget(), c -> {});
+		if (--wait <= 0) {
+			STEPS.get(next++).action.run();
+			if (next < STEPS.size())
+				wait = STEPS.get(next).delay;
+		}
+	}
+}
