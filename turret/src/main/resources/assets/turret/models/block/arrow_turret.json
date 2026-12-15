@@ -196,15 +196,6 @@
         "east": {
           "texture": "#barrel"
         }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.5,
-          11
-        ],
-        "axis": "x",
-        "angle": -6
       }
     },
     {
@@ -237,15 +228,6 @@
         "east": {
           "texture": "#frame"
         }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.5,
-          11
-        ],
-        "axis": "x",
-        "angle": -6
       }
     },
     {

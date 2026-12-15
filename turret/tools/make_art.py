@@ -508,9 +508,9 @@ def arrow_turret_model():
         box_el('head', [4.5, 8.5, 4.5], [11.5, 12, 11.5], 'frame'),
         box_el('cradle', [7.5, 8, 9.5], [10.5, 10, 12], 'base'),
         box_el('barrel', [6.5, 9.5, 11], [9.5, 11.5, 19], 'barrel',
-               rot={'origin': [8, 10.5, 11], 'axis': 'x', 'angle': -6}),
+               rot=None),
         box_el('muzzle', [5.5, 9, 17.4], [10.5, 12, 18.6], 'frame',
-               rot={'origin': [8, 10.5, 11], 'axis': 'x', 'angle': -6}),
+               rot=None),
         box_el('drum', [11.5, 2, 4.5], [15, 6.5, 11.5], 'drum'),
         box_el('drum_mount', [11, 3.5, 7], [11.6, 5, 9], 'frame'),
     ]
@@ -528,10 +528,10 @@ def frost_turret_model():
         box_el('ring', [3, 4, 3], [13, 4.8, 13], 'frame'),
         box_el('core', [5, 4.8, 5], [11, 10, 11], 'ice'),
         box_el('spire', [6, 10, 6], [10, 15, 10], 'ice'),
-        box_el('shard_n', [7, 4.8, 1], [9, 11, 3.2], 'ice', rot={'origin': [8, 8, 2], 'axis': 'x', 'angle': 18}),
-        box_el('shard_s', [7, 4.8, 12.8], [9, 11, 15], 'ice', rot={'origin': [8, 8, 14], 'axis': 'x', 'angle': -18}),
-        box_el('shard_w', [1, 4.8, 7], [3.2, 11, 9], 'ice', rot={'origin': [2, 8, 8], 'axis': 'z', 'angle': 18}),
-        box_el('shard_e', [12.8, 4.8, 7], [15, 11, 9], 'ice', rot={'origin': [14, 8, 8], 'axis': 'z', 'angle': -18}),
+        box_el('shard_n', [7, 4.8, 1], [9, 11, 3.2], 'ice', rot={'origin': [8, 8, 2], 'axis': 'x', 'angle': 22.5}),
+        box_el('shard_s', [7, 4.8, 12.8], [9, 11, 15], 'ice', rot={'origin': [8, 8, 14], 'axis': 'x', 'angle': -22.5}),
+        box_el('shard_w', [1, 4.8, 7], [3.2, 11, 9], 'ice', rot={'origin': [2, 8, 8], 'axis': 'z', 'angle': 22.5}),
+        box_el('shard_e', [12.8, 4.8, 7], [15, 11, 9], 'ice', rot={'origin': [14, 8, 8], 'axis': 'z', 'angle': -22.5}),
     ]
     return {
         'textures': {'frame': 'turret:block/frost_turret_frame', 'ice': 'turret:block/frost_turret_ice'},
