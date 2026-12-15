@@ -69,7 +69,7 @@ public class RailTests {
 		helper.runAfterDelay(300, () -> {
 			boolean found = Create.RAILWAYS.trains.values().stream().anyMatch(t -> player.getUUID().equals(t.owner));
 			if (!found)
-				helper.fail("no train was assembled for the player; trains: " + Create.RAILWAYS.trains.size());
+				helper.fail("no train was assembled; trains: " + Create.RAILWAYS.trains.size() + " diag: " + TrainSpawner.lastDiagnostic);
 			helper.succeed();
 		});
 	}

@@ -41,6 +41,8 @@ public final class TrainSpawner {
 	private static final int SETTLE_TICKS = 20, RETRY_EVERY = 10, GIVE_UP_AFTER = 120;
 
 	private static final List<Spawn> SPAWNS = new ArrayList<>();
+	/** 마지막 조립 시도의 상태. 실패 원인을 찾을 때 씁니다. */
+	public static volatile String lastDiagnostic = "no attempt";
 
 	private TrainSpawner() {}
 
@@ -147,12 +149,18 @@ public final class TrainSpawner {
 	}
 
 	private static void tryAssemble(Spawn s) {
-		if (!(s.level.getBlockEntity(s.stationPos) instanceof StationBlockEntity station))
+		if (!(s.level.getBlockEntity(s.stationPos) instanceof StationBlockEntity station)) {
+			lastDiagnostic = "no station block entity at " + s.stationPos + ": " + s.level.getBlockState(s.stationPos);
 			return;
+		}
+		lastDiagnostic = "valid=" + (station.edgePoint != null && station.edgePoint.hasValidTrack()) + " globalStation="
+			+ (station.getStation() != null) + " track=" + s.level.getBlockState(s.track) + " tag="
+			+ station.saveWithFullMetadata();
 		if (station.edgePoint == null || !station.edgePoint.hasValidTrack() || station.getStation() == null)
 			return;
-		station.enterAssemblyMode(s.player);
+		boolean entered = station.enterAssemblyMode(s.player);
 		station.assemble(s.player.getUUID());
+		lastDiagnostic = "entered=" + entered + " tag=" + station.saveWithFullMetadata() + " trains=" + Create.RAILWAYS.trains.size();
 		station.exitAssemblyMode();
 		for (Train train : Create.RAILWAYS.trains.values()) {
 			if (s.before.contains(train.id) || !s.player.getUUID().equals(train.owner))
