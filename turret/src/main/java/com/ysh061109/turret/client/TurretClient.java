@@ -1,14 +1,8 @@
 package com.ysh061109.turret.client;
 
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -34,17 +28,5 @@ public final class TurretClient {
 	@SubscribeEvent
 	public static void particles(RegisterParticleProvidersEvent event) {
 		event.registerSpriteSet(Registrations.FROST_FLAKE.get(), FrostFlakeParticle.Provider::new);
-	}
-
-	@SubscribeEvent
-	public static void armor(RegisterClientExtensionsEvent event) {
-		IClientItemExtensions outfit = new IClientItemExtensions() {
-			@Override
-			public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
-				return EngineerArmorModel.forSlot(slot);
-			}
-		};
-		event.registerItem(outfit, Registrations.ENGINEER_HELMET.get(), Registrations.ENGINEER_CHESTPLATE.get(),
-			Registrations.ENGINEER_LEGGINGS.get(), Registrations.ENGINEER_BOOTS.get());
 	}
 }

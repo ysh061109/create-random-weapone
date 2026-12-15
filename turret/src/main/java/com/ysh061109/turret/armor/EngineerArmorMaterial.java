@@ -2,7 +2,7 @@ package com.ysh061109.turret.armor;
 
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -17,13 +17,13 @@ public final class EngineerArmorMaterial implements ArmorMaterial {
 	private EngineerArmorMaterial() {}
 
 	@Override
-	public int getDurabilityForSlot(EquipmentSlot slot) {
-		return DURABILITY[slot.getIndex()] * 22;
+	public int getDurabilityForType(ArmorItem.Type type) {
+		return DURABILITY[type.getSlot().getIndex()] * 22;
 	}
 
 	@Override
-	public int getDefenseForSlot(EquipmentSlot slot) {
-		return DEFENSE[slot.getIndex()];
+	public int getDefenseForType(ArmorItem.Type type) {
+		return DEFENSE[type.getSlot().getIndex()];
 	}
 
 	@Override

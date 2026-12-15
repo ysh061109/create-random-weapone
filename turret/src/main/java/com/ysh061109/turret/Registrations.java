@@ -5,7 +5,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -18,7 +17,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 
-import com.ysh061109.turret.armor.EngineerArmorMaterial;
+import com.ysh061109.turret.armor.EngineerArmorItem;
 import com.ysh061109.turret.block.TurretBlock;
 import com.ysh061109.turret.block.TurretBlockEntity;
 import com.ysh061109.turret.entity.TurretBoltEntity;
@@ -54,13 +53,13 @@ public final class Registrations {
 
 	/** The engineer outfit. */
 	public static final RegistryObject<ArmorItem> ENGINEER_HELMET = ITEMS.register("engineer_helmet",
-		() -> new ArmorItem(EngineerArmorMaterial.INSTANCE, EquipmentSlot.HEAD, new Item.Properties()));
+		() -> new EngineerArmorItem(ArmorItem.Type.HELMET, new Item.Properties()));
 	public static final RegistryObject<ArmorItem> ENGINEER_CHESTPLATE = ITEMS.register("engineer_chestplate",
-		() -> new ArmorItem(EngineerArmorMaterial.INSTANCE, EquipmentSlot.CHEST, new Item.Properties()));
+		() -> new EngineerArmorItem(ArmorItem.Type.CHESTPLATE, new Item.Properties()));
 	public static final RegistryObject<ArmorItem> ENGINEER_LEGGINGS = ITEMS.register("engineer_leggings",
-		() -> new ArmorItem(EngineerArmorMaterial.INSTANCE, EquipmentSlot.LEGS, new Item.Properties()));
+		() -> new EngineerArmorItem(ArmorItem.Type.LEGGINGS, new Item.Properties()));
 	public static final RegistryObject<ArmorItem> ENGINEER_BOOTS = ITEMS.register("engineer_boots",
-		() -> new ArmorItem(EngineerArmorMaterial.INSTANCE, EquipmentSlot.FEET, new Item.Properties()));
+		() -> new EngineerArmorItem(ArmorItem.Type.BOOTS, new Item.Properties()));
 
 	public static final RegistryObject<BlockEntityType<TurretBlockEntity>> TURRET_BE = BLOCK_ENTITIES.register("turret",
 		() -> BlockEntityType.Builder.of(TurretBlockEntity::new, ARROW_TURRET_BLOCK.get(), FROST_TURRET_BLOCK.get()).build(null));
