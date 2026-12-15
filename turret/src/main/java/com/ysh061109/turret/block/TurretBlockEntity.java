@@ -92,6 +92,7 @@ public class TurretBlockEntity extends BlockEntity {
 	}
 
 	private void tick(ServerLevel level, BlockPos pos) {
+		System.out.println("TURRETDBG tick t=" + level.getGameTime() + " ammo=" + ammo + " cd=" + cooldown + " pos=" + pos);
 		if (cooldown > 0) {
 			cooldown--;
 			return;
@@ -101,6 +102,7 @@ public class TurretBlockEntity extends BlockEntity {
 		// just above the block's top face: starting inside the turret itself would make every line of sight blocked
 		Vec3 muzzle = Vec3.atBottomCenterOf(pos).add(0, 1.1, 0);
 		LivingEntity target = findTarget(level, muzzle);
+		System.out.println("TURRETDBG target=" + target + " muzzle=" + muzzle);
 		if (target == null)
 			return;
 		if (kind() == TurretKind.ARROW)
