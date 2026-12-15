@@ -104,6 +104,10 @@ public final class Network {
 		CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
 	}
 
+	public static void sendTo(ServerPlayer player, MenuPacket packet) {
+		CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+	}
+
 	public static void sendToServer(Object packet) {
 		CHANNEL.sendToServer(packet);
 	}
