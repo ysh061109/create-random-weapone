@@ -98,7 +98,8 @@ public class TurretBlockEntity extends BlockEntity {
 		}
 		if (ammo <= 0 || level.getGameTime() % SCAN_EVERY != 0)
 			return;
-		Vec3 muzzle = Vec3.atCenterOf(pos).add(0, 0.4, 0);
+		// just above the block's top face: starting inside the turret itself would make every line of sight blocked
+		Vec3 muzzle = Vec3.atBottomCenterOf(pos).add(0, 1.1, 0);
 		LivingEntity target = findTarget(level, muzzle);
 		if (target == null)
 			return;
