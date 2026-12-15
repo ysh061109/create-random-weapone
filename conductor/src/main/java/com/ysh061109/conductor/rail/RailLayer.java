@@ -1,0 +1,113 @@
+package com.ysh061109.conductor.rail;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.UUID;
+
+import com.ysh061109.conductor.Config;
+
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.trains.track.TrackBlock;
+import com.simibubi.create.content.trains.track.TrackShape;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.event.TickEvent;
+
+/** 바라보는 방향으로 레일을 한 줄 깔고, 다 깔리면 올라탑니다. 한 틱에 몇 블록씩 깔려서 "쫘라락" 펼쳐지는 모양입니다. */
+public final class RailLayer {
+	private static final List<Job> JOBS = new ArrayList<>();
+
+	private RailLayer() {}
+
+	private static final class Job {
+		final ServerPlayer player;
+		final ServerLevel level;
+		final List<BlockPos> tiles;
+		final TrackShape shape;
+		final Iterator<BlockPos> next;
+
+		Job(ServerPlayer player, ServerLevel level, List<BlockPos> tiles, TrackShape shape) {
+			this.player = player;
+			this.level = level;
+			this.tiles = tiles;
+			this.shape = shape;
+			this.next = tiles.iterator();
+		}
+	}
+
+	public static boolean isLaying(ServerPlayer player) {
+		UUID id = player.getUUID();
+		return JOBS.stream().anyMatch(job -> job.player.getUUID().equals(id));
+	}
+
+	/** 플레이어가 보는 방향으로 레일을 깔기 시작합니다. 다 깔리면 내 기차에 올라탑니다. */
+	public static void start(ServerPlayer player) {
+		ServerLevel level = player.serverLevel();
+		Direction dir = player.getDirection();
+		BlockPos start = player.blockPosition().relative(dir);
+		List<BlockPos> tiles = plan(level, start, dir, Config.RAIL_LENGTH.get());
+		if (tiles.isEmpty()) {
+			player.displayClientMessage(net.minecraft.network.chat.Component.translatable("conductor.blocked"), true);
+			return;
+		}
+		TrackShape shape = dir.getAxis() == Direction.Axis.X ? TrackShape.XO : TrackShape.ZO;
+		JOBS.add(new Job(player, level, tiles, shape));
+		player.displayClientMessage(net.minecraft.network.chat.Component.translatable("conductor.laying", tiles.size()), true);
+	}
+
+	/** 지금 깔 수 있는 레일 위치들. 발밑에 받침이 없거나 막히면 거기서 멈춥니다. 이미 깔린 레일은 그대로 이어 갑니다. */
+	public static List<BlockPos> plan(Level level, BlockPos start, Direction dir, int length) {
+		Block track = track();
+		List<BlockPos> out = new ArrayList<>();
+		for (int i = 0; i < length; i++) {
+			BlockPos pos = start.relative(dir, i);
+			BlockState below = level.getBlockState(pos.below());
+			if (!below.isFaceSturdy(level, pos.below(), Direction.UP))
+				break;
+			BlockState here = level.getBlockState(pos);
+			if (!here.is(track) && !here.isAir() && !here.canBeReplaced())
+				break;
+			out.add(pos);
+		}
+		return out;
+	}
+
+	/** 조종기 설정(trackBlock)의 레일 블록. Create 레일이 기본이고, 아니면 Create 레일을 씁니다. */
+	public static Block track() {
+		Block configured = BuiltInRegistries.BLOCK.get(ResourceLocation.tryParse(Config.TRACK_BLOCK.get()));
+		return configured instanceof TrackBlock ? configured : AllBlocks.TRACK.get();
+	}
+
+	/** 서버 틱마다 몇 블록씩 깔고, 끝나면 기차에 올라탑니다. */
+	public static void tick(TickEvent.ServerTickEvent event) {
+		if (event.phase != TickEvent.Phase.END || JOBS.isEmpty())
+			return;
+		Iterator<Job> jobs = JOBS.iterator();
+		while (jobs.hasNext()) {
+			Job job = jobs.next();
+			Block track = track();
+			for (int placed = 0; placed < Config.TRACKS_PER_TICK.get() && job.next.hasNext(); placed++) {
+				BlockPos pos = job.next.next();
+				if (!job.level.getBlockState(pos).is(track)) {
+					job.level.setBlock(pos, track.defaultBlockState().setValue(TrackBlock.SHAPE, job.shape), 3);
+					job.level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.7F, 0.9F + job.level.random.nextFloat() * 0.4F);
+				}
+			}
+			if (!job.next.hasNext()) {
+				jobs.remove();
+				Boarding.boardOwnTrain(job.player);
+			}
+		}
+	}
+}

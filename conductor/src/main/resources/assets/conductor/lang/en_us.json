@@ -1,0 +1,12 @@
+{
+  "itemGroup.conductor": "기관사",
+  "item.conductor.conductor_hat": "기관사 모자",
+  "item.conductor.train_controller": "기차 조종기",
+  "conductor.laying": "레일 %s블록을 깝니다",
+  "conductor.blocked": "여기에는 레일을 깔 수 없습니다",
+  "conductor.busy": "레일을 까는 중입니다",
+  "conductor.boarded": "기차에 탑승했습니다. 전진합니다",
+  "conductor.no_train": "가까이에 내 기차가 없습니다",
+  "conductor.no_seat": "이 기차에는 앉을 자리가 없습니다",
+  "conductor.stopped": "기차에서 내려 멈췄습니다"
+}

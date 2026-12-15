@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["BGB", "B B"],
+  "key": {
+    "B": {"item": "minecraft:black_wool"},
+    "G": {"item": "minecraft:gold_ingot"}
+  },
+  "result": {"item": "conductor:conductor_hat"}
+}
