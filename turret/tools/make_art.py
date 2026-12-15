@@ -2,7 +2,7 @@
 
 Everything here is original art: no vanilla texture or model is used. Running this script rewrites the PNGs under
 src/main/resources/assets/turret, the block/item/particle JSON, and the two generated Java geometry files
-(EngineerArmorGeometry, TurretBoltGeometry), so the UV layout in the code always matches the painted texture.
+(EngineerArmorGeometry), so the UV layout in the code always matches the painted texture.
 
     python3 turret/tools/make_art.py
 """
@@ -67,7 +67,7 @@ def bevel_panels(img, cell, light, dark, rivet):
                 d.point((x + 1, y + 2), fill=mul(rivet, 0.5))
 
 
-def tex_arrow_base():
+def tex_base():
     img = noisy(32, (66, 72, 80), 1)
     bevel_panels(img, 16, (92, 100, 110), (36, 40, 46), (150, 156, 164))
     d = ImageDraw.Draw(img)
@@ -314,7 +314,6 @@ def tex_armor(seed):
     return img, offsets
 
 
-# ---------------------------------------------------------------- turret bolt (32x32)
 
 
 
@@ -579,7 +578,7 @@ def mlrs_rocket_model():
 
 def generate():
     # 블록 텍스처
-    save(tex_arrow_base(), 'textures', 'block', 'turret_base.png')
+    save(tex_base(), 'textures', 'block', 'turret_base.png')
     save(tex_steel(2), 'textures', 'block', 'turret_steel.png')
     save(tex_panel_x(), 'textures', 'block', 'turret_panel.png')
     save(tex_vent(), 'textures', 'block', 'turret_vent.png')

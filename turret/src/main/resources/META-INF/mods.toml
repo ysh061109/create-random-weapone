@@ -8,7 +8,7 @@ version="${version}"
 displayName="포탑 공병"
 authors="ysh061109"
 description='''
-An engineer who installs turrets. Place an arrow turret or a frost turret with the deployer, load it with ammo, and it shoots hostile mobs on its own.
+포탑을 설치하는 공병. 디플로이어로 기관포 포탑이나 MLRS 로켓 포탑을 설치하고 탄약을 장전하면 적대 몹을 스스로 공격합니다.
 '''
 
 [[dependencies.turret]]
