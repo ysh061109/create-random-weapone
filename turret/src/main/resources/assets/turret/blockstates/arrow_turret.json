@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "turret:block/arrow_turret"
+    }
+  }
+}

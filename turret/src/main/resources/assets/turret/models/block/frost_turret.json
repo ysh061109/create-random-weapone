@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "minecraft:block/blue_ice",
+    "down": "minecraft:block/blue_ice",
+    "up": "minecraft:block/blue_ice",
+    "north": "minecraft:block/blue_ice",
+    "south": "minecraft:block/blue_ice",
+    "west": "minecraft:block/blue_ice",
+    "east": "minecraft:block/blue_ice"
+  }
+}

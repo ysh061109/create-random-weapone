@@ -1,0 +1,13 @@
+{
+  "itemGroup.turret": "Turret Engineer",
+  "item.turret.deployer": "Turret Deployer",
+  "item.turret.arrow_turret": "Arrow Turret",
+  "item.turret.frost_turret": "Frost Turret",
+  "block.turret.arrow_turret": "Arrow Turret",
+  "block.turret.frost_turret": "Frost Turret",
+  "turret.kind.arrow": "Arrow",
+  "turret.kind.frost": "Frost",
+  "turret.deployer.selected": "Deploying: %s",
+  "turret.deployer.loaded": "Loaded %s ammo (%s/%s)",
+  "turret.deployer.fail": "No turret of this kind in your inventory"
+}

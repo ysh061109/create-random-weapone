@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="turret"
+version="${version}"
+displayName="포탑 공병"
+authors="ysh061109"
+description='''
+An engineer who installs turrets. Place an arrow turret or a frost turret with the deployer, load it with ammo, and it shoots hostile mobs on its own.
+'''
+
+[[dependencies.turret]]
+modId="forge"
+mandatory=true
+versionRange="[47.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.turret]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"

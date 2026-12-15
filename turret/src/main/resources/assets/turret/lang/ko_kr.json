@@ -1,0 +1,13 @@
+{
+  "itemGroup.turret": "포탑 공병",
+  "item.turret.deployer": "포탑 설치기",
+  "item.turret.arrow_turret": "화살 포탑",
+  "item.turret.frost_turret": "서리 포탑",
+  "block.turret.arrow_turret": "화살 포탑",
+  "block.turret.frost_turret": "서리 포탑",
+  "turret.kind.arrow": "화살",
+  "turret.kind.frost": "서리",
+  "turret.deployer.selected": "설치 종류: %s",
+  "turret.deployer.loaded": "탄 %s발 장전 (%s/%s)",
+  "turret.deployer.fail": "인벤토리에 이 종류의 포탑이 없습니다"
+}
