@@ -405,34 +405,34 @@ def box_el(name, frm, to, tex, rot=None, faces=None):
 
 
 
-def facing_blockstate(name):
-    # the model's barrel points south; the variant turns it to whichever way the player was facing
-    turn = {'south': 0, 'west': 90, 'north': 180, 'east': 270}
-    return {'variants': {'facing=%s' % d: ({'model': 'turret:block/%s' % name} if y == 0 else
-                                          {'model': 'turret:block/%s' % name, 'y': y})
-                         for d, y in turn.items()}}
-
-
 def gatling_turret_model():
-    # 기관포: 쌍포신, 양옆 탄상자, 센서와 레이더. 포구는 +z(남쪽)를 향합니다.
+    """기관포 포탑 (사진 1, 4): 쌍포신 기관포, 양옆 탄상자, 센서, 레이더. 블록 칸 밖으로 튀어나온 부분이 있습니다.
+    포구는 +z(남쪽)를 향하며, 모델 좌표는 블록 기준이라 음수나 16을 넘는 값도 허용됩니다."""
     els = [
-        box_el('base', [1, 0, 1], [15, 2, 15], 'base'),
-        box_el('ring', [2, 2, 2], [14, 4, 14], 'steel'),
-        box_el('body', [3, 4, 3], [13, 8, 13], 'steel'),
-        box_el('yoke', [4, 8, 4], [12, 10, 12], 'steel', faces={'up': 'vent'}),
-        box_el('ammo_l', [0, 4, 5], [3, 8, 11], 'panel'),
-        box_el('ammo_r', [13, 4, 5], [16, 8, 11], 'panel'),
-        box_el('feed', [13, 8, 6], [16, 9.5, 10], 'vent'),
-        box_el('housing_a', [4.5, 8.5, 4], [7.5, 11.5, 15], 'steel', faces={'up': 'vent'}),
-        box_el('housing_b', [8.5, 8.5, 4], [11.5, 11.5, 15], 'steel', faces={'up': 'vent'}),
-        box_el('barrel_a', [5, 9, 15], [7, 11, 22], 'barrel'),
-        box_el('barrel_b', [9, 9, 15], [11, 11, 22], 'barrel'),
-        box_el('brake_a', [4.8, 8.8, 22], [7.2, 11.2, 23.4], 'tube'),
-        box_el('brake_b', [8.8, 8.8, 22], [11.2, 11.2, 23.4], 'tube'),
-        box_el('sensor', [5, 11.5, 5], [8, 13.5, 8], 'steel'),
-        box_el('lens', [5.5, 11.8, 8], [7.5, 13.2, 8.4], 'lens'),
-        box_el('radar_stalk', [11, 11, 5], [11.6, 15, 5.6], 'steel'),
-        box_el('radar_dish', [9.5, 14.5, 3.5], [13, 15, 6], 'steel'),
+        box_el('base', [-4, 0, -4], [20, 2, 20], 'base'),
+        box_el('hazard_ring', [-2, 2, -2], [18, 3, 18], 'base'),
+        box_el('pedestal', [1, 2, 1], [15, 4, 15], 'steel'),
+        box_el('gear_ring', [-1, 4, -1], [17, 5.5, 17], 'steel', faces={'up': 'vent'}),
+        box_el('body', [2, 5.5, 2], [14, 12, 14], 'steel'),
+        box_el('body_top', [3, 12, 3], [13, 13, 13], 'steel', faces={'up': 'vent'}),
+        box_el('yoke_l', [0, 5.5, 5], [2, 13, 11], 'steel'),
+        box_el('yoke_r', [14, 5.5, 5], [16, 13, 11], 'steel'),
+        box_el('ammo_l', [-7, 4, 4], [1, 11, 12], 'panel'),
+        box_el('ammo_r', [15, 4, 4], [23, 11, 12], 'panel'),
+        box_el('feed_l', [-5, 11, 6], [-1, 12.5, 10], 'vent'),
+        box_el('feed_r', [1, 9, 6], [2.5, 11, 10], 'vent'),
+        box_el('housing_a', [4, 10, 2], [7.5, 13, 18], 'steel', faces={'up': 'vent'}),
+        box_el('housing_b', [8.5, 10, 2], [12, 13, 18], 'steel', faces={'up': 'vent'}),
+        box_el('barrel_a', [5, 11, 18], [7, 12.4, 30], 'barrel'),
+        box_el('barrel_b', [9, 11, 18], [11, 12.4, 30], 'barrel'),
+        box_el('brake_a', [4.6, 10.6, 29.5], [7.4, 13.4, 32], 'tube'),
+        box_el('brake_b', [8.6, 10.6, 29.5], [11.4, 13.4, 32], 'tube'),
+        box_el('sensor', [5, 13, 4], [9, 16, 8], 'steel'),
+        box_el('lens', [5.5, 13.4, 8], [8.5, 15.6, 8.6], 'lens'),
+        box_el('radar_stalk', [12, 13, 4], [12.6, 22, 4.6], 'steel'),
+        box_el('radar_dish', [9, 21.5, 2.5], [15.5, 23, 7.5], 'steel'),
+        box_el('cam_pod', [15, 10, 4], [19, 14, 7], 'steel'),
+        box_el('cam_lens', [19, 11, 4.5], [19.4, 13, 6.5], 'lens'),
     ]
     return {
         'textures': {'base': 'turret:block/turret_base', 'steel': 'turret:block/turret_steel',
@@ -444,28 +444,45 @@ def gatling_turret_model():
 
 
 def mlrs_turret_model():
-    # MLRS: 앞면에 18개의 로켓 발사관, 위쪽에 센서와 레이더. 발사관은 +z(남쪽)를 향합니다.
+    """MLRS 로켓 포탑 (사진 2, 3): 앞면에 3x6 발사관 18개가 있는 큰 로켓 포드, 위의 센서와 레이더.
+    발사관은 +z(남쪽)를 향합니다."""
     els = [
-        box_el('base', [1, 0, 1], [15, 2, 15], 'base'),
-        box_el('ring', [2, 2, 2], [14, 3.5, 14], 'steel'),
-        box_el('pedestal', [4, 3.5, 4], [12, 6, 12], 'steel'),
-        box_el('arm_l', [3, 6, 4], [5, 12, 12], 'steel'),
-        box_el('arm_r', [11, 6, 4], [13, 12, 12], 'steel'),
-        box_el('pod', [3.0, 7.5, 1.5], [13.0, 13.5, 12], 'steel', faces={'up': 'vent'}),
-        box_el('camera', [9, 12.5, 2.5], [12, 14, 5], 'steel'),
-        box_el('lens', [9.5, 13, 1.9], [11.5, 13.6, 2.5], 'lens'),
-        box_el('radar_stalk', [10.5, 14, 3.5], [11, 16, 4], 'steel'),
-        box_el('radar_dish', [8.5, 15.2, 2.5], [12.5, 16, 5.5], 'steel'),
+        box_el('base', [-4, 0, -4], [20, 2, 20], 'base'),
+        box_el('ring', [-2, 2, -2], [18, 4, 18], 'steel', faces={'up': 'vent'}),
+        box_el('pedestal', [0, 4, 0], [16, 7, 16], 'steel'),
+        box_el('arm_l', [-2, 7, 2], [1, 15, 14], 'steel'),
+        box_el('arm_r', [15, 7, 2], [18, 15, 14], 'steel'),
+        box_el('pod', [0, 8, -6], [16, 15, 10], 'steel', faces={'up': 'vent'}),
+        box_el('pod_rear', [1, 8, -8], [15, 14, -6], 'steel'),
+        box_el('camera', [5, 15, -5], [11, 19, -1], 'steel'),
+        box_el('cam_lens', [6, 16, -5.4], [10, 18, -4.9], 'lens'),
+        box_el('radar_stalk', [13, 15, -3], [13.6, 25, -2.4], 'steel'),
+        box_el('radar_dish', [10, 24, -5], [17, 25.6, -0.5], 'steel'),
+        box_el('side_cam', [18, 10, -2], [21, 14, 2], 'steel'),
+        box_el('side_lens', [21, 11, -1], [21.4, 13, 1], 'lens'),
+        box_el('ammo_box_l', [-5, 6, -4], [-1, 11, 2], 'panel'),
     ]
-    for row, y in enumerate((9.2, 10.9, 12.6)):
-        for col, x in enumerate((4.2, 5.7, 7.2, 8.7, 10.2, 11.7)):
-            els.append(box_el('tube_%d_%d' % (row, col), [x - 0.7, y - 0.7, 12], [x + 0.7, y + 0.7, 13.6], 'tube'))
+    for row, y in enumerate((9.5, 12.0, 14.5)):
+        for col, x in enumerate((2.2, 4.6, 7.0, 9.4, 11.8, 14.2)):
+            els.append(box_el('tube_%d_%d' % (row, col), [x - 0.95, y - 0.95, 10], [x + 0.95, y + 0.95, 12.5], 'tube'))
     return {
         'textures': {'base': 'turret:block/turret_base', 'steel': 'turret:block/turret_steel',
-                     'vent': 'turret:block/turret_vent', 'tube': 'turret:block/turret_tube',
-                     'lens': 'turret:block/turret_lens'},
+                     'panel': 'turret:block/turret_panel', 'vent': 'turret:block/turret_vent',
+                     'tube': 'turret:block/turret_tube', 'lens': 'turret:block/turret_lens'},
         'elements': els,
     }
+
+
+def facing_blockstate(name):
+    # the model's barrel points south; the variant turns it to whichever way the player was facing
+    turn = {'south': 0, 'west': 90, 'north': 180, 'east': 270}
+    return {'variants': {'facing=%s' % d: ({'model': 'turret:block/%s' % name} if y == 0 else
+                                          {'model': 'turret:block/%s' % name, 'y': y})
+                         for d, y in turn.items()}}
+
+
+
+
 
 
 
