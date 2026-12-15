@@ -71,43 +71,54 @@ def tex_arrow_base():
     img = noisy(32, (66, 72, 80), 1)
     bevel_panels(img, 16, (92, 100, 110), (36, 40, 46), (150, 156, 164))
     d = ImageDraw.Draw(img)
-    for x in range(0, 32, 4):  # hazard stripe along the bottom edge
+    for x in range(0, 32, 4):
         col = (232, 188, 40, 255) if (x // 4) % 2 == 0 else (28, 28, 30, 255)
         d.rectangle([x, 28, x + 3, 31], fill=col)
     return img
 
 
-def tex_arrow_frame():
-    img = noisy(32, (168, 104, 54), 2, 10)
-    bevel_panels(img, 16, (214, 152, 90), (100, 56, 26), (232, 186, 120))
-    d = ImageDraw.Draw(img)
-    d.rectangle([6, 6, 25, 25], outline=mul((100, 56, 26), 1.0))
-    for y in range(8, 24, 3):
-        d.line([(8, y), (23, y)], fill=mul((120, 70, 34), 1.0))
+def tex_steel(seed, tone=(84, 90, 98)):
+    img = noisy(32, tone, seed, 7)
+    bevel_panels(img, 16, mul(tone, 1.45), mul(tone, 0.42), (150, 156, 164))
     return img
 
 
-def tex_arrow_barrel():
-    img = noisy(32, (50, 54, 62), 3, 6)
+def tex_panel_x():
+    img = tex_steel(21)
     d = ImageDraw.Draw(img)
-    for y in range(3, 32, 6):  # cooling rings
-        d.line([(0, y), (31, y)], fill=(112, 120, 130, 255))
-        d.line([(0, y + 1), (31, y + 1)], fill=(20, 22, 26, 255))
-    for x in range(0, 32, 16):  # seam
-        d.line([(x, 0), (x, 31)], fill=(30, 33, 38, 255))
+    d.line([(7, 7), (24, 24)], fill=(34, 36, 40, 255), width=2)  # engraved X
+    d.line([(24, 7), (7, 24)], fill=(34, 36, 40, 255), width=2)
+    d.rectangle([5, 5, 26, 26], outline=(40, 44, 50, 255))
+    for x in range(0, 32, 4):  # hazard edge along the bottom
+        col = (222, 178, 40, 255) if (x // 4) % 2 == 0 else (26, 26, 28, 255)
+        d.rectangle([x, 29, x + 3, 31], fill=col)
     return img
 
 
-def tex_arrow_drum():
-    img = noisy(32, (124, 86, 50), 4, 7)
+def tex_vent():
+    img = tex_steel(22)
     d = ImageDraw.Draw(img)
-    for cx in (8, 24):
-        for cy in (8, 24):
-            d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=(70, 46, 26, 255))
-            d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=(204, 160, 96, 255))
-            d.point((cx - 1, cy - 2), fill=(255, 236, 180, 255))
-    for x in range(0, 32, 16):
-        d.line([(x, 0), (x, 31)], fill=(60, 38, 20, 255))
+    for y in (8, 14, 20):  # three rectangular vents
+        d.rectangle([5, y, 26, y + 3], fill=(20, 22, 26, 255), outline=(120, 126, 134, 255))
+    return img
+
+
+def tex_barrel():
+    img = noisy(32, (46, 50, 58), 3, 6)
+    d = ImageDraw.Draw(img)
+    for y in range(4, 32, 7):  # cooling rings
+        d.line([(0, y), (31, y)], fill=(118, 126, 136, 255))
+        d.line([(0, y + 1), (31, y + 1)], fill=(18, 20, 24, 255))
+    return img
+
+
+def tex_tube():
+    img = noisy(32, (60, 62, 68), 8, 5)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 3], fill=(110, 116, 124, 255))  # rim along the length
+    d.ellipse([7, 7, 24, 24], fill=(150, 156, 164, 255))  # ring around the opening
+    d.ellipse([10, 10, 21, 21], fill=(26, 26, 30, 255))  # dark bore
+    d.ellipse([12, 12, 14, 14], fill=(90, 96, 104, 255))  # highlight on the rim
     return img
 
 
@@ -128,13 +139,9 @@ def tex_frost_ice():
     return img
 
 
-def tex_frost_frame():
-    img = noisy(32, (196, 206, 216), 6, 6)
-    bevel_panels(img, 16, (236, 242, 248), (116, 128, 140), (160, 170, 180))
-    d = ImageDraw.Draw(img)
-    d.rectangle([3, 3, 28, 28], outline=(70, 170, 230, 255))
-    d.rectangle([4, 4, 27, 27], outline=(150, 220, 250, 160))
-    return img
+def tex_lens():
+    return tex_frost_ice()
+
 
 
 # ---------------------------------------------------------------- item icons (32x32, transparent)
@@ -501,40 +508,56 @@ def box_el(name, frm, to, tex, rot=None, faces=None):
 
 
 def arrow_turret_model():
+    # Twin-barrel cannon on a stepped base, with ammo boxes on both sides, a sensor and a radar dish.
     els = [
         box_el('base', [1, 0, 1], [15, 2, 15], 'base'),
-        box_el('pedestal', [4, 2, 4], [12, 7, 12], 'frame'),
-        box_el('swivel', [3, 7, 3], [13, 8.5, 13], 'frame', faces={'up': 'base', 'down': 'base'}),
-        box_el('head', [4.5, 8.5, 4.5], [11.5, 12, 11.5], 'frame'),
-        box_el('cradle', [7.5, 8, 9.5], [10.5, 10, 12], 'base'),
-        box_el('barrel', [6.5, 9.5, 11], [9.5, 11.5, 19], 'barrel',
-               rot=None),
-        box_el('muzzle', [5.5, 9, 17.4], [10.5, 12, 18.6], 'frame',
-               rot=None),
-        box_el('drum', [11.5, 2, 4.5], [15, 6.5, 11.5], 'drum'),
-        box_el('drum_mount', [11, 3.5, 7], [11.6, 5, 9], 'frame'),
+        box_el('ring', [2, 2, 2], [14, 4, 14], 'steel'),
+        box_el('body', [3, 4, 3], [13, 8, 13], 'steel'),
+        box_el('yoke', [4, 8, 4], [12, 10, 12], 'steel', faces={'up': 'vent'}),
+        box_el('ammo_l', [0, 4, 5], [3, 8, 11], 'panel'),
+        box_el('ammo_r', [13, 4, 5], [16, 8, 11], 'panel'),
+        box_el('feed', [13, 8, 6], [16, 9.5, 10], 'vent'),
+        box_el('housing_a', [4.5, 8.5, 4], [7.5, 11.5, 13], 'steel', faces={'up': 'vent'}),
+        box_el('housing_b', [8.5, 8.5, 4], [11.5, 11.5, 13], 'steel', faces={'up': 'vent'}),
+        box_el('barrel_a', [5, 9, 13], [7, 11, 17], 'barrel'),
+        box_el('barrel_b', [9, 9, 13], [11, 11, 17], 'barrel'),
+        box_el('brake_a', [4.8, 8.8, 17], [7.2, 11.2, 18.2], 'tube'),
+        box_el('brake_b', [8.8, 8.8, 17], [11.2, 11.2, 18.2], 'tube'),
+        box_el('sensor', [5, 11.5, 5], [8, 13.5, 8], 'steel'),
+        box_el('lens', [5.5, 11.8, 8], [7.5, 13.2, 8.4], 'lens'),
+        box_el('radar_stalk', [11, 11, 5], [11.6, 15, 5.6], 'steel'),
+        box_el('radar_dish', [9.5, 14.5, 3.5], [13, 15, 6], 'steel'),
     ]
     return {
-        'textures': {'base': 'turret:block/arrow_turret_base', 'frame': 'turret:block/arrow_turret_frame',
-                     'barrel': 'turret:block/arrow_turret_barrel', 'drum': 'turret:block/arrow_turret_drum'},
+        'textures': {'base': 'turret:block/turret_base', 'steel': 'turret:block/turret_steel',
+                     'panel': 'turret:block/turret_panel', 'vent': 'turret:block/turret_vent',
+                     'barrel': 'turret:block/turret_barrel', 'tube': 'turret:block/turret_tube',
+                     'lens': 'turret:block/turret_lens'},
         'elements': els,
     }
 
 
 def frost_turret_model():
+    # MLRS rocket pod: 18 tubes on the front face, cyan sensor lens and radar on top.
     els = [
-        box_el('plinth', [2, 0, 2], [14, 2, 14], 'frame'),
-        box_el('column', [4, 2, 4], [12, 4, 12], 'frame'),
-        box_el('ring', [3, 4, 3], [13, 4.8, 13], 'frame'),
-        box_el('core', [5, 4.8, 5], [11, 10, 11], 'ice'),
-        box_el('spire', [6, 10, 6], [10, 15, 10], 'ice'),
-        box_el('shard_n', [7, 4.8, 1], [9, 11, 3.2], 'ice', rot={'origin': [8, 8, 2], 'axis': 'x', 'angle': 22.5}),
-        box_el('shard_s', [7, 4.8, 12.8], [9, 11, 15], 'ice', rot={'origin': [8, 8, 14], 'axis': 'x', 'angle': -22.5}),
-        box_el('shard_w', [1, 4.8, 7], [3.2, 11, 9], 'ice', rot={'origin': [2, 8, 8], 'axis': 'z', 'angle': 22.5}),
-        box_el('shard_e', [12.8, 4.8, 7], [15, 11, 9], 'ice', rot={'origin': [14, 8, 8], 'axis': 'z', 'angle': -22.5}),
+        box_el('base', [1, 0, 1], [15, 2, 15], 'base'),
+        box_el('ring', [2, 2, 2], [14, 3.5, 14], 'steel'),
+        box_el('pedestal', [4, 3.5, 4], [12, 6, 12], 'steel'),
+        box_el('arm_l', [3, 6, 4], [5, 12, 12], 'steel'),
+        box_el('arm_r', [11, 6, 4], [13, 12, 12], 'steel'),
+        box_el('pod', [3.5, 8, 2], [12.5, 12.5, 12], 'steel', faces={'up': 'vent'}),
+        box_el('camera', [9, 12.5, 2.5], [12, 14, 5], 'steel'),
+        box_el('lens', [9.5, 13, 1.9], [11.5, 13.6, 2.5], 'lens'),
+        box_el('radar_stalk', [10.5, 14, 3.5], [11, 16, 4], 'steel'),
+        box_el('radar_dish', [8.5, 15.2, 2.5], [12.5, 16, 5.5], 'steel'),
     ]
+    for row, y in enumerate((9.0, 10.5, 12.0)):
+        for col, x in enumerate((4.6, 6.0, 7.4, 8.8, 10.2, 11.6)):
+            els.append(box_el('tube_%d_%d' % (row, col), [x - 0.6, y - 0.6, 12], [x + 0.6, y + 0.6, 13.2], 'tube'))
     return {
-        'textures': {'frame': 'turret:block/frost_turret_frame', 'ice': 'turret:block/frost_turret_ice'},
+        'textures': {'base': 'turret:block/turret_base', 'steel': 'turret:block/turret_steel',
+                     'vent': 'turret:block/turret_vent', 'tube': 'turret:block/turret_tube',
+                     'lens': 'turret:block/turret_lens'},
         'elements': els,
     }
 
@@ -549,12 +572,13 @@ def facing_blockstate(name):
 
 def generate():
     # block textures
-    save(tex_arrow_base(), 'textures', 'block', 'arrow_turret_base.png')
-    save(tex_arrow_frame(), 'textures', 'block', 'arrow_turret_frame.png')
-    save(tex_arrow_barrel(), 'textures', 'block', 'arrow_turret_barrel.png')
-    save(tex_arrow_drum(), 'textures', 'block', 'arrow_turret_drum.png')
-    save(tex_frost_ice(), 'textures', 'block', 'frost_turret_ice.png')
-    save(tex_frost_frame(), 'textures', 'block', 'frost_turret_frame.png')
+    save(tex_arrow_base(), 'textures', 'block', 'turret_base.png')
+    save(tex_steel(2), 'textures', 'block', 'turret_steel.png')
+    save(tex_panel_x(), 'textures', 'block', 'turret_panel.png')
+    save(tex_vent(), 'textures', 'block', 'turret_vent.png')
+    save(tex_barrel(), 'textures', 'block', 'turret_barrel.png')
+    save(tex_tube(), 'textures', 'block', 'turret_tube.png')
+    save(tex_lens(), 'textures', 'block', 'turret_lens.png')
     # item icons
     save(icon_bolt(), 'textures', 'item', 'turret_bolt.png')
     save(icon_shard(), 'textures', 'item', 'frost_shard.png')
