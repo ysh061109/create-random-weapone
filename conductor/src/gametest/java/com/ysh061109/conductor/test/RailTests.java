@@ -56,9 +56,9 @@ public class RailTests {
 	}
 
 	private static void build(GameTestHelper helper, boolean cabAhead) {
-		BlockPos feet = helper.absolutePos(new BlockPos(3, 2, 1));
+		BlockPos feet = helper.absolutePos(new BlockPos(3, 2, 1)).offset(cabAhead ? 0 : 40, 0, 0);
 		var level = helper.getLevel();
-		for (int x = -6; x <= 6; x++)
+		for (int x = -8; x <= 8; x++)
 			for (int z = -10; z <= 130; z++)
 				level.setBlock(feet.offset(x, -1, z), Blocks.STONE.defaultBlockState(), 3);
 		ServerPlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "conductor-test"));
@@ -68,7 +68,7 @@ public class RailTests {
 		helper.runAfterDelay(300, () -> {
 			boolean found = Create.RAILWAYS.trains.values().stream().anyMatch(t -> player.getUUID().equals(t.owner));
 			if (!found)
-				helper.fail("no train was assembled; trains: " + Create.RAILWAYS.trains.size() + " diag: " + TrainSpawner.lastDiagnostic);
+				helper.fail("no train was assembled; trains: " + Create.RAILWAYS.trains.size() + " diag: " + TrainSpawner.DIAG.get(player.getUUID()));
 			helper.succeed();
 		});
 	}

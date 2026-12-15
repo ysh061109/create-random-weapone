@@ -47,6 +47,7 @@ public final class TrainSpawner {
 
 	private static final List<Spawn> SPAWNS = new ArrayList<>();
 	/** 마지막 조립 시도의 상태. 실패 원인을 찾을 때 씁니다. */
+	public static final java.util.Map<UUID, String> DIAG = new java.util.concurrent.ConcurrentHashMap<>();
 	public static volatile String lastDiagnostic = "no attempt";
 
 	private TrainSpawner() {}
@@ -124,7 +125,7 @@ public final class TrainSpawner {
 		be.setChanged();
 		Spawn spawn = new Spawn(player, level, track, stationPos, dir, ahead);
 		for (BlockPos controls : new BlockPos[] {new BlockPos(1, 3, 49), new BlockPos(3, 3, 49)})
-			lastDiagnostic += " controls@" + level.getBlockState(origin.offset(rotate(controls, rot))).getBlock();
+			DIAG.merge(player.getUUID(), " controls@" + level.getBlockState(origin.offset(rotate(controls, rot))), String::concat);
 		spawn.before.addAll(Create.RAILWAYS.trains.keySet());
 		SPAWNS.add(spawn);
 		player.displayClientMessage(Component.translatable("conductor.building"), true);
@@ -207,14 +208,15 @@ public final class TrainSpawner {
 			lastDiagnostic = "no station block entity at " + s.stationPos + ": " + s.level.getBlockState(s.stationPos);
 			return;
 		}
-		lastDiagnostic = lastDiagnostic.substring(0, Math.min(lastDiagnostic.length(), 400)) + " valid=" + (station.edgePoint != null && station.edgePoint.hasValidTrack()) + " globalStation="
+		lastDiagnostic = " valid=" + (station.edgePoint != null && station.edgePoint.hasValidTrack()) + " globalStation="
 			+ (station.getStation() != null) + " track=" + s.level.getBlockState(s.track) + " tag="
 			+ station.saveWithFullMetadata();
 		if (station.edgePoint == null || !station.edgePoint.hasValidTrack() || station.getStation() == null)
 			return;
 		boolean entered = station.enterAssemblyMode(s.player);
 		station.assemble(s.player.getUUID());
-		lastDiagnostic = "entered=" + entered + " tag=" + station.saveWithFullMetadata() + " trains=" + Create.RAILWAYS.trains.size();
+		lastDiagnostic = "entered=" + entered + " exception=" + station.saveWithFullMetadata().get("LastException") + " trains=" + Create.RAILWAYS.trains.size();
+		DIAG.merge(s.player.getUUID(), " | " + lastDiagnostic, String::concat);
 		station.exitAssemblyMode();
 		for (Train train : Create.RAILWAYS.trains.values()) {
 			if (s.before.contains(train.id) || !s.player.getUUID().equals(train.owner))
