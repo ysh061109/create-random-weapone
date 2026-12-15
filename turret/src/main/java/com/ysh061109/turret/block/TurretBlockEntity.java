@@ -92,7 +92,6 @@ public class TurretBlockEntity extends BlockEntity {
 	}
 
 	private void tick(ServerLevel level, BlockPos pos) {
-		System.out.println("TURRETDBG tick t=" + level.getGameTime() + " ammo=" + ammo + " cd=" + cooldown + " pos=" + pos);
 		if (cooldown > 0) {
 			cooldown--;
 			return;
@@ -102,7 +101,6 @@ public class TurretBlockEntity extends BlockEntity {
 		// just above the block's top face: starting inside the turret itself would make every line of sight blocked
 		Vec3 muzzle = Vec3.atBottomCenterOf(pos).add(0, 1.1, 0);
 		LivingEntity target = findTarget(level, muzzle);
-		System.out.println("TURRETDBG target=" + target + " muzzle=" + muzzle);
 		if (target == null)
 			return;
 		if (kind() == TurretKind.ARROW)
@@ -119,9 +117,6 @@ public class TurretBlockEntity extends BlockEntity {
 		double range = Config.RANGE.get();
 		LivingEntity best = null;
 		double bestDistance = range * range;
-		var dbgList = level.getEntitiesOfClass(Monster.class, new AABB(muzzle, muzzle).inflate(range));
-		System.out.println("TURRETDBG monsters=" + dbgList.size() + " range=" + range);
-		for (Monster dm : dbgList) System.out.println("TURRETDBG mob " + dm.getType() + " at " + dm.position() + " clear=" + clear(level, muzzle, dm.getEyePosition()) + " alive=" + dm.isAlive());
 		for (Monster monster : level.getEntitiesOfClass(Monster.class, new AABB(muzzle, muzzle).inflate(range),
 			m -> m.isAlive() && !m.isSpectator())) {
 			double distance = monster.distanceToSqr(muzzle);
@@ -135,7 +130,6 @@ public class TurretBlockEntity extends BlockEntity {
 
 	private static boolean clear(ServerLevel level, Vec3 from, Vec3 to) {
 		HitResult hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null));
-		if (hit.getType() != HitResult.Type.MISS) System.out.println("TURRETDBG blocked by " + (hit instanceof net.minecraft.world.phys.BlockHitResult bh ? level.getBlockState(bh.getBlockPos()) + " at " + bh.getBlockPos() + " loc " + bh.getLocation() : hit.getType()) + " from " + from + " to " + to);
 		return hit.getType() == HitResult.Type.MISS;
 	}
 

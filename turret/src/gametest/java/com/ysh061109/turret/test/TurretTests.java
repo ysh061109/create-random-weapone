@@ -92,7 +92,7 @@ public class TurretTests {
 		check(helper, Turrets.place(player, level, pos, TurretKind.ARROW), "did not place");
 		TurretBlockEntity turret = (TurretBlockEntity) level.getBlockEntity(pos);
 		turret.addAmmo(5);
-		var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 6));
+		var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 5));
 		helper.runAfterDelay(60, () -> {
 			check(helper, turret.ammo() < 5, "the turret never fired at the zombie: ammo " + turret.ammo()
 				+ " zombie alive " + zombie.isAlive() + " at " + zombie.position());
@@ -110,7 +110,7 @@ public class TurretTests {
 		check(helper, Turrets.place(player, level, pos, TurretKind.FROST), "did not place");
 		TurretBlockEntity turret = (TurretBlockEntity) level.getBlockEntity(pos);
 		turret.addAmmo(3);
-		var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 6));
+		var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 5));
 		helper.runAfterDelay(60, () -> {
 			check(helper, zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the frost turret never slowed the zombie: alive "
 				+ zombie.isAlive() + " at " + zombie.position() + " ammo " + turret.ammo());
