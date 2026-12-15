@@ -13,7 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
  * The engineer outfit's model for one armor slot. All slots share one mesh; each slot instance switches the pieces
  * that belong to other slots off, so a helmet never drags a vest along with it.
  */
-final class EngineerArmorModel extends HumanoidModel<LivingEntity> {
+public final class EngineerArmorModel extends HumanoidModel<LivingEntity> {
 	private static final Map<EquipmentSlot, EngineerArmorModel> MODELS = new EnumMap<>(EquipmentSlot.class);
 
 	private EngineerArmorModel(ModelPart root, EquipmentSlot slot) {
@@ -22,7 +22,7 @@ final class EngineerArmorModel extends HumanoidModel<LivingEntity> {
 			root.getChild(node[0]).getChild(node[1]).visible = shows(node[2], slot);
 	}
 
-	static EngineerArmorModel forSlot(EquipmentSlot slot) {
+	public static EngineerArmorModel forSlot(EquipmentSlot slot) {
 		return MODELS.computeIfAbsent(slot, s -> new EngineerArmorModel(
 			Minecraft.getInstance().getEntityModels().bakeLayer(EngineerArmorGeometry.LAYER), s));
 	}
