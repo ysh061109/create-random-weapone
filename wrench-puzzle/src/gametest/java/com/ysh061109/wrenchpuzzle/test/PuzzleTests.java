@@ -138,6 +138,7 @@ public class PuzzleTests {
 		check(helper, Puzzles.session(player) == null, "not solved");
 		check(helper, Puzzles.cooldownTicks(player) > 0, "no cooldown");
 		check(helper, !Puzzles.start(player), "started during the cooldown");
+		Puzzles.menuAction(player, com.ysh061109.wrenchpuzzle.net.MenuPacket.STORE); // the player picks store in the menu
 		check(helper, Puzzles.charges(player) == 1, "the solve was not banked");
 		check(helper, cow.getHealth() == cow.getMaxHealth(), "the cow took damage before release");
 		check(helper, Puzzles.releaseBanked(player), "the banked attack did not release");
@@ -165,6 +166,7 @@ public class PuzzleTests {
 			for (var machine : session.machines)
 				Aim.click(player, machine.u, machine.v, true);
 			check(helper, Puzzles.session(player) == null, "not solved " + i);
+			Puzzles.menuAction(player, com.ysh061109.wrenchpuzzle.net.MenuPacket.STORE);
 			Puzzles.resetCooldown(player);
 		}
 		check(helper, Puzzles.charges(player) == 2, "both solves were not banked: " + Puzzles.charges(player));
@@ -201,7 +203,9 @@ public class PuzzleTests {
 		check(helper, first.standing(), "did not come back");
 		for (var machine : session.machines)
 			Aim.click(player, machine.u, machine.v, true);
-		check(helper, Puzzles.session(player) == null && Puzzles.charges(player) == 1, "not banked");
+		check(helper, Puzzles.session(player) == null, "not solved");
+		Puzzles.menuAction(player, com.ysh061109.wrenchpuzzle.net.MenuPacket.STORE);
+		check(helper, Puzzles.charges(player) == 1, "not banked");
 		check(helper, Puzzles.releaseBanked(player), "did not release");
 		// checked right as it launches, not long after: with no target it flies until it hits the test's own
 		// boundary and is gone again within a couple of ticks, so a later check could easily miss the window
