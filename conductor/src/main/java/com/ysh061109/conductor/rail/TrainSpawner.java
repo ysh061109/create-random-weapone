@@ -17,7 +17,12 @@ import com.simibubi.create.content.trains.station.StationBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -86,7 +91,7 @@ public final class TrainSpawner {
 	/** 열차를 세우기 시작합니다. 실패하면 false. */
 	public static boolean start(ServerPlayer player, Direction dir) {
 		ServerLevel level = player.serverLevel();
-		StructureTemplate template = level.getStructureManager().get(STRUCTURE).orElse(null);
+		StructureTemplate template = load(level);
 		if (template == null)
 			return false;
 		Rotation rot = rotationFor(dir);
@@ -110,6 +115,41 @@ public final class TrainSpawner {
 		SPAWNS.add(spawn);
 		player.displayClientMessage(Component.translatable("conductor.building"), true);
 		return true;
+	}
+
+	/**
+	 * 열차 구조물을 읽습니다. 이 서버에 없는 모드의 블록(Copycats, Create Deco 등)은 그대로 두면 공기가 되어
+	 * 열차 몸체가 끊어지므로, 비슷한 바닐라 블록으로 바꿔서 한 덩어리로 이어지게 합니다.
+	 * 해당 모드가 설치되어 있으면 원래 블록 그대로 놓입니다.
+	 */
+	private static StructureTemplate load(ServerLevel level) {
+		try {
+			var resource = level.getServer().getResourceManager()
+				.getResource(new ResourceLocation(STRUCTURE.getNamespace(), "structures/" + STRUCTURE.getPath() + ".nbt"));
+			if (resource.isEmpty())
+				return null;
+			CompoundTag tag;
+			try (var in = resource.get().open()) {
+				tag = NbtIo.readCompressed(in);
+			}
+			ListTag palette = tag.getList("palette", Tag.TAG_COMPOUND);
+			for (int i = 0; i < palette.size(); i++) {
+				CompoundTag entry = palette.getCompound(i);
+				ResourceLocation id = ResourceLocation.tryParse(entry.getString("Name"));
+				if (id == null || BuiltInRegistries.BLOCK.containsKey(id))
+					continue;
+				String path = id.getPath();
+				boolean thin = path.contains("railing") || path.contains("steps") || path.contains("button");
+				entry.putString("Name", thin ? "minecraft:air" : "minecraft:polished_deepslate");
+				entry.remove("Properties");
+			}
+			StructureTemplate template = new StructureTemplate();
+			template.load(level.holderLookup(Registries.BLOCK), tag);
+			return template;
+		} catch (Exception e) {
+			Conductor.LOGGER.error("could not read the train structure", e);
+			return null;
+		}
 	}
 
 	public static boolean isBuilding(ServerPlayer player) {
