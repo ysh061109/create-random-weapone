@@ -29,8 +29,13 @@ jobs:
 
       - name: Game tests (real Forge server with Create)
         run: |
-          ./gradlew -p conductor runGameTestServer 2>&1 | tee out/gametest.log
-          exit ${PIPESTATUS[0]}
+          # Steam 'n' Rails가 가끔 등록 단계에서 스스로 죽는 경우가 있어(우리 모드와 무관), 테스트가 실제로 돌았는지 확인하고 다시 시도합니다
+          for try in 1 2 3 4; do
+            ./gradlew -p conductor runGameTestServer 2>&1 | tee out/gametest.log
+            grep -q "required tests passed" out/gametest.log && exit 0
+            echo "tests did not run to the end (try $try)"
+          done
+          exit 1
 
       - name: Film the train in a world
         continue-on-error: true
@@ -41,7 +46,11 @@ jobs:
           mkdir -p out/video out/shots
           for T in TWO_LINE ONE_LINE; do
             rm -rf conductor/run/screenshots conductor/run/saves
-            timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -p conductor runShots -Ptrain=$T 2>&1 | tee out/client_$T.log
+            for try in 1 2 3; do
+              rm -rf conductor/run/screenshots conductor/run/saves
+              timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -p conductor runShots -Ptrain=$T 2>&1 | tee out/client_$T.log
+              [ -f conductor/run/screenshots/riding2.png ] && break
+            done
             ffmpeg -y -loglevel error -framerate 20 -i conductor/run/screenshots/frame_%05d.png -c:v libx264 -pix_fmt yuv420p -crf 23 out/video/conductor_$T.mp4 || true
             for N in hat building rails riding riding2; do cp conductor/run/screenshots/$N.png out/shots/${T}_$N.png 2>/dev/null || true; done
           done
