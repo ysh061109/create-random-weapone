@@ -138,7 +138,7 @@ public class Screenshots {
 		shot(10, "fire");
 		shot(20, "hologram");
 		// step to the side so the build is in view and not hidden behind the player
-		server(1, player -> player.connection.teleport(player.getX() + 7, player.getY(), player.getZ() + 4, 90f, 5f));
+		server(1, player -> player.connection.teleport(player.getX() + 7, player.getY(), player.getZ() - 2, 0f, -40f));
 		shot(14, "pour_a");
 		shot(6, "pour_b");
 		shot(6, "pour_c");
