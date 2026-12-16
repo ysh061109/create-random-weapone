@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.ysh061109.conductor.Conductor;
+import com.ysh061109.conductor.Config;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.Create;
