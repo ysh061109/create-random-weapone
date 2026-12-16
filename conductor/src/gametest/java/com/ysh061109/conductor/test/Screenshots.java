@@ -70,7 +70,9 @@ public class Screenshots {
 			player.setInvulnerable(true);
 			player.setYRot(0);
 			player.setXRot(0);
-			player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Registrations.CONDUCTOR_HAT.get()));
+			var cap = com.ysh061109.conductor.RedCap.find();
+			if (cap != null)
+				player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(cap));
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registrations.CONTROLLER.get()));
 		});
 		shot(30, "hat");

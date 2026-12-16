@@ -2,24 +2,18 @@ package com.ysh061109.conductor;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 
-import com.ysh061109.conductor.armor.ConductorArmorMaterial;
 import com.ysh061109.conductor.item.ControllerItem;
 
 /** 이 모드가 추가하는 모든 것. */
 public final class Registrations {
 	private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, Conductor.ID);
 	private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Conductor.ID);
-
-	/** 기관사 모자: 머리에 쓰는 방제 모자. 텍스처는 armor 레이어로 그립니다. */
-	public static final RegistryObject<ArmorItem> CONDUCTOR_HAT = ITEMS.register("conductor_hat",
-		() -> new ArmorItem(ConductorArmorMaterial.INSTANCE, ArmorItem.Type.HELMET, new Item.Properties()));
 
 	/** 기차 조종기: 우클릭하면 레일이 깔리고 기차에 올라 돌진합니다. */
 	public static final RegistryObject<Item> CONTROLLER = ITEMS.register("train_controller",
@@ -30,7 +24,9 @@ public final class Registrations {
 			.title(Component.translatable("itemGroup.conductor"))
 			.icon(() -> CONTROLLER.get().getDefaultInstance())
 			.displayItems((params, output) -> {
-				output.accept(CONDUCTOR_HAT.get());
+				var cap = RedCap.find(); // 기존 Steam n Rails의 빨간 모자를 이 탭에서도 꺼낼 수 있게
+				if (cap != null)
+					output.accept(cap);
 				output.accept(CONTROLLER.get());
 			})
 			.build());

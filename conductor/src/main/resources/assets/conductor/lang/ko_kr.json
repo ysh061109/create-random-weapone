@@ -1,6 +1,5 @@
 {
   "itemGroup.conductor": "기관사",
-  "item.conductor.conductor_hat": "기관사 모자",
   "item.conductor.train_controller": "기차 조종기",
   "conductor.laying": "레일 %s블록을 깝니다",
   "conductor.blocked": "여기에는 레일을 깔 수 없습니다",
@@ -32,5 +31,7 @@
   "conductor.config.per_tick": "틱당 깔리는 칸",
   "conductor.config.per_tick.desc": "한 틱에 깔리는 레일 칸 수입니다. 많을수록 빨리 깔립니다.",
   "conductor.config.auto_run": "탑승하면 자동으로 달리기",
-  "conductor.config.auto_run.desc": "끄면 Create 조종 화면에서 앞으로 키를 눌러야 달립니다. 켜면 타자마자 달립니다."
+  "conductor.config.auto_run.desc": "끄면 Create 조종 화면에서 앞으로 키를 눌러야 달립니다. 켜면 타자마자 달립니다.",
+  "conductor.named": "기차 이름을 '%s'(으)로 정했습니다",
+  "conductor.name_tag_empty": "먼저 모루에서 이름표에 이름을 붙이세요"
 }

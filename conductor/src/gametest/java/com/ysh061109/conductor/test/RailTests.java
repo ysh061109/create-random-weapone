@@ -50,9 +50,14 @@ public class RailTests {
 	}
 
 	@GameTest(template = "empty", batch = "conductor")
-	public static void theHatIsAHelmet(GameTestHelper helper) {
-		if (((ArmorItem) Registrations.CONDUCTOR_HAT.get()).getType() != ArmorItem.Type.HELMET)
-			helper.fail("the conductor hat is not a helmet");
+	public static void theRedCapIsFound(GameTestHelper helper) {
+		var names = new java.util.ArrayList<String>();
+		for (var e : net.minecraftforge.registries.ForgeRegistries.ITEMS.getEntries())
+			if (e.getKey().location().getNamespace().equals("railways") && e.getKey().location().getPath().contains("cap"))
+				names.add(e.getKey().location().getPath());
+		Conductor.LOGGER.info("CAPS {}", names);
+		if (com.ysh061109.conductor.RedCap.find() == null)
+			helper.fail("no red cap in Steam n Rails: " + names);
 		helper.succeed();
 	}
 
