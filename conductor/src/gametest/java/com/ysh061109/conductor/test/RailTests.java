@@ -66,21 +66,25 @@ public class RailTests {
 		player.setPos(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
 		if (!TrainSpawner.start(player, Direction.SOUTH, type))
 			helper.fail("the train could not be started (structure missing?)");
-		helper.runAfterDelay(300, () -> {
-			var train = Create.RAILWAYS.trains.values().stream().filter(t -> player.getUUID().equals(t.owner)).findFirst().orElse(null);
-			if (train == null)
-				helper.fail("no train was assembled; trains: " + Create.RAILWAYS.trains.size());
-			// 운전: 탑승자가 있을 때 Driver가 하는 것과 같은 값을 매 틱 준 뒤, 열차가 실제로 속도를 내는지 봅니다
-			for (int i = 0; i < 100; i++)
-				helper.runAfterDelay(i, () -> {
+		// 게임테스트 틱 표는 콜백 안에서 고치면 깨지므로, 예약은 전부 처음에 해 둡니다
+		java.util.function.Supplier<com.simibubi.create.content.trains.entity.Train> own = () -> Create.RAILWAYS.trains.values().stream()
+			.filter(t -> player.getUUID().equals(t.owner)).findFirst().orElse(null);
+		// 운전: 탑승자가 있을 때 Driver가 하는 것과 같은 값을 매 틱 주고, 열차가 실제로 속도를 내는지 봅니다
+		for (int i = 300; i < 400; i++)
+			helper.runAfterDelay(i, () -> {
+				var train = own.get();
+				if (train != null) {
 					train.targetSpeed = train.maxSpeed();
 					train.manualTick = true;
-				});
-			helper.runAfterDelay(120, () -> {
-				if (train.speed <= 0.01 && train.speed >= -0.01)
-					helper.fail("the train did not move: speed=" + train.speed);
-				helper.succeed();
+				}
 			});
+		helper.runAfterDelay(420, () -> {
+			var train = own.get();
+			if (train == null)
+				helper.fail("no train was assembled; trains: " + Create.RAILWAYS.trains.size());
+			else if (Math.abs(train.speed) <= 0.01)
+				helper.fail("the train did not move: speed=" + train.speed);
+			helper.succeed();
 		});
 	}
 
