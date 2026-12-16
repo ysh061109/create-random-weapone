@@ -173,7 +173,7 @@ public class RailTests {
 			start[0] = along(cab[0].position(), Direction.SOUTH);
 			player.setPos(cab[0].toGlobalVector(net.minecraft.world.phys.Vec3.atCenterOf(controls[0]), 1));
 			if (!cab[0].startControlling(controls[0], player))
-				helper.fail("startControlling was refused: derailed=" + train.derailed + " carriageNull=" + (cab[0].getCarriage() == null) + " spectator=" + player.isSpectator() + " status=" + train.status);
+				helper.fail("startControlling was refused: derailed=" + train.derailed + " spectator=" + player.isSpectator() + " status=" + train.status);
 		});
 		int driveTicks = mode == com.ysh061109.conductor.Config.RailMode.AHEAD ? 260 : 100;
 		for (int i = 301; i < 300 + driveTicks; i++)
