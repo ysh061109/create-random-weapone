@@ -56,11 +56,44 @@ public class RailTests {
 		helper.succeed();
 	}
 
-	private static void build(GameTestHelper helper, TrainType type) {
+	/** 구조물 파일의 블록 목록: 안쪽 좌표와 블록 아이디. */
+	private record Expected(BlockPos local, String block) {}
+
+	private static java.util.List<Expected> expected(TrainType type) throws Exception {
+		var path = "/data/conductor/structures/" + type.structure.getPath() + ".nbt";
+		try (var in = Conductor.class.getResourceAsStream(path)) {
+			var tag = net.minecraft.nbt.NbtIo.readCompressed(in);
+			var palette = tag.getList("palette", 10);
+			var out = new java.util.ArrayList<Expected>();
+			for (var t : tag.getList("blocks", 10)) {
+				var block = (net.minecraft.nbt.CompoundTag) t;
+				var name = palette.getCompound(block.getInt("state")).getString("Name");
+				if (name.equals("minecraft:air") || name.equals("minecraft:structure_void"))
+					continue;
+				var pos = block.getList("pos", 3);
+				out.add(new Expected(new BlockPos(pos.getInt(0), pos.getInt(1), pos.getInt(2)), name));
+			}
+			return out;
+		}
+	}
+
+	private static double along(net.minecraft.world.phys.Vec3 v, Direction dir) {
+		return v.x * dir.getStepX() + v.z * dir.getStepZ();
+	}
+
+	/**
+	 * 열차를 세우고 검사합니다.
+	 * 1) 구조물 파일의 블록이 하나도 빠지거나 다른 블록으로 바뀌지 않고 그대로 놓였는지(조립 전),
+	 * 2) 조립이 끝난 뒤 월드에 남은 블록이 없는지(객차에 다 실렸는지),
+	 * 3) Create 조종대에 앞으로 키를 준 것과 같은 입력으로 열차가 정말 앞으로 달리는지.
+	 * 달리면서 깔기 방식이면 열차가 처음 깔린 길이보다 더 멀리 가도 앞에 레일이 계속 있어야 합니다.
+	 */
+	private static void build(GameTestHelper helper, TrainType type, com.ysh061109.conductor.Config.RailMode mode) {
+		com.ysh061109.conductor.Config.RAIL_MODE.set(mode);
 		BlockPos feet = helper.absolutePos(new BlockPos(3, 2, 1));
 		var level = helper.getLevel();
 		for (int x = -8; x <= 8; x++)
-			for (int z = -60; z <= 130; z++)
+			for (int z = -60; z <= 330; z++)
 				level.setBlock(feet.offset(x, -1, z), Blocks.STONE.defaultBlockState(), 3);
 		ServerPlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "conductor-test"));
 		player.setPos(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
@@ -69,30 +102,116 @@ public class RailTests {
 		// 게임테스트 틱 표는 콜백 안에서 고치면 깨지므로, 예약은 전부 처음에 해 둡니다
 		java.util.function.Supplier<com.simibubi.create.content.trains.entity.Train> own = () -> Create.RAILWAYS.trains.values().stream()
 			.filter(t -> player.getUUID().equals(t.owner)).findFirst().orElse(null);
-		// 운전: 탑승자가 있을 때 Driver가 하는 것과 같은 값을 매 틱 주고, 열차가 실제로 속도를 내는지 봅니다
-		for (int i = 300; i < 400; i++)
-			helper.runAfterDelay(i, () -> {
-				var train = own.get();
-				if (train != null)
-					com.ysh061109.conductor.rail.Driver.drive(train);
-			});
-		helper.runAfterDelay(420, () -> {
+
+		// 1) 놓인 블록 검사 (조립은 20틱 뒤에 시작하므로 그 전에)
+		helper.runAfterDelay(5, () -> {
+			var placement = TrainSpawner.PLACEMENTS.get(player.getUUID());
+			java.util.List<String> bad = new java.util.ArrayList<>();
+			int total = 0;
+			try {
+				for (Expected e : expected(type)) {
+					total++;
+					BlockPos at = placement.origin().offset(TrainSpawner.rotate(e.local(), placement.rotation()));
+					var state = level.getBlockState(at);
+					String actual = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+					if (!actual.equals(e.block()))
+						bad.add(e.local() + " " + e.block() + " -> " + actual);
+				}
+			} catch (Exception ex) {
+				helper.fail("could not read the structure: " + ex);
+			}
+			Conductor.LOGGER.info("AUDIT {}: {} blocks in the file, {} wrong", type, total, bad.size());
+			if (!bad.isEmpty())
+				helper.fail("blocks missing or changed (" + bad.size() + " of " + total + "): " + bad.stream().limit(25).toList());
+		});
+
+		// 2) 조립 뒤에 남은 블록 검사
+		helper.runAfterDelay(260, () -> {
+			var placement = TrainSpawner.PLACEMENTS.get(player.getUUID());
+			BlockPos a = placement.origin();
+			BlockPos b = a.offset(TrainSpawner.rotate(type.size.offset(-1, -1, -1), placement.rotation()));
+			java.util.List<String> left = new java.util.ArrayList<>();
+			for (BlockPos p : BlockPos.betweenClosed(a, b)) {
+				var state = level.getBlockState(p);
+				if (state.isAir() || state.getBlock() instanceof com.simibubi.create.content.trains.track.TrackBlock)
+					continue;
+				left.add(p.subtract(a) + " " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+			}
+			var train = own.get();
+			int carried = 0;
+			if (train != null)
+				for (var c : train.carriages)
+					if (c.anyAvailableEntity() != null)
+						carried += c.anyAvailableEntity().getContraption().getBlocks().size();
+			Conductor.LOGGER.info("AUDIT {}: {} blocks left in the world, {} blocks on the train", type, left.size(), carried);
+			if (!left.isEmpty())
+				helper.fail("blocks were left behind when the train assembled (" + left.size() + "): " + left.stream().limit(25).toList());
+		});
+
+		// 3) Create 조종대에 앞으로 키(0번)를 주는 것과 같은 입력으로 달리게 합니다
+		double[] start = new double[1];
+		BlockPos[] controls = new BlockPos[1];
+		var cab = new com.simibubi.create.content.trains.entity.CarriageContraptionEntity[1];
+		helper.runAfterDelay(300, () -> {
 			var train = own.get();
 			if (train == null)
 				helper.fail("no train was assembled; trains: " + Create.RAILWAYS.trains.size());
-			else if (Math.abs(train.speed) <= 0.01)
-				helper.fail("the train did not move: speed=" + train.speed);
+			for (var c : train.carriages) {
+				var entity = c.anyAvailableEntity();
+				if (entity != null && cab[0] == null && com.ysh061109.conductor.rail.Boarding.findControls(entity) != null) {
+					cab[0] = entity;
+					controls[0] = com.ysh061109.conductor.rail.Boarding.findControls(entity);
+				}
+			}
+			if (cab[0] == null)
+				helper.fail("no carriage with a controls block");
+			start[0] = along(cab[0].position(), Direction.SOUTH);
+			player.setPos(cab[0].toGlobalVector(net.minecraft.world.phys.Vec3.atCenterOf(controls[0]), 1));
+			if (!cab[0].startControlling(controls[0], player))
+				helper.fail("startControlling was refused");
+		});
+		int driveTicks = mode == com.ysh061109.conductor.Config.RailMode.AHEAD ? 260 : 100;
+		for (int i = 301; i < 300 + driveTicks; i++)
+			helper.runAfterDelay(i, () -> {
+				if (cab[0] == null)
+					return;
+				player.setPos(cab[0].toGlobalVector(net.minecraft.world.phys.Vec3.atCenterOf(controls[0]), 1));
+				if (!cab[0].control(controls[0], java.util.List.of(0), player))
+					helper.fail("the controls refused the forward key");
+			});
+		helper.runAfterDelay(300 + driveTicks + 5, () -> {
+			var train = own.get();
+			double moved = along(cab[0].position(), Direction.SOUTH) - start[0];
+			Conductor.LOGGER.info("AUDIT {} {}: moved {} blocks forward, speed {}", type, mode, moved, train.speed);
+			if (moved < 1.0)
+				helper.fail("W did not drive the train forward: moved " + moved + ", speed " + train.speed);
+			if (mode == com.ysh061109.conductor.Config.RailMode.AHEAD) {
+				// 처음 깔아 둔 길이(앞서 깔기 길이)보다 더 멀리 레일이 이어져 있어야 합니다
+				var line = TrainSpawner.OWN_LINE.get(player.getUUID());
+				int laid = 0;
+				var track = RailLayer.track(type);
+				while (level.getBlockState(line.origin().relative(Direction.SOUTH, laid)).is(track))
+					laid++;
+				Conductor.LOGGER.info("AUDIT {}: {} rails laid ahead", type, laid);
+				if (laid <= com.ysh061109.conductor.Config.LOOKAHEAD.get() + 5)
+					helper.fail("rails were not extended while running: " + laid);
+			}
 			helper.succeed();
 		});
 	}
 
 	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 700)
 	public static void trainWithTwoLine(GameTestHelper helper) {
-		build(helper, TrainType.TWO_LINE);
+		build(helper, TrainType.TWO_LINE, com.ysh061109.conductor.Config.RailMode.PRELAID);
 	}
 
 	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 700)
 	public static void trainWithOneLine(GameTestHelper helper) {
-		build(helper, TrainType.ONE_LINE);
+		build(helper, TrainType.ONE_LINE, com.ysh061109.conductor.Config.RailMode.PRELAID);
+	}
+
+	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 700)
+	public static void railsFollowTheRunningTrain(GameTestHelper helper) {
+		build(helper, TrainType.TWO_LINE, com.ysh061109.conductor.Config.RailMode.AHEAD);
 	}
 }

@@ -59,12 +59,16 @@ public final class RailLayer {
 		ServerLevel level = player.serverLevel();
 		Block track = track(type);
 		List<BlockPos> tiles = plan(level, start, dir, Config.RAIL_LENGTH.get(), track);
+		startTiles(player, level, tiles, dir, track, done);
+	}
+
+	private static void startTiles(ServerPlayer player, ServerLevel level, List<BlockPos> tiles, Direction dir, Block track, Runnable done) {
 		if (tiles.isEmpty()) {
 			player.displayClientMessage(net.minecraft.network.chat.Component.translatable("conductor.blocked"), true);
 			done.run();
 			return;
 		}
-		TrackShape shape = dir.getAxis() == Direction.Axis.X ? TrackShape.XO : TrackShape.ZO;
+		TrackShape shape = shapeFor(dir);
 		JOBS.add(new Job(player, level, tiles, shape, track, done));
 		player.displayClientMessage(net.minecraft.network.chat.Component.translatable("conductor.laying", tiles.size()), true);
 	}
@@ -78,15 +82,32 @@ public final class RailLayer {
 		List<BlockPos> out = new ArrayList<>();
 		for (int i = 0; i < length; i++) {
 			BlockPos pos = start.relative(dir, i);
-			BlockState below = level.getBlockState(pos.below());
-			if (!below.isFaceSturdy(level, pos.below(), Direction.UP))
-				break;
-			BlockState here = level.getBlockState(pos);
-			if (!here.is(track) && !here.isAir() && !here.canBeReplaced())
+			if (!canLay(level, pos, track))
 				break;
 			out.add(pos);
 		}
 		return out;
+	}
+
+	/** 이 자리에 레일을 깔 수 있는지: 발밑에 받침이 있고, 비어 있거나 이미 같은 레일이어야 합니다. */
+	public static boolean canLay(Level level, BlockPos pos, Block track) {
+		BlockState below = level.getBlockState(pos.below());
+		if (!below.isFaceSturdy(level, pos.below(), Direction.UP))
+			return false;
+		BlockState here = level.getBlockState(pos);
+		return here.is(track) || here.isAir() || here.canBeReplaced();
+	}
+
+	/** 레일 한 칸을 깔고 소리를 냅니다. 이미 있으면 그대로 둡니다. */
+	public static void place(ServerLevel level, BlockPos pos, Block track, TrackShape shape) {
+		if (level.getBlockState(pos).is(track))
+			return;
+		level.setBlock(pos, track.defaultBlockState().setValue(TrackBlock.SHAPE, shape), 3);
+		level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.7F, 0.9F + level.random.nextFloat() * 0.4F);
+	}
+
+	public static TrackShape shapeFor(Direction dir) {
+		return dir.getAxis() == Direction.Axis.X ? TrackShape.XO : TrackShape.ZO;
 	}
 
 	/** 기차 종류에 맞는 레일. 넓은 기차는 넓은 레일이 있어야 달립니다. 해당 모드가 없으면 Create 레일을 씁니다. */
@@ -105,10 +126,7 @@ public final class RailLayer {
 			Block track = job.track;
 			for (int placed = 0; placed < Config.TRACKS_PER_TICK.get() && job.next.hasNext(); placed++) {
 				BlockPos pos = job.next.next();
-				if (!job.level.getBlockState(pos).is(track)) {
-					job.level.setBlock(pos, track.defaultBlockState().setValue(TrackBlock.SHAPE, job.shape), 3);
-					job.level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.7F, 0.9F + job.level.random.nextFloat() * 0.4F);
-				}
+				place(job.level, pos, track, job.shape);
 			}
 			if (!job.next.hasNext()) {
 				jobs.remove();

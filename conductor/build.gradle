@@ -41,6 +41,7 @@ legacyForge {
             sourceSet = sourceSets.gametest
             systemProperty 'conductor.screenshots', 'true'
             systemProperty 'conductor.train', (project.findProperty('train') ?: 'TWO_LINE')
+            systemProperty 'conductor.mode', (project.findProperty('mode') ?: 'PRELAID')
             programArguments.addAll '--width', '1280', '--height', '720'
         }
         gameTestServer {
@@ -88,6 +89,8 @@ dependencies {
     modRuntimeOnly "maven.modrinth:supermartijn642s-config-lib:1.1.8-forge-mc1.20"
     modRuntimeOnly "maven.modrinth:fusion-connected-textures:1.3.16-forge-mc1.20.1"
     implementation "io.github.llamalad7:mixinextras-forge:${mixin_extras_version}"
+    // 있으면 설정 화면이 열리는 선택 의존성
+    modImplementation("dev.isxander:yet-another-config-lib:${yacl_version}") { transitive = false }
 }
 
 tasks.withType(JavaCompile).configureEach {

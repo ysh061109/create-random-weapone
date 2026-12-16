@@ -1,6 +1,7 @@
 package com.ysh061109.conductor.item;
 
 import com.ysh061109.conductor.rail.Boarding;
+import com.ysh061109.conductor.rail.RailFeeder;
 import com.ysh061109.conductor.rail.RailLayer;
 import com.ysh061109.conductor.rail.TrainSpawner;
 import com.ysh061109.conductor.rail.TrainType;
@@ -54,12 +55,20 @@ public class ControllerItem extends Item {
 			serverPlayer.displayClientMessage(Component.translatable("conductor.selected", Component.translatable(next.translationKey())), true);
 			return InteractionResultHolder.success(stack);
 		}
-		if (RailLayer.isLaying(serverPlayer) || TrainSpawner.isBuilding(serverPlayer)) {
+		if (player.isPassenger())
+			return InteractionResultHolder.success(stack); // 이미 타고 있으면 조종은 Create 조종 화면에서 합니다
+		if (RailLayer.isLaying(serverPlayer) || RailFeeder.isFeeding(serverPlayer.getUUID()) && !serverPlayer.isPassenger() || TrainSpawner.isBuilding(serverPlayer)) {
 			serverPlayer.displayClientMessage(Component.translatable("conductor.busy"), true);
 			return InteractionResultHolder.fail(player.getItemInHand(hand));
 		}
 		if (Boarding.hasOwnTrain(serverPlayer)) {
 			TrainType own = TrainSpawner.OWN_TYPE.getOrDefault(player.getUUID(), selected(stack));
+			var line = TrainSpawner.OWN_LINE.get(player.getUUID());
+			if (com.ysh061109.conductor.Config.RAIL_MODE.get() == com.ysh061109.conductor.Config.RailMode.AHEAD && line != null) {
+				RailFeeder.start(serverPlayer, line.origin(), line.dir(), own);
+				Boarding.boardOwnTrain(serverPlayer);
+				return InteractionResultHolder.success(stack);
+			}
 			RailLayer.start(serverPlayer, player.blockPosition().relative(player.getDirection()), player.getDirection(), own,
 				() -> Boarding.boardOwnTrain(serverPlayer));
 		} else if (!TrainSpawner.start(serverPlayer, player.getDirection(), selected(stack))) {

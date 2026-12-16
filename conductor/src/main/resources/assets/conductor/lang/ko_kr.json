@@ -15,5 +15,22 @@
   "conductor.selected": "놓을 기차: %s",
   "conductor.tip": "웅크리고 우클릭: 기차 종류 바꾸기",
   "conductor.train.two_line": "콜라 기차 2라인 (일반 레일)",
-  "conductor.train.one_line": "콜라 기차 1라인 (넓은 레일)"
+  "conductor.train.one_line": "콜라 기차 1라인 (넓은 레일)",
+  "conductor.feeding": "달리는 동안 앞으로 레일이 깔립니다",
+  "conductor.controls": "조종 화면이 켜졌습니다. 앞으로 키(W)를 누르면 달립니다",
+  "conductor.config.title": "기관사 설정",
+  "conductor.config.category.rails": "레일",
+  "conductor.config.category.driving": "운전",
+  "conductor.config.mode": "레일 까는 방식",
+  "conductor.config.mode.desc": "달리면서 앞에 계속 깔리는 방식과, 미리 다 깔리는 모습을 본 뒤 달리는 방식 중에서 고릅니다.",
+  "conductor.config.mode.ahead": "달리면서 앞에 깔기",
+  "conductor.config.mode.prelaid": "미리 깔고 달리기",
+  "conductor.config.length": "미리 깔 길이",
+  "conductor.config.length.desc": "'미리 깔고 달리기'에서 한 번에 깔리는 레일 길이입니다.",
+  "conductor.config.lookahead": "앞서 깔 길이",
+  "conductor.config.lookahead.desc": "'달리면서 앞에 깔기'에서 열차 앞에 항상 깔아 두는 레일 길이입니다.",
+  "conductor.config.per_tick": "틱당 깔리는 칸",
+  "conductor.config.per_tick.desc": "한 틱에 깔리는 레일 칸 수입니다. 많을수록 빨리 깔립니다.",
+  "conductor.config.auto_run": "탑승하면 자동으로 달리기",
+  "conductor.config.auto_run.desc": "끄면 Create 조종 화면에서 앞으로 키를 눌러야 달립니다. 켜면 타자마자 달립니다."
 }

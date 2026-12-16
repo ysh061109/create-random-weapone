@@ -57,7 +57,7 @@ public final class TrainSpawner {
 		final TrainType type;
 		final Set<UUID> before = new HashSet<>();
 		int age;
-		boolean assembled, railsDone;
+		boolean assembled, railsDone, feeding;
 
 		Spawn(ServerPlayer player, ServerLevel level, BlockPos track, BlockPos stationPos, Direction dir, int ahead, TrainType type) {
 			this.ahead = ahead;
@@ -110,6 +110,16 @@ public final class TrainSpawner {
 	/** 내 기차의 종류. 서버가 도는 동안만 기억하고, 없으면 조종기에 골라 둔 종류를 씁니다. */
 	public static final java.util.Map<UUID, TrainType> OWN_TYPE = new java.util.concurrent.ConcurrentHashMap<>();
 
+	/** 내 기차가 달리는 직선: 첫 레일 자리와 방향. 달리면서 깔기에서 열차 앞을 이어 깔 때 씁니다. */
+	public record Line(BlockPos origin, Direction dir) {}
+
+	public static final java.util.Map<UUID, Line> OWN_LINE = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/** 마지막으로 세운 구조물의 위치와 회전(시험이 놓인 블록을 검사할 때 씁니다). */
+	public record Placement(BlockPos origin, Rotation rotation, TrainType type) {}
+
+	public static final java.util.Map<UUID, Placement> PLACEMENTS = new java.util.concurrent.ConcurrentHashMap<>();
+
 	/** 열차를 세우기 시작합니다. 실패하면 false. */
 	public static boolean start(ServerPlayer player, Direction dir, TrainType type) {
 		ServerLevel level = player.serverLevel();
@@ -122,6 +132,7 @@ public final class TrainSpawner {
 		BlockPos origin = track.subtract(rotate(type.stationTrack, rot));
 		loaded.template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setRotation(rot).setIgnoreEntities(true),
 			level.random, 2);
+		PLACEMENTS.put(player.getUUID(), new Placement(origin, rot, type));
 		if (type.gluedByFile)
 			glueFromFile(level, origin, rot, loaded.glue);
 		else

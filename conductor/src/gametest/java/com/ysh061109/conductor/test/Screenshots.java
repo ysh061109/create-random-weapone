@@ -60,7 +60,11 @@ public class Screenshots {
 	}
 
 	private static void script() {
-		step(0, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+		step(0, () -> {
+			com.ysh061109.conductor.Config.AUTO_RUN.set(true); // 촬영에는 키를 누를 수 없으니 자동으로 달리게 합니다
+			com.ysh061109.conductor.Config.RAIL_MODE.set(com.ysh061109.conductor.Config.RailMode.valueOf(System.getProperty("conductor.mode", "PRELAID")));
+			Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+		});
 		server(40, player -> {
 			player.serverLevel().setDayTime(6000);
 			player.setInvulnerable(true);
