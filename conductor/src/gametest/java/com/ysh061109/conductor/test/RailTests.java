@@ -153,6 +153,14 @@ public class RailTests {
 				helper.fail("blocks were left behind when the train assembled (" + left.size() + "): " + left.stream().limit(25).toList());
 		});
 
+		for (int t = 40; t <= 300; t += 20) {
+			int at = t;
+			helper.runAfterDelay(t, () -> {
+				var train = own.get();
+				Conductor.LOGGER.info("TRAINSTATE {} {} t={} exists={} derailed={} graphNull={} speed={}", type, mode, at, train != null,
+					train != null && train.derailed, train != null && train.graph == null, train == null ? 0 : train.speed);
+			});
+		}
 		// 3) Create 조종대에 앞으로 키(0번)를 주는 것과 같은 입력으로 달리게 합니다
 		double[] start = new double[1];
 		BlockPos[] controls = new BlockPos[1];
