@@ -95,6 +95,11 @@ public class RailTests {
 		for (int x = -8; x <= 8; x++)
 			for (int z = -60; z <= 330; z++)
 				level.setBlock(feet.offset(x, -1, z), Blocks.STONE.defaultBlockState(), 3);
+		// 시험장은 땅속이라 레일 앞에 암반이 막고 있을 수 있으니, 달릴 길을 비워 둡니다
+		for (int x = -8; x <= 8; x++)
+			for (int z = -2; z <= 140; z++)
+				for (int y = 0; y <= 8; y++)
+					level.setBlock(feet.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2 | 16);
 		ServerPlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "conductor-test"));
 		player.setPos(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
 		if (!TrainSpawner.start(player, Direction.SOUTH, type))
