@@ -213,17 +213,17 @@ public class RailTests {
 		});
 	}
 
-	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 700)
+	@GameTest(template = "empty", batch = "trainA", timeoutTicks = 700)
 	public static void trainWithTwoLine(GameTestHelper helper) {
 		build(helper, TrainType.TWO_LINE, com.ysh061109.conductor.Config.RailMode.PRELAID);
 	}
 
-	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 700)
+	@GameTest(template = "empty", batch = "trainB", timeoutTicks = 700)
 	public static void trainWithOneLine(GameTestHelper helper) {
 		build(helper, TrainType.ONE_LINE, com.ysh061109.conductor.Config.RailMode.PRELAID);
 	}
 
-	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 700)
+	@GameTest(template = "empty", batch = "trainC", timeoutTicks = 700)
 	public static void railsFollowTheRunningTrain(GameTestHelper helper) {
 		build(helper, TrainType.TWO_LINE, com.ysh061109.conductor.Config.RailMode.AHEAD);
 	}
