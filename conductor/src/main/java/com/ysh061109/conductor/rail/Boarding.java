@@ -42,7 +42,7 @@ public final class Boarding {
 	 * 한 객차 안의 조종석(Create 조종대) 위치. 앞으로 키(W)가 앞으로 가게 되는 방향의 조종대를 먼저 고르고,
 	 * 그런 게 없으면 아무거나 하나를 고릅니다. 조종대가 없으면 null.
 	 */
-	public static BlockPos findControls(AbstractContraptionEntity entity) {
+	public static BlockPos findControls(com.simibubi.create.content.contraptions.OrientedContraptionEntity entity) {
 		BlockPos fallback = null;
 		net.minecraft.core.Direction forward = entity.getInitialOrientation().getCounterClockWise();
 		for (Map.Entry<BlockPos, StructureTemplate.StructureBlockInfo> e : entity.getContraption().getBlocks().entrySet()) {
