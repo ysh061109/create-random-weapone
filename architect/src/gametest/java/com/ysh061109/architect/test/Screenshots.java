@@ -137,6 +137,14 @@ public class Screenshots {
 		});
 		shot(10, "fire");
 		shot(20, "hologram");
+		// step to the side so the build is in view and not hidden behind the player
+		server(1, player -> player.connection.teleport(player.getX() + 7, player.getY(), player.getZ() + 4, 90f, 5f));
+		shot(14, "pour_a");
+		shot(6, "pour_b");
+		shot(6, "pour_c");
+		shot(6, "pour_d");
+		shot(6, "pour_e");
+		shot(6, "pour_f");
 		server(2, player -> {}); // let assembly run its course
 		shot(60, "assembling");
 		shot(50, "choice");
