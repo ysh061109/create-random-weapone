@@ -67,19 +67,29 @@ public class RailTests {
 		if (!TrainSpawner.start(player, Direction.SOUTH, type))
 			helper.fail("the train could not be started (structure missing?)");
 		helper.runAfterDelay(300, () -> {
-			boolean found = Create.RAILWAYS.trains.values().stream().anyMatch(t -> player.getUUID().equals(t.owner));
-			if (!found)
+			var train = Create.RAILWAYS.trains.values().stream().filter(t -> player.getUUID().equals(t.owner)).findFirst().orElse(null);
+			if (train == null)
 				helper.fail("no train was assembled; trains: " + Create.RAILWAYS.trains.size());
-			helper.succeed();
+			// 운전: 탑승자가 있을 때 Driver가 하는 것과 같은 값을 매 틱 준 뒤, 열차가 실제로 속도를 내는지 봅니다
+			for (int i = 0; i < 100; i++)
+				helper.runAfterDelay(i, () -> {
+					train.targetSpeed = train.maxSpeed();
+					train.manualTick = true;
+				});
+			helper.runAfterDelay(120, () -> {
+				if (train.speed <= 0.01 && train.speed >= -0.01)
+					helper.fail("the train did not move: speed=" + train.speed);
+				helper.succeed();
+			});
 		});
 	}
 
-	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 500)
+	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 700)
 	public static void trainWithTwoLine(GameTestHelper helper) {
 		build(helper, TrainType.TWO_LINE);
 	}
 
-	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 500)
+	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 700)
 	public static void trainWithOneLine(GameTestHelper helper) {
 		build(helper, TrainType.ONE_LINE);
 	}

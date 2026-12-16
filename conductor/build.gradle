@@ -40,6 +40,7 @@ legacyForge {
             client()
             sourceSet = sourceSets.gametest
             systemProperty 'conductor.screenshots', 'true'
+            systemProperty 'conductor.train', (project.findProperty('train') ?: 'TWO_LINE')
             programArguments.addAll '--width', '1280', '--height', '720'
         }
         gameTestServer {
