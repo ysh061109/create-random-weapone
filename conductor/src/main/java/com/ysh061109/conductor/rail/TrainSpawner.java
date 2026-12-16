@@ -278,6 +278,8 @@ public final class TrainSpawner {
 				}
 				continue;
 			}
+			if (s.feeding && RailFeeder.laid(s.player.getUUID()) >= 8)
+				s.railsDone = true;
 			if (s.railsDone && ownTrainReady(s)) {
 				it.remove();
 				Boarding.boardOwnTrain(s.player);
@@ -307,7 +309,15 @@ public final class TrainSpawner {
 			if (s.before.contains(train.id) || !s.player.getUUID().equals(train.owner))
 				continue;
 			s.assembled = true;
-			RailLayer.start(s.player, s.track.relative(s.dir, s.ahead), s.dir, s.type, () -> s.railsDone = true);
+			BlockPos origin = s.track.relative(s.dir, s.ahead);
+			OWN_TYPE.put(s.player.getUUID(), s.type);
+			OWN_LINE.put(s.player.getUUID(), new Line(origin, s.dir));
+			if (Config.RAIL_MODE.get() == Config.RailMode.AHEAD) {
+				s.feeding = true;
+				RailFeeder.start(s.player, origin, s.dir, s.type);
+			} else {
+				RailLayer.start(s.player, origin, s.dir, s.type, () -> s.railsDone = true);
+			}
 			return;
 		}
 	}

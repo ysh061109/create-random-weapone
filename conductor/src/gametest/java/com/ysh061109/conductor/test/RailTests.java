@@ -138,6 +138,8 @@ public class RailTests {
 				var state = level.getBlockState(p);
 				if (state.isAir() || !state.getFluidState().isEmpty() || state.getBlock() instanceof com.simibubi.create.content.trains.track.TrackBlock)
 					continue;
+				if (state.getBlock() instanceof net.minecraft.world.level.block.FallingBlock)
+					continue; // terrain above the cleared box may slump into it; not a train block
 				left.add(p.subtract(a) + " " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()));
 			}
 			var train = own.get();
