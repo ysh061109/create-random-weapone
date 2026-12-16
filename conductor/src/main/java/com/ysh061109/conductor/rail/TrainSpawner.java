@@ -79,6 +79,42 @@ public final class TrainSpawner {
 		}
 	}
 
+	/**
+	 * 열차가 서는 자리를 비웁니다. 땅이나 나무가 열차 안에 섞여 들어가 객차와 함께 움직이거나 열차 사이에 남는 일이 없게 합니다.
+	 * 레일 높이의 줄도 비웁니다(지면은 그 한 칸 아래입니다).
+	 */
+	private static void clearFootprint(ServerLevel level, BlockPos origin, Rotation rot, TrainType type) {
+		BlockPos other = origin.offset(rotate(type.size.offset(-1, -1, -1), rot));
+		for (BlockPos p : BlockPos.betweenClosed(origin, other))
+			if (!level.getBlockState(p).isAir())
+				level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+	}
+
+	/**
+	 * 구조물을 놓은 직후 파일과 하나씩 맞춰 봅니다. 놓는 도중 이웃 블록의 모양 갱신 때문에 사라진 블록(받침이 필요한 계단,
+	 * 사다리 같은 것)이 있으면 같은 블록과 블록 엔티티 데이터로 다시 놓습니다. 몇 개를 되살렸는지 기록합니다.
+	 */
+	private static void restoreMissing(ServerLevel level, BlockPos origin, Rotation rot, List<Piece> pieces) {
+		int restored = 0;
+		for (Piece piece : pieces) {
+			BlockPos at = origin.offset(rotate(piece.local, rot));
+			var want = piece.state.rotate(rot);
+			if (level.getBlockState(at).is(want.getBlock()))
+				continue;
+			level.setBlock(at, want, 2 | 16);
+			restored++;
+			if (piece.nbt != null && level.getBlockEntity(at) != null) {
+				CompoundTag data = piece.nbt.copy();
+				data.putInt("x", at.getX());
+				data.putInt("y", at.getY());
+				data.putInt("z", at.getZ());
+				level.getBlockEntity(at).load(data);
+			}
+		}
+		if (restored > 0)
+			Conductor.LOGGER.info("restored {} blocks that were lost while placing the train", restored);
+	}
+
 	/** 파일 안에 들어 있는 슈퍼글루를 월드 좌표로 옮겨서 놓습니다. */
 	private static void glueFromFile(ServerLevel level, BlockPos origin, Rotation rot, List<AABB> boxes) {
 		for (AABB local : boxes) {
@@ -130,8 +166,10 @@ public final class TrainSpawner {
 		int ahead = 3;
 		BlockPos track = player.blockPosition().relative(dir, 4);
 		BlockPos origin = track.subtract(rotate(type.stationTrack, rot));
+		clearFootprint(level, origin, rot, type);
 		loaded.template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setRotation(rot).setIgnoreEntities(true),
 			level.random, 2);
+		restoreMissing(level, origin, rot, loaded.pieces);
 		PLACEMENTS.put(player.getUUID(), new Placement(origin, rot, type));
 		if (type.gluedByFile)
 			glueFromFile(level, origin, rot, loaded.glue);
@@ -155,7 +193,10 @@ public final class TrainSpawner {
 		return true;
 	}
 
-	private record Loaded(StructureTemplate template, List<AABB> glue) {}
+	/** 구조물 파일 속 블록 하나: 안쪽 좌표, 상태, 블록 엔티티 데이터. */
+	private record Piece(BlockPos local, net.minecraft.world.level.block.state.BlockState state, CompoundTag nbt) {}
+
+	private record Loaded(StructureTemplate template, List<AABB> glue, List<Piece> pieces) {}
 
 	/**
 	 * 열차 구조물을 읽습니다. 이 서버에 없는 모드의 블록(Copycats, Create Deco 등)은 그대로 두면 공기가 되어
@@ -197,7 +238,20 @@ public final class TrainSpawner {
 			}
 			StructureTemplate template = new StructureTemplate();
 			template.load(level.holderLookup(Registries.BLOCK), tag);
-			return new Loaded(template, glue);
+			List<net.minecraft.world.level.block.state.BlockState> states = new ArrayList<>();
+			for (int i = 0; i < palette.size(); i++)
+				states.add(NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK), palette.getCompound(i)));
+			List<Piece> pieces = new ArrayList<>();
+			for (Tag t : tag.getList("blocks", Tag.TAG_COMPOUND)) {
+				CompoundTag block = (CompoundTag) t;
+				ListTag pos = block.getList("pos", Tag.TAG_INT);
+				var state = states.get(block.getInt("state"));
+				if (state.isAir())
+					continue;
+				pieces.add(new Piece(new BlockPos(pos.getInt(0), pos.getInt(1), pos.getInt(2)), state,
+					block.contains("nbt") ? block.getCompound("nbt") : null));
+			}
+			return new Loaded(template, glue, pieces);
 		} catch (Exception e) {
 			Conductor.LOGGER.error("could not read the train structure", e);
 			return null;

@@ -120,7 +120,7 @@ public class RailTests {
 			} catch (Exception ex) {
 				helper.fail("could not read the structure: " + ex);
 			}
-			Conductor.LOGGER.info("AUDIT {}: {} blocks in the file, {} wrong", type, total, bad.size());
+			Conductor.LOGGER.info("AUDIT {}: {} blocks in the file, {} wrong, restored by the spawner: see log above", type, total, bad.size());
 			if (!bad.isEmpty())
 				helper.fail("blocks missing or changed (" + bad.size() + " of " + total + "): " + bad.stream().limit(25).toList());
 		});
