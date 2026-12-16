@@ -33,6 +33,8 @@ jobs:
           for try in 1 2 3 4; do
             ./gradlew -p conductor runGameTestServer 2>&1 | tee out/gametest.log
             grep -q "required tests passed" out/gametest.log && exit 0
+            # 테스트가 돌았는데 실패한 것이면 다시 해도 소용없으므로 바로 끝냅니다
+            grep -q "required tests failed" out/gametest.log && exit 1
             echo "tests did not run to the end (try $try)"
           done
           exit 1
