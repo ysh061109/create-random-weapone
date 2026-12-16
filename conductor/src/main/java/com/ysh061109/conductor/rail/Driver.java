@@ -24,6 +24,16 @@ public final class Driver {
 		DRIVING.remove(player);
 	}
 
+	/**
+	 * 한 틱 달립니다. Create는 속도를 스스로 올려 주지 않으므로, 조종석에서 하는 것처럼 목표 속도를 정하고
+	 * 그쪽으로 가속(approachTargetSpeed)시켜야 열차가 움직입니다.
+	 */
+	public static void drive(Train train) {
+		train.targetSpeed = train.maxSpeed();
+		train.manualTick = true;
+		train.approachTargetSpeed(1);
+	}
+
 	public static void tick(TickEvent.ServerTickEvent event) {
 		if (event.phase != TickEvent.Phase.END || DRIVING.isEmpty())
 			return;
@@ -35,8 +45,7 @@ public final class Driver {
 				train.targetSpeed = 0.0;
 				return true;
 			}
-			train.targetSpeed = train.maxSpeed();
-			train.manualTick = true;
+			drive(train);
 			return false;
 		});
 	}

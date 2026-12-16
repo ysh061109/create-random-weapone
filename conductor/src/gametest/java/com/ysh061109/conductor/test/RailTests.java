@@ -73,10 +73,8 @@ public class RailTests {
 		for (int i = 300; i < 400; i++)
 			helper.runAfterDelay(i, () -> {
 				var train = own.get();
-				if (train != null) {
-					train.targetSpeed = train.maxSpeed();
-					train.manualTick = true;
-				}
+				if (train != null)
+					com.ysh061109.conductor.rail.Driver.drive(train);
 			});
 		helper.runAfterDelay(420, () -> {
 			var train = own.get();
