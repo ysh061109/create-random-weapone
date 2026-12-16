@@ -21,6 +21,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.FloatTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -157,9 +159,10 @@ public final class Architects {
 		Vec3 feet = player.position();
 		Vec3 target = feet.add(forward.scale(4));
 		Vec3 corner = new Vec3(target.x - schem.sizeX() / 2.0, feet.y, target.z - schem.sizeZ() / 2.0);
-		Vec3 cannonCenter = feet.add(forward.scale(1.0)).add(0, 1.4, 0);
+		// the blueprint hangs in the air over the build site; blocks pour out of it and fall into place
+		Vec3 cannonCenter = new Vec3(target.x, feet.y + schem.sizeY() + SHEET_HEIGHT, target.z);
 		Job job = new Job(player, schem, name, corner, forward, cannonCenter);
-		job.cannons.add(spawnCannon(job.level, cannonCenter, forward));
+		job.cannons.add(spawnSheet(job.level, cannonCenter, schem));
 		JOBS.put(player.getUUID(), job);
 		Showcases.send(player, ShowcasePacket.BUILDING, name, -1);
 		player.level().playSound(null, player.blockPosition(), Sounds.FIRE.get(), SoundSource.PLAYERS, 1f, 1f);
@@ -170,47 +173,54 @@ public final class Architects {
 			player.displayClientMessage(Component.translatable("architect.fallback", schem.fallbackCount()), false);
 	}
 
-	/** The virtual cannon: a blueprint cannon item display sitting in front of the player, aimed at the build. */
-	private static Display.ItemDisplay spawnCannon(ServerLevel level, Vec3 center, Vec3 forward) {
+	/** How far above the top of the structure the blueprint hangs, in blocks. */
+	private static final double SHEET_HEIGHT = 5.0;
+
+	/** The sheet's size: a margin around the footprint, never smaller than a few blocks. */
+	private static float sheetWidth(int size) {
+		return Math.max(4, size + 2);
+	}
+
+	/** The big floating blueprint: a flat sheet as wide as the build, lying level in the air above it. */
+	private static Display.ItemDisplay spawnSheet(ServerLevel level, Vec3 center, Schem schem) {
 		Display.ItemDisplay entity = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
 		entity.setPos(center);
 		entity.getPersistentData().putBoolean(Ghost.TAG, true);
 		CompoundTag tag = entity.saveWithoutId(new CompoundTag());
 		CompoundTag item = new CompoundTag();
-		item.putString("id", Items.BLUEPRINT_CANNON.getId().toString());
+		item.putString("id", Items.BLUEPRINT_SHEET.getId().toString());
 		item.putByte("Count", (byte) 1);
 		tag.put("item", item);
 		tag.putString("item_display", "fixed");
-		// the barrel runs along +X in the model; turn it so +X points along the forward direction
-		float yaw = (float) Math.atan2(-forward.z, forward.x);
-		tag.put("transformation", Ghost.transformation(new Vector3f(), new Quaternionf().rotationY(yaw), 1.2f));
+		CompoundTag light = new CompoundTag();
+		light.putInt("sky", 15);
+		light.putInt("block", 15);
+		tag.put("brightness", light);
+		tag.putFloat("view_range", 4f);
+		tag.put("transformation", sheetTransformation(0.05f, 0.05f));
 		entity.load(tag);
 		level.addFreshEntity(entity);
+		unfurl(entity, sheetWidth(schem.sizeX()), sheetWidth(schem.sizeZ()));
 		return entity;
 	}
 
-	/**
-	 * Points the barrel at {@code aim} with Create's angle: the pitch comes from the vertical, plus 10 degrees, and the
-	 * barrel kicks back on each shot. Create's recoil is 11 hundredths of a block on the shot, easing off over 10 ticks.
-	 */
-	private static void aimCannon(Job job) {
-		if (job.cannons.isEmpty())
-			return;
-		Display.ItemDisplay cannon = job.cannons.get(0);
-		Vec3 d = job.aim.subtract(job.cannonCenter);
-		double horizontal = Math.sqrt(d.x * d.x + d.z * d.z);
-		double pitch = Math.toDegrees(Math.atan2(horizontal, d.y * 3 + horizontal * 2)) + 10;
-		// the barrel model lies along +X, so its elevation above the horizon is 90 degrees less the pitch from vertical
-		Quaternionf rotation = new Quaternionf()
-			.rotationY((float) Math.atan2(-d.z, d.x))
-			.rotateZ((float) Math.toRadians(90 - pitch));
-		int sinceShot = job.timer - job.lastFire;
-		double kick = Math.max(0, 11 - sinceShot) / 100.0;
-		Vec3 dir = d.normalize().scale(-kick);
-		CompoundTag tag = cannon.saveWithoutId(new CompoundTag());
-		tag.put("transformation", Ghost.transformation(new Vector3f((float) dir.x, (float) dir.y, (float) dir.z),
-			rotation, 1.2f));
-		cannon.load(tag);
+	private static CompoundTag sheetTransformation(float sx, float sz) {
+		CompoundTag t = Ghost.transformation(new Vector3f(), new Quaternionf(), 1f);
+		ListTag scale = new ListTag();
+		scale.add(FloatTag.valueOf(sx));
+		scale.add(FloatTag.valueOf(1f));
+		scale.add(FloatTag.valueOf(sz));
+		t.put("scale", scale);
+		return t;
+	}
+
+	/** The sheet opens out to its full size over a few ticks. */
+	private static void unfurl(Display.ItemDisplay sheet, float sx, float sz) {
+		CompoundTag tag = sheet.saveWithoutId(new CompoundTag());
+		tag.put("transformation", sheetTransformation(sx, sz));
+		tag.putInt("interpolation_duration", 8);
+		tag.putInt("start_interpolation", 0);
+		sheet.load(tag);
 	}
 
 	public static void choose(Player player, Choice choice) {
@@ -320,25 +330,20 @@ public final class Architects {
 			int index = job.order[job.nextShot++];
 			Schem.Cell cell = job.schem.cells().get(index);
 			Vec3 target = job.corner.add(cell.x() + 0.5, cell.y() + 0.5, cell.z() + 0.5);
-			Vec3 barrel = job.cannonCenter;
-			// Create's launch: the arc is 0.6 of the distance high, plus the height difference, and the block
-			// leaves 2 blocks out along that arc. The flight takes max(10, 4 * sqrt(distance)) ticks.
-			Vec3 distance = target.subtract(barrel);
-			double throwHeight = distance.length() * 0.6 + distance.y;
-			Vec3 start = barrel.add(distance.add(0, throwHeight, 0).normalize().scale(2));
-			int flight = (int) Math.max(10, Math.sqrt(barrel.distanceTo(target)) * 4);
-			if (job.nextShot == 1)
-				Particles.burst(job.level, ParticleTypes.CLOUD, barrel, 10, 0.3, 0.02); // the first shot puffs smoke
+			// the block slips out of the sheet right above its spot and falls straight down onto it
+			Vec3 start = new Vec3(target.x, job.cannonCenter.y - 0.3, target.z);
+			double drop = start.y - target.y;
+			int flight = (int) Math.max(8, Math.sqrt(Math.max(1, drop)) * 3.5);
 			Ghost projectile = Ghost.spawn(job.level, start.subtract(0.5, 0.5, 0.5), cell.block(), cell.props());
 			projectile.resize(FLYING_SCALE);
-			job.shots.add(new Shot(index, job.timer, flight, start, target, throwHeight, projectile));
+			job.shots.add(new Shot(index, job.timer, flight, start, target, 0, projectile));
 			job.aim = target;
 			job.lastFire = job.timer;
 			fired = true;
 		}
-		if (fired) // Create's launch sound is the vanilla explosion; here one plays per tick that fires
+		if (fired && job.timer % 4 == 1)
 			job.level.playSound(null, job.cannonCenter.x, job.cannonCenter.y, job.cannonCenter.z,
-				SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 0.6f, 1f);
+				SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.5f, 1.4f);
 		for (Iterator<Shot> it = job.shots.iterator(); it.hasNext();) {
 			Shot shot = it.next();
 			int elapsed = job.timer - shot.startTick();
@@ -355,26 +360,24 @@ public final class Architects {
 			} else {
 				double t = elapsed / (double) shot.flight();
 				Vec3 p = arc(shot, t);
-				// the block turns a full revolution about X and Y over its flight, as Create's does
-				shot.ghost().spin(FLYING_SCALE, (float) (2 * Math.PI * t), (float) (2 * Math.PI * t));
+				// it grows to full size as it falls and settles into place without spinning at the end
+				float size = (float) (FLYING_SCALE + (1 - FLYING_SCALE) * t);
+				float turn = (float) (Math.PI * 0.5 * (1 - t));
+				shot.ghost().spin(size, turn, turn);
 				shot.ghost().move(p.subtract(0.5, 0.5, 0.5));
-				Particles.burst(job.level, Particles.SPARK.get(), p, 1, 0.04, 0.0);
+				if (elapsed % 3 == 0)
+					Particles.burst(job.level, Particles.BLUEPRINT.get(), p, 1, 0.05, 0.0);
 			}
 		}
-		if (job.aim == null)
-			job.aim = job.corner.add(job.schem.sizeX() / 2.0, job.schem.sizeY() / 2.0, job.schem.sizeZ() / 2.0);
-		aimCannon(job);
 	}
 
 	/**
-	 * Where a flying block is at progress {@code t} (0 at the barrel, 1 at its spot). Create's curve: the horizontal
-	 * position moves in a straight line, and the height follows {@code 2(1-t)t * throwHeight + t^2 * dy}.
+	 * Where a falling block is at progress {@code t} (0 at the sheet, 1 at its spot).
 	 */
 	private static Vec3 arc(Shot shot, double t) {
 		Vec3 a = shot.start(), b = shot.target();
-		double dy = b.y - a.y;
-		double y = a.y + 2 * (1 - t) * t * shot.throwHeight() + t * t * dy;
-		return new Vec3(a.x + (b.x - a.x) * t, y, a.z + (b.z - a.z) * t);
+		double fall = t * t; // gravity: slow out of the sheet, quick at the end
+		return new Vec3(a.x, a.y + (b.y - a.y) * fall, a.z);
 	}
 
 	private static void sendChoicePrompt(Job job) {

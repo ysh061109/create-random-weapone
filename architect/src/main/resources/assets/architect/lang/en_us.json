@@ -1,5 +1,6 @@
 {
   "itemGroup.architect": "The Architect",
+  "item.architect.blueprint_sheet": "공중에 펼쳐지는 청사진",
   "item.architect.blueprint_cannon": "Architect's Blueprint",
   "item.architect.blueprint_cannon.desc": "Right-click to pick a schematic and build it virtually.",
   "architect.cooldown": "%s seconds of cooldown left",

@@ -17,6 +17,10 @@ public final class Items {
 	public static final RegistryObject<Item> BLUEPRINT_CANNON =
 		ITEMS.register("blueprint_cannon", () -> new BlueprintCannonItem(new Item.Properties().stacksTo(1)));
 
+	/** Only ever drawn in the air by the build; not in the creative tab. */
+	public static final RegistryObject<Item> BLUEPRINT_SHEET =
+		ITEMS.register("blueprint_sheet", () -> new Item(new Item.Properties()));
+
 	public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
 		.title(Component.translatable("itemGroup.architect"))
 		.icon(() -> BLUEPRINT_CANNON.get().getDefaultInstance())

@@ -1,5 +1,6 @@
 {
   "itemGroup.architect": "설계자",
+  "item.architect.blueprint_sheet": "공중에 펼쳐지는 청사진",
   "item.architect.blueprint_cannon": "설계자의 청사진",
   "item.architect.blueprint_cannon.desc": "우클릭으로 설계도를 골라 가상으로 지어 보냅니다.",
   "architect.cooldown": "쿨타임 %s초 남음",
