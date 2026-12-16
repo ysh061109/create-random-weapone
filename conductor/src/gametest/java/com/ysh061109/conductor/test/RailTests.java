@@ -103,6 +103,7 @@ public class RailTests {
 		java.util.function.Supplier<com.simibubi.create.content.trains.entity.Train> own = () -> Create.RAILWAYS.trains.values().stream()
 			.filter(t -> player.getUUID().equals(t.owner)).findFirst().orElse(null);
 
+		int[] nonTrack = new int[1];
 		// 1) 놓인 블록 검사 (조립은 20틱 뒤에 시작하므로 그 전에)
 		helper.runAfterDelay(5, () -> {
 			var placement = TrainSpawner.PLACEMENTS.get(player.getUUID());
@@ -111,6 +112,8 @@ public class RailTests {
 			try {
 				for (Expected e : expected(type)) {
 					total++;
+					if (!e.block().endsWith("track") && !e.block().contains(":track_"))
+						nonTrack[0]++;
 					BlockPos at = placement.origin().offset(TrainSpawner.rotate(e.local(), placement.rotation()));
 					var state = level.getBlockState(at);
 					String actual = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
@@ -133,7 +136,7 @@ public class RailTests {
 			java.util.List<String> left = new java.util.ArrayList<>();
 			for (BlockPos p : BlockPos.betweenClosed(a, b)) {
 				var state = level.getBlockState(p);
-				if (state.isAir() || state.getBlock() instanceof com.simibubi.create.content.trains.track.TrackBlock)
+				if (state.isAir() || !state.getFluidState().isEmpty() || state.getBlock() instanceof com.simibubi.create.content.trains.track.TrackBlock)
 					continue;
 				left.add(p.subtract(a) + " " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()));
 			}
@@ -144,6 +147,8 @@ public class RailTests {
 					if (c.anyAvailableEntity() != null)
 						carried += c.anyAvailableEntity().getContraption().getBlocks().size();
 			Conductor.LOGGER.info("AUDIT {}: {} blocks left in the world, {} blocks on the train", type, left.size(), carried);
+			if (carried != nonTrack[0])
+				helper.fail("the train carries " + carried + " blocks but the file has " + nonTrack[0] + " besides the track");
 			if (!left.isEmpty())
 				helper.fail("blocks were left behind when the train assembled (" + left.size() + "): " + left.stream().limit(25).toList());
 		});
