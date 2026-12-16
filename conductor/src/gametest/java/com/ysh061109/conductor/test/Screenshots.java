@@ -70,7 +70,7 @@ public class Screenshots {
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registrations.CONTROLLER.get()));
 		});
 		shot(30, "hat");
-		server(5, player -> TrainSpawner.start(player, player.getDirection()));
+		server(5, player -> TrainSpawner.start(player, player.getDirection(), com.ysh061109.conductor.rail.TrainType.TWO_LINE));
 		step(2, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		shot(40, "building");
 		shot(60, "rails");

@@ -11,6 +11,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import com.mojang.authlib.GameProfile;
 import com.simibubi.create.Create;
 import com.ysh061109.conductor.rail.TrainSpawner;
+import com.ysh061109.conductor.rail.TrainType;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraftforge.common.util.FakePlayerFactory;
@@ -55,26 +56,31 @@ public class RailTests {
 		helper.succeed();
 	}
 
-	private static void build(GameTestHelper helper, boolean cabAhead) {
-		BlockPos feet = helper.absolutePos(new BlockPos(3, 2, 1)).offset(cabAhead ? 0 : 40, 0, 0);
+	private static void build(GameTestHelper helper, TrainType type) {
+		BlockPos feet = helper.absolutePos(new BlockPos(3, 2, 1));
 		var level = helper.getLevel();
 		for (int x = -8; x <= 8; x++)
-			for (int z = -10; z <= 130; z++)
+			for (int z = -60; z <= 130; z++)
 				level.setBlock(feet.offset(x, -1, z), Blocks.STONE.defaultBlockState(), 3);
 		ServerPlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "conductor-test"));
 		player.setPos(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
-		if (!TrainSpawner.start(player, Direction.SOUTH, cabAhead))
+		if (!TrainSpawner.start(player, Direction.SOUTH, type))
 			helper.fail("the train could not be started (structure missing?)");
 		helper.runAfterDelay(300, () -> {
 			boolean found = Create.RAILWAYS.trains.values().stream().anyMatch(t -> player.getUUID().equals(t.owner));
 			if (!found)
-				helper.fail("no train was assembled; trains: " + Create.RAILWAYS.trains.size() + " diag: " + TrainSpawner.DIAG.get(player.getUUID()));
+				helper.fail("no train was assembled; trains: " + Create.RAILWAYS.trains.size());
 			helper.succeed();
 		});
 	}
 
 	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 500)
-	public static void trainWithTheCabAhead(GameTestHelper helper) {
-		build(helper, true);
+	public static void trainWithTwoLine(GameTestHelper helper) {
+		build(helper, TrainType.TWO_LINE);
+	}
+
+	@GameTest(template = "empty", batch = "conductor", timeoutTicks = 500)
+	public static void trainWithOneLine(GameTestHelper helper) {
+		build(helper, TrainType.ONE_LINE);
 	}
 }

@@ -14,7 +14,6 @@ import com.simibubi.create.content.trains.track.TrackShape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -35,10 +34,12 @@ public final class RailLayer {
 		final ServerLevel level;
 		final List<BlockPos> tiles;
 		final TrackShape shape;
+		final Block track;
 		final Iterator<BlockPos> next;
 		final Runnable done;
 
-		Job(ServerPlayer player, ServerLevel level, List<BlockPos> tiles, TrackShape shape, Runnable done) {
+		Job(ServerPlayer player, ServerLevel level, List<BlockPos> tiles, TrackShape shape, Block track, Runnable done) {
+			this.track = track;
 			this.done = done;
 			this.player = player;
 			this.level = level;
@@ -54,22 +55,26 @@ public final class RailLayer {
 	}
 
 	/** start 위치부터 dir 방향으로 레일을 깔기 시작합니다. 다 깔리면 done을 실행합니다(깔 곳이 없어도 실행). */
-	public static void start(ServerPlayer player, BlockPos start, Direction dir, Runnable done) {
+	public static void start(ServerPlayer player, BlockPos start, Direction dir, TrainType type, Runnable done) {
 		ServerLevel level = player.serverLevel();
-		List<BlockPos> tiles = plan(level, start, dir, Config.RAIL_LENGTH.get());
+		Block track = track(type);
+		List<BlockPos> tiles = plan(level, start, dir, Config.RAIL_LENGTH.get(), track);
 		if (tiles.isEmpty()) {
 			player.displayClientMessage(net.minecraft.network.chat.Component.translatable("conductor.blocked"), true);
 			done.run();
 			return;
 		}
 		TrackShape shape = dir.getAxis() == Direction.Axis.X ? TrackShape.XO : TrackShape.ZO;
-		JOBS.add(new Job(player, level, tiles, shape, done));
+		JOBS.add(new Job(player, level, tiles, shape, track, done));
 		player.displayClientMessage(net.minecraft.network.chat.Component.translatable("conductor.laying", tiles.size()), true);
 	}
 
 	/** 지금 깔 수 있는 레일 위치들. 발밑에 받침이 없거나 막히면 거기서 멈춥니다. 이미 깔린 레일은 그대로 이어 갑니다. */
 	public static List<BlockPos> plan(Level level, BlockPos start, Direction dir, int length) {
-		Block track = track();
+		return plan(level, start, dir, length, AllBlocks.TRACK.get());
+	}
+
+	public static List<BlockPos> plan(Level level, BlockPos start, Direction dir, int length, Block track) {
 		List<BlockPos> out = new ArrayList<>();
 		for (int i = 0; i < length; i++) {
 			BlockPos pos = start.relative(dir, i);
@@ -84,10 +89,10 @@ public final class RailLayer {
 		return out;
 	}
 
-	/** 조종기 설정(trackBlock)의 레일 블록. Create 레일이 기본이고, 아니면 Create 레일을 씁니다. */
-	public static Block track() {
-		Block configured = BuiltInRegistries.BLOCK.get(ResourceLocation.tryParse(Config.TRACK_BLOCK.get()));
-		return configured instanceof TrackBlock ? configured : AllBlocks.TRACK.get();
+	/** 기차 종류에 맞는 레일. 넓은 기차는 넓은 레일이 있어야 달립니다. 해당 모드가 없으면 Create 레일을 씁니다. */
+	public static Block track(TrainType type) {
+		Block block = BuiltInRegistries.BLOCK.get(type.track);
+		return block instanceof TrackBlock ? block : AllBlocks.TRACK.get();
 	}
 
 	/** 서버 틱마다 몇 블록씩 깔고, 끝나면 기차에 올라탑니다. */
@@ -97,7 +102,7 @@ public final class RailLayer {
 		Iterator<Job> jobs = JOBS.iterator();
 		while (jobs.hasNext()) {
 			Job job = jobs.next();
-			Block track = track();
+			Block track = job.track;
 			for (int placed = 0; placed < Config.TRACKS_PER_TICK.get() && job.next.hasNext(); placed++) {
 				BlockPos pos = job.next.next();
 				if (!job.level.getBlockState(pos).is(track)) {

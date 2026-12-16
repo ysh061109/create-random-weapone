@@ -11,5 +11,9 @@
   "conductor.stopped": "기차에서 내려 멈췄습니다",
   "conductor.building": "열차를 세우는 중입니다",
   "conductor.assemble_failed": "열차 조립에 실패했습니다",
-  "conductor.no_structure": "열차 구조물을 찾을 수 없습니다"
+  "conductor.no_structure": "열차 구조물을 찾을 수 없습니다",
+  "conductor.selected": "놓을 기차: %s",
+  "conductor.tip": "웅크리고 우클릭: 기차 종류 바꾸기",
+  "conductor.train.two_line": "콜라 기차 2라인 (일반 레일)",
+  "conductor.train.one_line": "콜라 기차 1라인 (넓은 레일)"
 }

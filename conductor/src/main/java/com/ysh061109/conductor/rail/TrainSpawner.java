@@ -29,28 +29,23 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraftforge.event.TickEvent;
 
 /**
- * 열차 구조물(cola_train)을 앞에 세우고, 맨 앞 레일에 정거장을 달아 Create의 조립 기능으로 열차로 만든 뒤,
- * 앞쪽에 레일을 깔고 올라탑니다. 구조물의 z=0 쪽 끝이 열차의 앞이고, 그쪽이 플레이어가 바라보는 방향입니다.
+ * 고른 열차 구조물을 앞에 세우고, 맨 앞 레일에 정거장을 달아 Create의 조립 기능으로 열차로 만든 뒤,
+ * 앞쪽에 레일을 깔고 올라탑니다. 열차의 앞이 플레이어가 바라보는 방향입니다.
  */
 public final class TrainSpawner {
-	public static final ResourceLocation STRUCTURE = new ResourceLocation(Conductor.ID, "cola_train");
-	/** 구조물 안에서 정거장이 붙을 레일 위치(맨 앞 대차 바로 앞)와 구조물 길이. */
-	private static final BlockPos STATION_TRACK_CAB_AHEAD = new BlockPos(2, 0, 50), STATION_TRACK_CAB_BEHIND = new BlockPos(2, 0, 1);
-	private static final int LENGTH = 53;
 	private static final int SETTLE_TICKS = 20, RETRY_EVERY = 10, GIVE_UP_AFTER = 120;
 
 	private static final List<Spawn> SPAWNS = new ArrayList<>();
-	/** 마지막 조립 시도의 상태. 실패 원인을 찾을 때 씁니다. */
-	public static final java.util.Map<UUID, String> DIAG = new java.util.concurrent.ConcurrentHashMap<>();
-	public static volatile String lastDiagnostic = "no attempt";
-
 	private TrainSpawner() {}
 
 	private static final class Spawn {
@@ -59,12 +54,14 @@ public final class TrainSpawner {
 		final BlockPos track, stationPos;
 		final Direction dir;
 		final int ahead;
+		final TrainType type;
 		final Set<UUID> before = new HashSet<>();
 		int age;
 		boolean assembled, railsDone;
 
-		Spawn(ServerPlayer player, ServerLevel level, BlockPos track, BlockPos stationPos, Direction dir, int ahead) {
+		Spawn(ServerPlayer player, ServerLevel level, BlockPos track, BlockPos stationPos, Direction dir, int ahead, TrainType type) {
 			this.ahead = ahead;
+			this.type = type;
 			this.player = player;
 			this.level = level;
 			this.track = track;
@@ -73,28 +70,31 @@ public final class TrainSpawner {
 		}
 	}
 
-	/**
-	 * 보내온 구조물에는 슈퍼글루가 없어 Create가 객차를 한 덩어리로 묶지 못합니다. 대차 두 개씩을 한 객차로 보고,
-	 * 객차마다 글루 상자를 하나씩 붙입니다. 레일(y=0)은 제외합니다.
-	 */
-	private static void glue(ServerLevel level, BlockPos origin, Rotation rot) {
-		int[][] carriages = {{0, 11}, {12, 24}, {25, 38}, {39, 52}};
-		for (int[] range : carriages) {
+	/** 파일에 글루가 없는 기차: 대차 두 개씩을 한 객차로 보고 객차마다 글루 상자를 하나씩 붙입니다(레일 y=0 제외). */
+	private static void glue(ServerLevel level, BlockPos origin, Rotation rot, TrainType type) {
+		for (int[] range : type.glueRanges) {
 			BlockPos a = origin.offset(rotate(new BlockPos(0, 1, range[0]), rot));
 			BlockPos b = origin.offset(rotate(new BlockPos(4, 5, range[1]), rot));
 			level.addFreshEntity(new SuperGlueEntity(level, SuperGlueEntity.span(a, b)));
 		}
 	}
 
-	/** cabAhead: 구조물의 +z 끝(조종석 쪽)을 앞으로 세웁니다. 아니면 z=0 쪽 끝이 앞입니다. */
-	private static Rotation rotationFor(Direction dir, boolean cabAhead) {
-		Direction target = cabAhead ? dir : dir.getOpposite(); // 구조물의 +z가 향할 방향
-		return switch (target) {
-			case WEST -> Rotation.CLOCKWISE_90;
-			case NORTH -> Rotation.CLOCKWISE_180;
-			case EAST -> Rotation.COUNTERCLOCKWISE_90;
-			default -> Rotation.NONE;
-		};
+	/** 파일 안에 들어 있는 슈퍼글루를 월드 좌표로 옮겨서 놓습니다. */
+	private static void glueFromFile(ServerLevel level, BlockPos origin, Rotation rot, List<AABB> boxes) {
+		for (AABB local : boxes) {
+			Vec3 a = StructureTemplate.transform(new Vec3(local.minX, local.minY, local.minZ), Mirror.NONE, rot, BlockPos.ZERO);
+			Vec3 b = StructureTemplate.transform(new Vec3(local.maxX, local.maxY, local.maxZ), Mirror.NONE, rot, BlockPos.ZERO);
+			AABB world = new AABB(a, b).move(origin.getX(), origin.getY(), origin.getZ());
+			level.addFreshEntity(new SuperGlueEntity(level, world));
+		}
+	}
+
+	/** 구조물의 조립 방향이 월드의 조립 방향(바라보는 방향의 반대)과 같아지게 하는 회전. */
+	private static Rotation rotationFor(Direction dir, TrainType type) {
+		for (Rotation rot : Rotation.values())
+			if (rot.rotate(type.assemblyLocal) == dir.getOpposite())
+				return rot;
+		return Rotation.NONE;
 	}
 
 	/** 구조물 안 위치 local이 회전 rot을 거친 뒤의 상대 위치. */
@@ -107,32 +107,25 @@ public final class TrainSpawner {
 		};
 	}
 
+	/** 내 기차의 종류. 서버가 도는 동안만 기억하고, 없으면 조종기에 골라 둔 종류를 씁니다. */
+	public static final java.util.Map<UUID, TrainType> OWN_TYPE = new java.util.concurrent.ConcurrentHashMap<>();
+
 	/** 열차를 세우기 시작합니다. 실패하면 false. */
-	public static boolean start(ServerPlayer player, Direction dir) {
-		return start(player, dir, CAB_AHEAD);
-	}
-
-	public static final boolean CAB_AHEAD = true;
-
-	public static boolean start(ServerPlayer player, Direction dir, boolean cabAhead) {
+	public static boolean start(ServerPlayer player, Direction dir, TrainType type) {
 		ServerLevel level = player.serverLevel();
-		StructureTemplate template = load(level);
-		if (template == null)
+		Loaded loaded = load(level, type);
+		if (loaded == null)
 			return false;
-		Rotation rot = rotationFor(dir, cabAhead);
-		BlockPos stationTrack = cabAhead ? STATION_TRACK_CAB_AHEAD : STATION_TRACK_CAB_BEHIND;
-		int ahead = cabAhead ? 3 : 2;
+		Rotation rot = rotationFor(dir, type);
+		int ahead = 3;
 		BlockPos track = player.blockPosition().relative(dir, 4);
-		BlockPos origin = track.subtract(rotate(stationTrack, rot));
-		template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setRotation(rot).setIgnoreEntities(true),
+		BlockPos origin = track.subtract(rotate(type.stationTrack, rot));
+		loaded.template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setRotation(rot).setIgnoreEntities(true),
 			level.random, 2);
-		glue(level, origin, rot);
-		int solid = 0;
-		BlockPos size = rotate(new BlockPos(5, 6, 53), rot);
-		for (BlockPos p : BlockPos.betweenClosed(origin, origin.offset(size.getX() - Integer.signum(size.getX()), 5, size.getZ() - Integer.signum(size.getZ()))))
-			if (!level.getBlockState(p).isAir())
-				solid++;
-		DIAG.merge(player.getUUID(), " placedBlocks=" + solid, String::concat);
+		if (type.gluedByFile)
+			glueFromFile(level, origin, rot, loaded.glue);
+		else
+			glue(level, origin, rot, type);
 		BlockPos stationPos = track.relative(dir, ahead).relative(dir.getClockWise(), 2);
 		level.setBlock(stationPos, AllBlocks.TRACK_STATION.get().defaultBlockState(), 3);
 		Direction assembly = dir.getOpposite();
@@ -144,24 +137,24 @@ public final class TrainSpawner {
 		tag.put("TargetTrack", NbtUtils.writeBlockPos(track.subtract(stationPos)));
 		be.load(tag);
 		be.setChanged();
-		Spawn spawn = new Spawn(player, level, track, stationPos, dir, ahead);
-		for (BlockPos controls : new BlockPos[] {new BlockPos(1, 3, 49), new BlockPos(3, 3, 49)})
-			DIAG.merge(player.getUUID(), " controls@" + level.getBlockState(origin.offset(rotate(controls, rot))), String::concat);
+		Spawn spawn = new Spawn(player, level, track, stationPos, dir, ahead, type);
 		spawn.before.addAll(Create.RAILWAYS.trains.keySet());
 		SPAWNS.add(spawn);
 		player.displayClientMessage(Component.translatable("conductor.building"), true);
 		return true;
 	}
 
+	private record Loaded(StructureTemplate template, List<AABB> glue) {}
+
 	/**
 	 * 열차 구조물을 읽습니다. 이 서버에 없는 모드의 블록(Copycats, Create Deco 등)은 그대로 두면 공기가 되어
 	 * 열차 몸체가 끊어지므로, 비슷한 바닐라 블록으로 바꿔서 한 덩어리로 이어지게 합니다.
 	 * 해당 모드가 설치되어 있으면 원래 블록 그대로 놓입니다.
 	 */
-	private static StructureTemplate load(ServerLevel level) {
+	private static Loaded load(ServerLevel level, TrainType type) {
 		try {
 			var resource = level.getServer().getResourceManager()
-				.getResource(new ResourceLocation(STRUCTURE.getNamespace(), "structures/" + STRUCTURE.getPath() + ".nbt"));
+				.getResource(new ResourceLocation(type.structure.getNamespace(), "structures/" + type.structure.getPath() + ".nbt"));
 			if (resource.isEmpty())
 				return null;
 			CompoundTag tag;
@@ -179,9 +172,21 @@ public final class TrainSpawner {
 				entry.putString("Name", thin ? "minecraft:air" : "minecraft:polished_deepslate");
 				entry.remove("Properties");
 			}
+			List<AABB> glue = new ArrayList<>();
+			for (Tag t : tag.getList("entities", Tag.TAG_COMPOUND)) {
+				CompoundTag e = (CompoundTag) t;
+				CompoundTag nbt = e.getCompound("nbt");
+				if (!"create:super_glue".equals(nbt.getString("id")))
+					continue;
+				ListTag pos = e.getList("pos", Tag.TAG_DOUBLE), from = nbt.getList("From", Tag.TAG_DOUBLE), to = nbt.getList("To", Tag.TAG_DOUBLE);
+				if (pos.size() < 3 || from.size() < 3 || to.size() < 3)
+					continue;
+				glue.add(new AABB(pos.getDouble(0) + from.getDouble(0), pos.getDouble(1) + from.getDouble(1), pos.getDouble(2) + from.getDouble(2),
+					pos.getDouble(0) + to.getDouble(0), pos.getDouble(1) + to.getDouble(1), pos.getDouble(2) + to.getDouble(2)));
+			}
 			StructureTemplate template = new StructureTemplate();
 			template.load(level.holderLookup(Registries.BLOCK), tag);
-			return template;
+			return new Loaded(template, glue);
 		} catch (Exception e) {
 			Conductor.LOGGER.error("could not read the train structure", e);
 			return null;
@@ -226,24 +231,18 @@ public final class TrainSpawner {
 
 	private static void tryAssemble(Spawn s) {
 		if (!(s.level.getBlockEntity(s.stationPos) instanceof StationBlockEntity station)) {
-			lastDiagnostic = "no station block entity at " + s.stationPos + ": " + s.level.getBlockState(s.stationPos);
 			return;
 		}
-		lastDiagnostic = " valid=" + (station.edgePoint != null && station.edgePoint.hasValidTrack()) + " globalStation="
-			+ (station.getStation() != null) + " track=" + s.level.getBlockState(s.track) + " tag="
-			+ station.saveWithFullMetadata();
 		if (station.edgePoint == null || !station.edgePoint.hasValidTrack() || station.getStation() == null)
 			return;
-		boolean entered = station.enterAssemblyMode(s.player);
+		station.enterAssemblyMode(s.player);
 		station.assemble(s.player.getUUID());
-		lastDiagnostic = "entered=" + entered + " exception=" + station.saveWithFullMetadata().get("LastException") + " trains=" + Create.RAILWAYS.trains.size();
-		DIAG.merge(s.player.getUUID(), " | " + lastDiagnostic, String::concat);
 		station.exitAssemblyMode();
 		for (Train train : Create.RAILWAYS.trains.values()) {
 			if (s.before.contains(train.id) || !s.player.getUUID().equals(train.owner))
 				continue;
 			s.assembled = true;
-			RailLayer.start(s.player, s.track.relative(s.dir, s.ahead), s.dir, () -> s.railsDone = true);
+			RailLayer.start(s.player, s.track.relative(s.dir, s.ahead), s.dir, s.type, () -> s.railsDone = true);
 			return;
 		}
 	}
