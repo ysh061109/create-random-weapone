@@ -48,6 +48,7 @@ public final class Roulette {
 	private static final class State {
 		int wait = 1; // until the reels start
 		int spinning; // until they match and the prize is handed out
+		int sinceApply;
 		Result current;
 		Result pending;
 	}
@@ -89,8 +90,11 @@ public final class Roulette {
 			state.wait = waitTicks();
 			return;
 		}
-		if (state.current != null)
-			apply(player, state.current); // newly picked up cannons follow the current result
+		// 새로 주운 대포가 현재 결과를 따라가게 합니다. 인벤토리를 매 틱 훑으면 부담이라 10틱마다만 합니다.
+		if (state.current != null && ++state.sinceApply >= 10) {
+			state.sinceApply = 0;
+			apply(player, state.current);
+		}
 	}
 
 	private static void spin(Player player, State state) {
@@ -126,6 +130,23 @@ public final class Roulette {
 
 	/** Every item the potato cannon can fire in this world, whichever mod or datapack added it. */
 	public static List<ResourceLocation> allAmmo(Level level) {
+		// 레지스트리를 훑어 정렬하는 일이라 비쌉니다. 30초 동안은 같은 목록을 씁니다(데이터팩이 바뀌어도 곧 반영됩니다).
+		long now = System.nanoTime();
+		var access = level.registryAccess();
+		if (ammoCache != null && ammoAccess == access && now - ammoAt < 30_000_000_000L)
+			return ammoCache;
+		List<ResourceLocation> found = computeAmmo(level);
+		ammoCache = found;
+		ammoAccess = access;
+		ammoAt = now;
+		return found;
+	}
+
+	private static volatile List<ResourceLocation> ammoCache;
+	private static volatile Object ammoAccess;
+	private static volatile long ammoAt;
+
+	private static List<ResourceLocation> computeAmmo(Level level) {
 		return level.registryAccess().registryOrThrow(CreateRegistries.POTATO_PROJECTILE_TYPE).stream()
 			.flatMap(type -> type.items().stream())
 			.map(holder -> holder.value())

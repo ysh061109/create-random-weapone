@@ -53,7 +53,7 @@ public final class Blast {
 		Particles.burst(level, Particles.STEAM.get(), at, 28 * scale, radius * 0.25, 0.18);
 		Particles.burst(level, Particles.SMOKE.get(), at, 20 * scale, radius * 0.2, 0.1);
 		// a ring of flashes marks how far it reaches
-		int marks = 12 + (int) (radius * 2);
+		int marks = Math.min(28, 12 + (int) (radius * 2)); // 한 번에 보내는 패킷 수를 제한
 		for (int i = 0; i < marks; i++) {
 			double a = i * Math.PI * 2 / marks;
 			Vec3 point = at.add(Math.cos(a) * radius, -0.2, Math.sin(a) * radius);

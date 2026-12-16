@@ -1,7 +1,6 @@
 package com.ysh061109.architect.client;
 
 import org.joml.Matrix4f;
-import org.joml.Vector4f;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -241,8 +240,10 @@ public final class ShowcaseRenderer {
 	private static void vertex(BufferBuilder b, Matrix4f m, float x, float y, float z, int argb) {
 		if (bendOn)
 			x += bendAt(y);
-		Vector4f v = m.transform(new Vector4f(x, y, z, 1f));
-		b.vertex(v.x(), v.y(), v.z()).color((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
+		float tx = m.m00() * x + m.m10() * y + m.m20() * z + m.m30();
+		float ty = m.m01() * x + m.m11() * y + m.m21() * z + m.m31();
+		float tz = m.m02() * x + m.m12() * y + m.m22() * z + m.m32();
+		b.vertex(tx, ty, tz).color((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
 			.endVertex();
 	}
 

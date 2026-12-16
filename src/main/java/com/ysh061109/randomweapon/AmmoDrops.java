@@ -67,8 +67,18 @@ public class AmmoDrops {
 		pull(player);
 	}
 
+	/** 자석을 들고 있는지는 10틱마다만 인벤토리를 훑어 확인하고, 그 사이에는 기억해 둔 값을 씁니다. */
+	private static final java.util.Map<java.util.UUID, Boolean> MAGNET_CACHE = new java.util.HashMap<>();
+
 	private static boolean hasMagnet(Player player) {
-		return player.getInventory().hasAnyMatching(stack -> stack.is(Items.AMMO_MAGNET.get()));
+		if (player.tickCount % 10 == 0 || !MAGNET_CACHE.containsKey(player.getUUID()))
+			MAGNET_CACHE.put(player.getUUID(), player.getInventory().hasAnyMatching(stack -> stack.is(Items.AMMO_MAGNET.get())));
+		return MAGNET_CACHE.get(player.getUUID());
+	}
+
+	@SubscribeEvent
+	public static void onLogoutForget(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+		MAGNET_CACHE.remove(event.getEntity().getUUID());
 	}
 
 	/**

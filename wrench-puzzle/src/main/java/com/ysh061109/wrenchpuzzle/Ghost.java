@@ -129,10 +129,28 @@ public final class Ghost {
 		return entity;
 	}
 
+	/**
+	 * 바꿀 값만 담은 작은 태그를 읽혀서 디스플레이를 고칩니다. 예전처럼 엔티티 전체를 저장했다가 다시 읽으면
+	 * 블록이 수백 개 날아다닐 때 서버 틱이 크게 밀립니다. Entity.load가 항상 읽는 위치·움직임·회전·발광 값만 현재 값으로 채웁니다.
+	 */
 	private void edit(java.util.function.Consumer<CompoundTag> change) {
-		CompoundTag tag = entity.saveWithoutId(new CompoundTag());
+		CompoundTag tag = new CompoundTag();
+		tag.put("Pos", doubles(entity.getX(), entity.getY(), entity.getZ()));
+		tag.put("Motion", doubles(0, 0, 0));
+		ListTag rotation = new ListTag();
+		rotation.add(FloatTag.valueOf(entity.getYRot()));
+		rotation.add(FloatTag.valueOf(entity.getXRot()));
+		tag.put("Rotation", rotation);
+		tag.putBoolean("Glowing", entity.hasGlowingTag());
 		change.accept(tag);
 		entity.load(tag);
+	}
+
+	private static ListTag doubles(double... values) {
+		ListTag list = new ListTag();
+		for (double value : values)
+			list.add(net.minecraft.nbt.DoubleTag.valueOf(value));
+		return list;
 	}
 
 	private static CompoundTag transformation(Vector3f offset, Quaternionf rotation, Vector3f scale, boolean block) {

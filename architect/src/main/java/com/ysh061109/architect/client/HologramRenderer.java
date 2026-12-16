@@ -17,7 +17,6 @@ import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
-import org.joml.Vector4f;
 
 /**
  * The hologram: every block still to land is drawn as its real outline. Each box of a block's shape (a stair's
@@ -28,6 +27,11 @@ import org.joml.Vector4f;
 @Mod.EventBusSubscriber(modid = Architect.ID, value = Dist.CLIENT)
 public final class HologramRenderer {
 	private static final int FILL = 0x6FD8FF, EDGE = 0xB8F0FF, CURTAIN = 0x9FE6FF, RING = 0xC8F4FF;
+
+	/** 이 거리(블록)보다 멀리 있는 칸은 그리지 않고, 가장자리 선은 더 가까운 칸에만 그립니다. 큰 설계도에서 프레임이 떨어지는 걸 막습니다. */
+	private static final float FILL_RANGE_SQ = 96f * 96f, EDGE_RANGE_SQ = 40f * 40f;
+	/** 지금 그리는 홀로그램 원점에서 카메라까지의 상대 위치(칸의 위치에 더하면 카메라와의 거리). */
+	private static float relX, relY, relZ;
 
 	private HologramRenderer() {}
 
@@ -43,6 +47,9 @@ public final class HologramRenderer {
 		for (HologramClient.Holo holo : HologramClient.holos().values()) {
 			poseStack.pushPose();
 			poseStack.translate(holo.ox - cam.x, holo.oy - cam.y, holo.oz - cam.z);
+			relX = (float) (holo.ox - cam.x);
+			relY = (float) (holo.oy - cam.y);
+			relZ = (float) (holo.oz - cam.z);
 			draw(poseStack.last().pose(), holo, t);
 			poseStack.popPose();
 		}
@@ -68,6 +75,8 @@ public final class HologramRenderer {
 		for (int k = holo.built; k < holo.order.length; k++) {
 			int idx = holo.order[k];
 			int x = holo.xyz[3 * idx], y = holo.xyz[3 * idx + 1], z = holo.xyz[3 * idx + 2];
+			if (distSq(x, y, z) > FILL_RANGE_SQ)
+				continue;
 			float band = clamp01(1f - Math.abs(y + 0.5f - sweep) / 1.6f);
 			float flicker = 0.8f + 0.2f * (float) Math.sin(t * 0.9f + x * 1.7f + y * 2.3f + z * 3.1f);
 			int fill = (int) (255 * clamp01((0.12f + 0.30f * band) * flicker)) << 24 | mix(FILL, holo.tints[idx], 0.5f);
@@ -82,6 +91,8 @@ public final class HologramRenderer {
 		for (int k = holo.built; k < holo.order.length; k++) {
 			int idx = holo.order[k];
 			int x = holo.xyz[3 * idx], y = holo.xyz[3 * idx + 1], z = holo.xyz[3 * idx + 2];
+			if (distSq(x, y, z) > EDGE_RANGE_SQ)
+				continue;
 			float band = clamp01(1f - Math.abs(y + 0.5f - sweep) / 1.6f);
 			int edge = (int) (255 * clamp01(0.35f + 0.55f * band)) << 24 | mix(EDGE, holo.tints[idx], 0.35f);
 			for (AABB box : holo.boxes[idx])
@@ -182,9 +193,17 @@ public final class HologramRenderer {
 		vertex(b, m, x2, y, z1, argb);
 	}
 
+	private static float distSq(int x, int y, int z) {
+		float dx = relX + x + 0.5f, dy = relY + y + 0.5f, dz = relZ + z + 0.5f;
+		return dx * dx + dy * dy + dz * dz;
+	}
+
+	/** 꼭짓점 하나마다 새 객체를 만들지 않고 행렬을 직접 곱합니다(한 프레임에 수만 번 불립니다). */
 	private static void vertex(BufferBuilder b, Matrix4f m, float x, float y, float z, int argb) {
-		Vector4f v = m.transform(new Vector4f(x, y, z, 1f));
-		b.vertex(v.x(), v.y(), v.z()).color((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
+		float tx = m.m00() * x + m.m10() * y + m.m20() * z + m.m30();
+		float ty = m.m01() * x + m.m11() * y + m.m21() * z + m.m31();
+		float tz = m.m02() * x + m.m12() * y + m.m22() * z + m.m32();
+		b.vertex(tx, ty, tz).color((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
 			.endVertex();
 	}
 
