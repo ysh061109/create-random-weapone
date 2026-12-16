@@ -205,8 +205,11 @@ public class RailTests {
 				var line = TrainSpawner.OWN_LINE.get(player.getUUID());
 				int laid = 0;
 				var track = RailLayer.track(type);
-				while (level.getBlockState(line.origin().relative(Direction.SOUTH, laid)).is(track))
+				while (level.getBlockState(line.origin().relative(line.dir(), laid)).is(track))
 					laid++;
+				Conductor.LOGGER.info("AUDIT {}: line origin {} dir {}, block there {}, feeding {}, fed {}", type, line.origin(), line.dir(),
+					level.getBlockState(line.origin()), com.ysh061109.conductor.rail.RailFeeder.isFeeding(player.getUUID()),
+					com.ysh061109.conductor.rail.RailFeeder.laid(player.getUUID()));
 				Conductor.LOGGER.info("AUDIT {}: {} rails laid ahead", type, laid);
 				if (laid <= com.ysh061109.conductor.Config.LOOKAHEAD.get() + 5)
 					helper.fail("rails were not extended while running: " + laid);
