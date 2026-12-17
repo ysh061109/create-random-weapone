@@ -95,6 +95,7 @@ public class RailTests {
 	 */
 	private static void build(GameTestHelper helper, TrainType type, com.ysh061109.conductor.Config.RailMode mode) {
 		com.ysh061109.conductor.Config.RAIL_MODE.set(mode);
+		com.ysh061109.conductor.Config.LIFETIME_SECONDS.set(0); // 시험 중에는 저절로 폭발하지 않게 합니다
 		BlockPos feet = helper.absolutePos(new BlockPos(3, 2, 1));
 		var level = helper.getLevel();
 		for (int x = -8; x <= 8; x++)
@@ -227,8 +228,24 @@ public class RailTests {
 				if (laid <= com.ysh061109.conductor.Config.LOOKAHEAD.get() + 5)
 					helper.fail("rails were not extended while running: " + laid);
 			}
-			helper.succeed();
+			if (mode != com.ysh061109.conductor.Config.RailMode.AHEAD)
+				helper.succeed();
 		});
+		if (mode == com.ysh061109.conductor.Config.RailMode.AHEAD) {
+			int[] debris = new int[1];
+			helper.runAfterDelay(300 + driveTicks + 8, () -> {
+				var train = own.get();
+				debris[0] = com.ysh061109.conductor.rail.Demolition.explode(train, player);
+				Conductor.LOGGER.info("AUDIT explode: {} pieces of debris", debris[0]);
+			});
+			helper.runAfterDelay(300 + driveTicks + 20, () -> {
+				if (own.get() != null)
+					helper.fail("the train is still there after it exploded");
+				if (debris[0] < 20)
+					helper.fail("too few pieces flew off: " + debris[0]);
+				helper.succeed();
+			});
+		}
 	}
 
 	@GameTest(template = "empty", batch = "trainA", timeoutTicks = 700)

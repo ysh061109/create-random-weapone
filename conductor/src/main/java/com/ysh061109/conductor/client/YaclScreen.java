@@ -22,13 +22,13 @@ public final class YaclScreen {
 			.option(Option.<Config.RailMode>createBuilder()
 				.name(text("mode"))
 				.description(OptionDescription.of(text("mode.desc")))
-				.binding(Config.RailMode.PRELAID, Config.RAIL_MODE::get, Config.RAIL_MODE::set)
+				.binding(Config.RailMode.AHEAD, Config.RAIL_MODE::get, Config.RAIL_MODE::set)
 				.controller(option -> EnumControllerBuilder.create(option).enumClass(Config.RailMode.class)
 					.formatValue(mode -> Component.translatable("conductor.config.mode." + mode.name().toLowerCase())))
 				.build())
 			.option(slider("length", 48, 8, 256, "%s블록", Config.RAIL_LENGTH::get, Config.RAIL_LENGTH::set))
 			.option(slider("lookahead", 40, 16, 128, "%s블록", Config.LOOKAHEAD::get, Config.LOOKAHEAD::set))
-			.option(slider("per_tick", 2, 1, 20, "%s칸", Config.TRACKS_PER_TICK::get, Config.TRACKS_PER_TICK::set))
+			.option(slider("per_tick", 6, 1, 20, "%s칸", Config.TRACKS_PER_TICK::get, Config.TRACKS_PER_TICK::set))
 			.build();
 		ConfigCategory driving = ConfigCategory.createBuilder()
 			.name(text("category.driving"))
@@ -38,6 +38,7 @@ public final class YaclScreen {
 				.binding(false, Config.AUTO_RUN::get, Config.AUTO_RUN::set)
 				.controller(TickBoxControllerBuilder::create)
 				.build())
+			.option(slider("lifetime", 40, 0, 600, "%s초", Config.LIFETIME_SECONDS::get, Config.LIFETIME_SECONDS::set))
 			.build();
 		return YetAnotherConfigLib.createBuilder()
 			.title(text("title"))

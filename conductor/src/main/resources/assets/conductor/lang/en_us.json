@@ -32,5 +32,9 @@
   "conductor.config.auto_run": "탑승하면 자동으로 달리기",
   "conductor.config.auto_run.desc": "끄면 Create 조종 화면에서 앞으로 키를 눌러야 달립니다. 켜면 타자마자 달립니다.",
   "conductor.named": "기차 이름을 '%s'(으)로 정했습니다",
-  "conductor.name_tag_empty": "먼저 모루에서 이름표에 이름을 붙이세요"
+  "conductor.name_tag_empty": "먼저 모루에서 이름표에 이름을 붙이세요",
+  "conductor.config.lifetime": "기차가 사라지기까지",
+  "conductor.config.lifetime.desc": "탑승한 뒤 이 시간이 지나면 기차가 폭발하며 사라집니다. 0이면 사라지지 않습니다.",
+  "conductor.countdown": "기차가 %s초 뒤에 폭발합니다!",
+  "conductor.exploded": "기차가 폭발했습니다"
 }

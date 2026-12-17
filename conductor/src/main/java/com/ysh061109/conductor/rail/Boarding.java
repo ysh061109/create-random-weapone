@@ -98,6 +98,7 @@ public final class Boarding {
 		}
 		ride.addSittingPassenger(player, seat);
 		RailFeeder.markBoarded(player.getUUID());
+		Demolition.arm(player);
 		if (Config.AUTO_RUN.get())
 			Driver.add(player.getUUID(), train);
 		else if (controls != null)
@@ -127,6 +128,7 @@ public final class Boarding {
 		Train train = ownTrain(player);
 		Driver.remove(player.getUUID());
 		RailFeeder.stop(player.getUUID());
+		Demolition.disarm(player.getUUID());
 		if (train != null)
 			train.targetSpeed = 0.0;
 		player.stopRiding();
