@@ -19,6 +19,9 @@ public class Conductor {
 		net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT, () -> com.ysh061109.conductor.client.ClientSetup::configScreen);
 		Registrations.register(FMLJavaModLoadingContext.get().getModEventBus());
 		MinecraftForge.EVENT_BUS.addListener(com.ysh061109.conductor.item.TrainNaming::onInteract);
+		MinecraftForge.EVENT_BUS.addListener(com.ysh061109.conductor.item.ControllerItem::onUseItem);
+		MinecraftForge.EVENT_BUS.addListener(com.ysh061109.conductor.item.ControllerItem::onUseBlock);
+		MinecraftForge.EVENT_BUS.addListener(com.ysh061109.conductor.item.ControllerItem::tooltip);
 		MinecraftForge.EVENT_BUS.addListener(RailLayer::tick);
 		MinecraftForge.EVENT_BUS.addListener(com.ysh061109.conductor.rail.TrainSpawner::tick);
 		MinecraftForge.EVENT_BUS.addListener(com.ysh061109.conductor.rail.Driver::tick);

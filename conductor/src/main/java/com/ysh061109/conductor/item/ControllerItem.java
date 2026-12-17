@@ -17,7 +17,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -25,23 +24,51 @@ import net.minecraft.world.level.Level;
  * 기차 조종기. 우클릭하면 바라보는 방향으로 레일이 쫘라락 깔리고, 내 기차가 있으면 올라타서 돌진합니다.
  * 기차에 타 있을 때 웅크리고 우클릭하면 내려서 멈추고, 타 있지 않을 때 웅크리고 우클릭하면 놓을 기차 종류가 바뀝니다.
  */
-public class ControllerItem extends Item {
-	public ControllerItem(Properties properties) {
-		super(properties);
+public final class ControllerItem {
+	private ControllerItem() {}
+
+	/** Create의 기차 조종기(create:controls). */
+	public static boolean isControls(ItemStack stack) {
+		return net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem()).toString().equals("create:controls");
+	}
+
+	/** Create 조종기를 들고 우클릭하면 아이템처럼 쓰입니다(블록을 놓는 대신). */
+	public static void onUseItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem event) {
+		handle(event);
+	}
+
+	public static void onUseBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+		handle(event);
+	}
+
+	private static void handle(net.minecraftforge.event.entity.player.PlayerInteractEvent event) {
+		ItemStack stack = event.getItemStack();
+		if (!isControls(stack) || event.getEntity().getCooldowns().isOnCooldown(stack.getItem()))
+			return;
+		var hand = event.getHand();
+		if (event instanceof net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock block)
+			block.setUseBlock(net.minecraftforge.eventbus.api.Event.Result.DENY);
+		event.setCanceled(true);
+		event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+		if (event.getLevel().isClientSide)
+			return;
+		event.getEntity().getCooldowns().addCooldown(stack.getItem(), 4); // 한 번 누른 것이 두 번 처리되지 않게
+		use(event.getEntity(), hand);
+	}
+
+	public static void tooltip(net.minecraftforge.event.entity.player.ItemTooltipEvent event) {
+		if (!isControls(event.getItemStack()))
+			return;
+		event.getToolTip().add(Component.translatable("conductor.selected", Component.translatable(selected(event.getItemStack()).translationKey())));
+		event.getToolTip().add(Component.translatable("conductor.tip"));
 	}
 
 	public static TrainType selected(ItemStack stack) {
-		return TrainType.byOrdinal(stack.hasTag() ? stack.getTag().getInt("Train") : 0);
+		return TrainType.byOrdinal(stack.hasTag() ? stack.getTag().getInt("ConductorTrain") : 0);
 	}
 
-	@Override
-	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-		tooltip.add(Component.translatable("conductor.selected", Component.translatable(selected(stack).translationKey())));
-		tooltip.add(Component.translatable("conductor.tip"));
-	}
-
-	@Override
-	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+	private static InteractionResultHolder<ItemStack> use(Player player, InteractionHand hand) {
+		Level level = player.level();
 		if (level.isClientSide || !(player instanceof ServerPlayer serverPlayer))
 			return InteractionResultHolder.success(player.getItemInHand(hand));
 		if (player.isShiftKeyDown() && player.isPassenger()) {
@@ -51,7 +78,7 @@ public class ControllerItem extends Item {
 		ItemStack stack = player.getItemInHand(hand);
 		if (player.isShiftKeyDown()) {
 			TrainType next = selected(stack).next();
-			stack.getOrCreateTag().putInt("Train", next.ordinal());
+			stack.getOrCreateTag().putInt("ConductorTrain", next.ordinal());
 			serverPlayer.displayClientMessage(Component.translatable("conductor.selected", Component.translatable(next.translationKey())), true);
 			return InteractionResultHolder.success(stack);
 		}

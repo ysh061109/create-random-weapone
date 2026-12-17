@@ -73,7 +73,7 @@ public class Screenshots {
 			var cap = com.ysh061109.conductor.RedCap.find();
 			if (cap != null)
 				player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(cap));
-			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registrations.CONTROLLER.get()));
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registrations.controls()));
 		});
 		shot(30, "hat");
 		server(5, player -> TrainSpawner.start(player, player.getDirection(), com.ysh061109.conductor.rail.TrainType.valueOf(System.getProperty("conductor.train", "TWO_LINE"))));

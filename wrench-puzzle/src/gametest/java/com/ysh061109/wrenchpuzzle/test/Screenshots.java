@@ -73,6 +73,19 @@ public class Screenshots {
 		});
 	}
 
+	/** 선택 창의 n번째 버튼 한가운데를 실제로 클릭합니다(창 크기에서 위치를 다시 계산). */
+	private static void clickMenu(int index) {
+		Minecraft mc = Minecraft.getInstance();
+		if (!(mc.screen instanceof com.ysh061109.wrenchpuzzle.client.ChargeMenuScreen screen)) {
+			System.out.println("MENU click " + index + ": the menu is not open (" + mc.screen + ")");
+			return;
+		}
+		int left = screen.width / 2 - 107, top = screen.height / 2 - 49;
+		double x = left + 6 + index * 70 + 31, y = top + 36 + 23;
+		System.out.println("MENU click " + index + " at " + x + "," + y);
+		screen.mouseClicked(x, y, 0);
+	}
+
 	private static void script() {
 		server(40, player -> {
 			player.serverLevel().setDayTime(6000);
@@ -107,6 +120,28 @@ public class Screenshots {
 		shot(7, "pipes_flying");
 		shot(30, "pipes_hit");
 		shot(30, "cooldown");
+
+		// 저장/방출 선택 창: 실제 화면을 열고, 실제 마우스 클릭으로 버튼을 눌러 서버까지 가는지 확인합니다
+		server(2, player -> {
+			System.out.println("MENU before: hasChoice=" + Puzzles.hasChoice(player) + " charges=" + Puzzles.charges(player));
+			Puzzles.openMenu(player);
+		});
+		shot(15, "menu_ready");
+		step(2, () -> clickMenu(0)); // 저장
+		server(15, player -> {
+			System.out.println("MENU after STORE: charges=" + Puzzles.charges(player));
+			Puzzles.openMenu(player);
+		});
+		shot(15, "menu_stored");
+		step(2, () -> clickMenu(1)); // 방출
+		server(2, player -> System.out.println("MENU after RELEASE: charges=" + Puzzles.charges(player)));
+		shot(8, "menu_windup");
+		shot(25, "menu_fired");
+		server(30, player -> {
+			for (var cow : player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,
+				player.getBoundingBox().inflate(30)))
+				System.out.println("MENU cow health " + cow.getHealth() + "/" + cow.getMaxHealth());
+		});
 
 		begin(PuzzleType.PIPES, Size.LARGE);
 		shot(30, "pipes_large");
@@ -154,7 +189,8 @@ public class Screenshots {
 			}
 			return;
 		}
-		if (mc.level == null || mc.player == null || mc.screen != null || next >= STEPS.size())
+		if (mc.level == null || mc.player == null
+			|| (mc.screen != null && !(mc.screen instanceof com.ysh061109.wrenchpuzzle.client.ChargeMenuScreen)) || next >= STEPS.size())
 			return;
 		if (--wait <= 0) {
 			STEPS.get(next++).action.run();
