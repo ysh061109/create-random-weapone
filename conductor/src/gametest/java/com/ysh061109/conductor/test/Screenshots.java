@@ -63,6 +63,7 @@ public class Screenshots {
 		step(0, () -> {
 			com.ysh061109.conductor.Config.AUTO_RUN.set(true); // 촬영에는 키를 누를 수 없으니 자동으로 달리게 합니다
 			com.ysh061109.conductor.Config.RAIL_MODE.set(com.ysh061109.conductor.Config.RailMode.valueOf(System.getProperty("conductor.mode", "AHEAD")));
+			com.ysh061109.conductor.Config.LIFETIME_SECONDS.set(0); // 폭발은 아래에서 직접 일으킵니다
 			Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT);
 		});
 		server(40, player -> {
@@ -82,6 +83,15 @@ public class Screenshots {
 		shot(60, "rails");
 		shot(120, "riding");
 		shot(120, "riding2");
+		server(2, player -> {
+			var train = com.ysh061109.conductor.rail.Boarding.ownTrain(player);
+			if (train != null)
+				com.ysh061109.conductor.rail.Demolition.explode(train, player);
+		});
+		shot(3, "boom_a");
+		shot(6, "boom_b");
+		shot(8, "boom_c");
+		shot(14, "boom_d");
 		step(200, () -> Minecraft.getInstance().stop());
 	}
 
