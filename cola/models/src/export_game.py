@@ -51,8 +51,8 @@ HELD = {
 }
 
 BOTTLE = dict(HELD, **{
-  "firstperson_righthand": {"rotation": [-15, 15, 12], "translation": [3.5, -2.5, -2], "scale": [0.5, 0.5, 0.5]},
-  "firstperson_lefthand": {"rotation": [-15, -15, -12], "translation": [-3.5, -2.5, -2], "scale": [0.5, 0.5, 0.5]},
+  "firstperson_righthand": {"rotation": [0, 0, 10], "translation": [-1.5, 7, -1], "scale": [0.6, 0.6, 0.6]},
+  "firstperson_lefthand": {"rotation": [0, 0, -10], "translation": [1.5, 7, -1], "scale": [0.6, 0.6, 0.6]},
   "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 3, 2], "scale": [0.8, 0.8, 0.8]},
   "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 3, 2], "scale": [0.8, 0.8, 0.8]}})
 H = 205.0

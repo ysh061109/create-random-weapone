@@ -43,6 +43,7 @@ public final class Geyser {
 
 	public static void start(ServerLevel level, Vec3 pos, @Nullable LivingEntity owner) {
 		SPOUTS.add(new Spout(level, pos, owner));
+		com.ysh061109.cola.ColaMod.LOGGER.info("GEYSER at {} owner {}", pos, owner == null ? null : owner.position());
 		level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.1f, 1.3f);
 		level.sendParticles(Registrations.FOAM.get(), pos.x, pos.y + 0.3, pos.z, 90, 1.2, 0.3, 1.2, 0.25);
 		level.sendParticles(Registrations.DROP.get(), pos.x, pos.y + 0.3, pos.z, 40, 1.0, 0.3, 1.0, 0.2);
