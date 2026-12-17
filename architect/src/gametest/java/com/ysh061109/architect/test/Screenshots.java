@@ -150,14 +150,16 @@ public class Screenshots {
 		shot(50, "choice");
 		step(2, () -> Minecraft.getInstance().setScreen(null)); // the pick closes the dialog, as a click would
 		server(2, player -> {
-			player.connection.teleport(player.getX() - 7, player.getY(), player.getZ() - 4, 0f, 12f); // 앞을 보고 서서 발사
+			player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, player.getBoundingBox().inflate(60),
+				e -> e != player).forEach(net.minecraft.world.entity.Entity::discard); // 길을 막는 동물은 치웁니다
+			player.connection.teleport(player.getX() - 7, player.getY(), player.getZ() - 6, 0f, 8f); // 앞을 보고 서서 발사
 			Architects.choose(player, Architects.Choice.LAUNCH);
 		});
 		step(1, () -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
-		shot(3, "launch_a");
-		shot(5, "launch_b");
+		shot(2, "launch_a");
+		shot(6, "launch_b");
 		shot(8, "launch_c");
-		shot(12, "launch_d");
+		shot(10, "launch_d");
 		step(40, () -> Minecraft.getInstance().stop());
 	}
 
