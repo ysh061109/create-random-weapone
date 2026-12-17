@@ -42,7 +42,6 @@ public final class Puzzles {
 	private static final Map<UUID, Session> SESSIONS = new HashMap<>();
 	private static final Map<UUID, Long> COOLDOWN_UNTIL = new HashMap<>();
 	/** A solved puzzle waiting for the player to choose: store it, or release it now. One at a time. */
-	private static final Map<UUID, StoredCharge> READY = new HashMap<>();
 	/** Solved puzzles, banked instead of fired at once, oldest first. */
 	private static final Map<UUID, Deque<StoredCharge>> CHARGES = new HashMap<>();
 	/** A banked attack that is winding up to launch. */
@@ -225,17 +224,7 @@ public final class Puzzles {
 		end(session, StatePacket.SUCCESS, Config.COOLDOWN_SECONDS.get());
 		play(player, Sounds.SUCCESS.get(), 1f);
 		particles(player, Particles.SPARK.get(), 22, 0.25);
-		ready(player, new StoredCharge(session.size.damage(), contraption));
-	}
-
-	/** A solved puzzle waits until the player picks: an earlier one still unpicked is stored rather than lost. */
-	private static void ready(Player player, StoredCharge charge) {
-		StoredCharge old = READY.put(player.getUUID(), charge);
-		if (old != null)
-			bank(player, old.damage(), old.parts());
-		play(player, Sounds.BANK.get(), 1f);
-		say(player, Component.translatable("wrenchpuzzle.ready"));
-		sendCharges(player);
+		bank(player, session.size.damage(), contraption); // a solved puzzle is kept at once, to release from the menu
 	}
 
 	/** Solving a puzzle no longer fires at once: it is banked, to release with a later right-click. */
@@ -281,35 +270,20 @@ public final class Puzzles {
 		sendCharges(player);
 	}
 
-	/** Whether right-click should open the store-or-release menu instead of starting a puzzle. */
+	/** Right-click with nothing running opens the menu: store (solve a puzzle) or release a kept attack. */
 	public static boolean hasChoice(Player player) {
-		return READY.containsKey(player.getUUID()) || charges(player) > 0;
+		return true;
 	}
 
 	public static void openMenu(ServerPlayer player) {
-		Network.sendTo(player, new MenuPacket(READY.containsKey(player.getUUID()), charges(player),
-			Config.CHARGE_CAP.get()));
+		Network.sendTo(player, new MenuPacket(charges(player), Config.CHARGE_CAP.get()));
 	}
 
-	/** The player's pick in the menu. */
+	/** The player's pick in the menu: store starts a puzzle (its solution is kept), release fires the oldest kept attack. */
 	public static void menuAction(Player player, int action) {
-		UUID id = player.getUUID();
 		switch (action) {
-			case MenuPacket.STORE -> {
-				StoredCharge ready = READY.remove(id);
-				if (ready != null)
-					bank(player, ready.damage(), ready.parts());
-			}
-			case MenuPacket.RELEASE -> {
-				if (PENDING.containsKey(id))
-					return;
-				StoredCharge ready = READY.remove(id);
-				if (ready != null)
-					windUp(player, ready);
-				else
-					releaseBanked(player);
-			}
-			case MenuPacket.START -> start(player);
+			case MenuPacket.STORE -> start(player);
+			case MenuPacket.RELEASE -> releaseBanked(player);
 			default -> { }
 		}
 	}

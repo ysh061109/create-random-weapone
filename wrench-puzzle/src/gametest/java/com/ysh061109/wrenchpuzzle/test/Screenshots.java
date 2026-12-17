@@ -121,19 +121,13 @@ public class Screenshots {
 		shot(30, "pipes_hit");
 		shot(30, "cooldown");
 
-		// 저장/방출 선택 창: 실제 화면을 열고, 실제 마우스 클릭으로 버튼을 눌러 서버까지 가는지 확인합니다
+		// 풀면 바로 저장되고, 우클릭 선택 창의 반출 버튼으로 방출합니다(실제 마우스 클릭으로 확인)
 		server(2, player -> {
-			System.out.println("MENU before: hasChoice=" + Puzzles.hasChoice(player) + " charges=" + Puzzles.charges(player));
-			Puzzles.openMenu(player);
-		});
-		shot(15, "menu_ready");
-		step(2, () -> clickMenu(0)); // 저장
-		server(15, player -> {
-			System.out.println("MENU after STORE: charges=" + Puzzles.charges(player));
+			System.out.println("MENU solved: charges=" + Puzzles.charges(player));
 			Puzzles.openMenu(player);
 		});
 		shot(15, "menu_stored");
-		step(2, () -> clickMenu(1)); // 방출
+		step(2, () -> clickMenu(1)); // 반출
 		server(2, player -> System.out.println("MENU after RELEASE: charges=" + Puzzles.charges(player)));
 		shot(8, "menu_windup");
 		shot(25, "menu_fired");
@@ -141,6 +135,14 @@ public class Screenshots {
 			for (var cow : player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,
 				player.getBoundingBox().inflate(30)))
 				System.out.println("MENU cow health " + cow.getHealth() + "/" + cow.getMaxHealth());
+			Puzzles.resetCooldown(player);
+			Puzzles.openMenu(player);
+		});
+		shot(15, "menu_empty");
+		step(2, () -> clickMenu(0)); // 저장 = 퍼즐 시작
+		server(15, player -> {
+			System.out.println("MENU after STORE click: puzzle running=" + (Puzzles.session(player) != null));
+			Puzzles.fail(player);
 		});
 
 		begin(PuzzleType.PIPES, Size.LARGE);
