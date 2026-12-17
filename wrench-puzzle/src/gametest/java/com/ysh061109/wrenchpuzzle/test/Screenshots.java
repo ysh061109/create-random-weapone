@@ -81,7 +81,7 @@ public class Screenshots {
 			return;
 		}
 		int left = screen.width / 2 - 107, top = screen.height / 2 - 49;
-		double x = left + 6 + index * 70 + 31, y = top + 36 + 23;
+		double x = left + 13 + index * 98 + 45, y = top + 36 + 23;
 		System.out.println("MENU click " + index + " at " + x + "," + y);
 		screen.mouseClicked(x, y, 0);
 	}
