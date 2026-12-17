@@ -49,6 +49,7 @@ public final class Ghost {
 			}
 			tag.put("block_state", state);
 			tag.put("transformation", transformation(new Vector3f(), new Quaternionf(), 1f));
+			tag.putFloat("view_range", 4f); // 멀리 날아가도 사라지지 않게 보이는 거리를 넓혀 둡니다
 		});
 		level.addFreshEntity(entity);
 		return ghost;
