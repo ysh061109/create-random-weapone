@@ -149,7 +149,10 @@ public class Screenshots {
 		shot(60, "assembling");
 		shot(50, "choice");
 		step(2, () -> Minecraft.getInstance().setScreen(null)); // the pick closes the dialog, as a click would
-		server(2, player -> Architects.choose(player, Architects.Choice.LAUNCH));
+		server(2, player -> {
+			player.connection.teleport(player.getX() - 7, player.getY(), player.getZ() - 4, 0f, 12f); // 앞을 보고 서서 발사
+			Architects.choose(player, Architects.Choice.LAUNCH);
+		});
 		step(1, () -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
 		shot(3, "launch_a");
 		shot(5, "launch_b");
