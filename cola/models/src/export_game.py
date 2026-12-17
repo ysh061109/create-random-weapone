@@ -82,15 +82,39 @@ model_json('mint_roll', write('mint_roll', rm, None), dict(HELD, **{
   "firstperson_righthand": {"rotation": [0, 0, 20], "translation": [1.5, 2, 0], "scale": [0.9, 0.9, 0.9]},
   "firstperson_lefthand": {"rotation": [0, 0, -20], "translation": [-1.5, 2, 0], "scale": [0.9, 0.9, 0.9]}}))
 
-# 입자 그림 (16×16)
-def blob(color, path, soft):
-    S = 32; im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.ellipse([3, 3, S-4, S-4], fill=color + (235,))
-    d.ellipse([8, 7, 14, 13], fill=(255, 255, 255, 200))  # 반짝이는 점
-    if soft: d.ellipse([3, 3, S-4, S-4], outline=(255, 255, 255, 255), width=2)
-    im.filter(ImageFilter.GaussianBlur(0.6)).resize((16, 16), Image.LANCZOS).save(path)
-blob((250, 250, 245), f'{PT}/foam.png', True)
-blob((70, 30, 12), f'{PT}/drop.png', False)
-for n in ('foam', 'drop'):
-    open(os.path.join(RES, 'particles', f'{n}.json'), 'w').write(json.dumps({"textures": [f"cola:{n}"]}))
+# 입자 그림: 실제 콜라 간헐천처럼 크림색의 조밀한 거품 덩어리와 갈색 방울
+import numpy as np
+def puff(seed, path):
+    r = np.random.default_rng(seed); S = 32
+    yy, xx = np.mgrid[0:S, 0:S]; cx = cy = (S-1)/2
+    dist = np.hypot(xx-cx, yy-cy)/ (S/2)
+    # 가장자리가 울퉁불퉁한 구름 모양: 여러 겹의 둥근 덩어리를 합침
+    field = np.zeros((S, S))
+    for _ in range(9):
+        a = r.uniform(0, 6.283); rad = r.uniform(0, .38)
+        bx, by = cx+np.cos(a)*rad*S/2, cy+np.sin(a)*rad*S/2
+        br = r.uniform(.32, .52)
+        field = np.maximum(field, 1 - np.hypot(xx-bx, yy-by)/(br*S/2))
+    alpha = np.clip(field*2.2, 0, 1) * np.clip(1.25-dist, 0, 1)
+    shade = np.clip(0.5 + 0.5*((xx-cx) * -.5 + (yy-cy) * -.8) / (S/2), 0, 1)  # 위쪽이 밝고 아래쪽이 살짝 짙은 크림색
+    base = np.array([252, 248, 238]); dark = np.array([222, 196, 156])
+    rgb = base[None, None, :]*(shade[..., None]*.8+.2) + dark[None, None, :]*(1-shade[..., None]*.8-.2)
+    rgb += r.normal(0, 4, (S, S, 1))
+    for _ in range(14):  # 작은 기포 자국
+        bx, by = r.uniform(6, 26, 2); m = np.hypot(xx-bx, yy-by) < r.uniform(.8, 1.7)
+        rgb[m] = rgb[m]*.9 + 25
+    im = np.dstack([np.clip(rgb, 0, 255), alpha*235]).astype(np.uint8)
+    Image.fromarray(im, 'RGBA').filter(ImageFilter.GaussianBlur(.7)).resize((16, 16), Image.LANCZOS).save(path)
+def droplet(seed, path):
+    S = 16; im = Image.new('RGBA', (S*4, S*4), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.ellipse([10, 10, S*4-10, S*4-10], fill=(92, 44, 16, 245))
+    d.ellipse([16, 14, 30, 26], fill=(186, 120, 70, 230))
+    d.ellipse([20, 17, 25, 21], fill=(255, 235, 210, 255))
+    im.filter(ImageFilter.GaussianBlur(1.2)).resize((S, S), Image.LANCZOS).save(path)
+for i in range(4): puff(i*17+3, f'{PT}/foam_{i}.png')
+for i in range(2): droplet(i, f'{PT}/drop_{i}.png')
+for f in ('foam.png', 'drop.png'):
+    if os.path.exists(os.path.join(PT, f)): os.remove(os.path.join(PT, f))
+open(os.path.join(RES, 'particles', 'foam.json'), 'w').write(json.dumps({"textures": [f"cola:foam_{i}" for i in range(4)]}))
+open(os.path.join(RES, 'particles', 'drop.json'), 'w').write(json.dumps({"textures": [f"cola:drop_{i}" for i in range(2)]}))
 print('ok', os.listdir(MD))

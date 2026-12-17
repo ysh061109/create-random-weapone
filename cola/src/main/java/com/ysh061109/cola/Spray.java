@@ -123,7 +123,7 @@ public final class Spray {
 		// 뚜껑이 팡 하고 날아갑니다
 		Fx.fly(level, new ItemStack(Registrations.COLA_CAP.get()), mouth,
 			look.scale(0.3).add(0, 0.32, 0), 18, 0.045, 0.5f, 28f);
-		level.sendParticles(Registrations.FOAM.get(), mouth.x, mouth.y, mouth.z, 20, 0.1, 0.1, 0.1, 0.12);
+		Network.near(level, mouth.x, mouth.y, mouth.z, new Network.Column(mouth.x, mouth.y, mouth.z, 0.25f, true));
 		return true;
 	}
 
@@ -131,18 +131,10 @@ public final class Spray {
 		ServerLevel level = player.serverLevel();
 		Vec3 look = player.getLookAngle();
 		Vec3 mouth = player.getEyePosition().add(look.scale(0.9)).add(0, -0.25, 0);
-		double speed = 0.55 + s.power * 0.55;
 		double range = 5 + s.power * 6;
 		var random = level.random;
-
-		for (int i = 0; i < 7; i++) {
-			Vec3 d = look.add(gauss(random, 0.07), gauss(random, 0.07), gauss(random, 0.07)).normalize();
-			level.sendParticles(Registrations.FOAM.get(), mouth.x, mouth.y, mouth.z, 0, d.x, d.y, d.z, speed * (0.7 + random.nextDouble() * 0.5));
-		}
-		for (int i = 0; i < 4; i++) {
-			Vec3 d = look.add(gauss(random, 0.05), gauss(random, 0.05), gauss(random, 0.05)).normalize();
-			level.sendParticles(Registrations.DROP.get(), mouth.x, mouth.y, mouth.z, 0, d.x, d.y, d.z, speed * (0.9 + random.nextDouble() * 0.4));
-		}
+		Network.near(level, mouth.x, mouth.y, mouth.z, new Network.Jet(mouth.x, mouth.y, mouth.z,
+			(float) look.x, (float) look.y, (float) look.z, s.power * s.sprayLeft / s.sprayTotal * 0.5f + s.power * 0.5f));
 		if (s.sprayLeft % 5 == 0)
 			level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.7f, 1.7f);
 
@@ -169,10 +161,6 @@ public final class Spray {
 			player.getCooldowns().addCooldown(Registrations.COLA.get(), COOLDOWN);
 			clearOpen(player);
 		}
-	}
-
-	private static double gauss(net.minecraft.util.RandomSource random, double scale) {
-		return random.nextGaussian() * scale;
 	}
 
 	private static void clearOpen(Player player) {

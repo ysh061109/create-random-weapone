@@ -60,16 +60,16 @@ def tex_candy():
 def tex_wrapper():
     """둘레 방향 512 × 길이 방향 640. 세로로 긴 포장지라 글씨는 둘레 한가운데에 가로로."""
     W, H = 512, 640
-    im = Image.new('RGBA', (W, H), (30, 112, 200, 255)); d = ImageDraw.Draw(im)
+    im = Image.new('RGBA', (W, H), (96, 40, 150, 255)); d = ImageDraw.Draw(im)
     for y in range(H):
-        t = y/H; d.line([(0, y), (W, y)], fill=(int(22+34*t), int(92+46*t), int(186+34*t), 255))
+        t = y/H; d.line([(0, y), (W, y)], fill=(int(78+34*t), int(30+30*t), int(128+40*t), 255))
     for k, y0 in enumerate((250, 470)):  # 물결 띠 두 줄 (둘레에 정수 번 이어짐)
         pts = [(x, y0+16*math.sin(2*math.pi*2*x/W)) for x in range(0, W+1, 3)]
         d.line(pts, fill=(255, 255, 255, 255), width=18, joint='curve')
     f = ImageFont.truetype(FONT, 84, index=0)
     for cx, word, y in ((128, '민트', 330), (384, 'MINT', 330)):
         w = d.textlength(word, font=f)
-        d.text((cx-w/2+3, y+4), word, font=f, fill=(8, 50, 110, 255)); d.text((cx-w/2, y), word, font=f, fill=(255, 255, 255, 255))
+        d.text((cx-w/2+3, y+4), word, font=f, fill=(40, 12, 72, 255)); d.text((cx-w/2, y), word, font=f, fill=(255, 255, 255, 255))
     d.rectangle([0, 0, W, 14], fill=(255, 255, 255, 255)); d.rectangle([0, H-14, W, H], fill=(255, 255, 255, 255))
     im.save(f'{TEX}/mint_wrapper.png')
 

@@ -78,20 +78,60 @@ public final class ClientSetup {
 		g.drawCenteredString(mc.font, text, width / 2, y - 12, 0xFFFFFF);
 	}
 
-	/** 흔들 때 손에 든 병이 같이 떨립니다. */
+	/**
+	 * 손 연출: 콜라를 흔들 때 병이 화면 가운데로 올라와 세차게 흔들리고, 놓으면 병 입구가 앞으로 기울며 반동으로 떨립니다.
+	 * 사탕을 넣을 때는 사탕 롤이 반대 손의 병 위로 기울어지고 병은 그쪽으로 올라옵니다.
+	 */
 	@Mod.EventBusSubscriber(modid = ColaMod.ID, value = Dist.CLIENT)
 	public static final class Hand {
+		private static float ease(float t) {
+			t = Mth.clamp(t, 0, 1);
+			return t * t * (3 - 2 * t);
+		}
+
 		@SubscribeEvent
 		public static void render(RenderHandEvent event) {
 			Minecraft mc = Minecraft.getInstance();
-			if (mc.player == null || !(event.getItemStack().getItem() instanceof ColaItem))
+			var player = mc.player;
+			if (player == null)
 				return;
+			var stack = event.getItemStack();
+			var pose = event.getPoseStack();
+			float time = player.tickCount + event.getPartialTick();
+			boolean right = (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) == (player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT);
+			float side = right ? 1f : -1f;
 			float g = Mth.clamp(ClientGauge.value, 0, 1);
-			if (g <= 0.02f || !mc.player.isUsingItem())
-				return;
-			float t = (mc.player.tickCount + event.getPartialTick()) * 2.4f;
-			event.getPoseStack().translate(Mth.sin(t) * 0.03f * g, Mth.cos(t * 1.3f) * 0.025f * g, 0);
-			event.getPoseStack().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(Mth.sin(t * 1.7f) * 6f * g));
+			boolean open = stack.hasTag() && stack.getTag().getBoolean("Open");
+
+			if (stack.getItem() instanceof ColaItem) {
+				boolean pouring = player.isUsingItem() && player.getUseItem().getItem() instanceof com.ysh061109.cola.item.MintItem;
+				if (pouring) {
+					// 사탕을 넣는 동안 병을 가운데로 들어 올려 입구를 위로 세운다
+					float p = ease(player.getTicksUsingItem() / 6f);
+					pose.translate(-0.28f * side * p, 0.22f * p, -0.05f * p);
+					pose.translate(Mth.sin(time * 3f) * 0.004f, 0, 0);
+				} else if (open && g > 0.01f) {
+					// 분사 중: 입구가 앞으로 기울고, 압력에 병이 계속 떨린다
+					float shake = 0.012f + 0.02f * g;
+					pose.translate(-0.12f * side, 0.1f, -0.06f);
+					pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-62f));
+					pose.translate(Mth.sin(time * 9f) * shake, Mth.cos(time * 11f) * shake, Mth.sin(time * 13f) * shake);
+				} else if (player.isUsingItem() && player.getUseItem() == stack) {
+					// 흔들기: 병을 가운데로 올려 위아래로 세차게 흔든다. 게이지가 찰수록 더 크고 빠르게
+					float p = ease(player.getTicksUsingItem() / 5f);
+					float rate = 2.6f + 3.2f * g, amp = 0.05f + 0.12f * g;
+					float s = Mth.sin(time * rate * 2.4f);
+					pose.translate(-0.2f * side * p, 0.12f * p + s * amp * 0.9f * p, 0.0f);
+					pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(s * (14f + 24f * g) * p));
+					pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(Mth.cos(time * rate * 1.7f) * (8f + 16f * g) * p));
+				}
+			} else if (stack.getItem() instanceof com.ysh061109.cola.item.MintItem && player.isUsingItem() && player.getUseItem() == stack) {
+				// 롤이 병 위로 기울어지며 사탕을 쏟아 넣는다
+				float p = ease(player.getTicksUsingItem() / 8f);
+				pose.translate(0.28f * side * p, 0.3f * p, -0.1f * p);
+				pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(side * -105f * p));
+				pose.translate(Mth.sin(time * 2.5f) * 0.01f, 0, 0);
+			}
 		}
 	}
 }

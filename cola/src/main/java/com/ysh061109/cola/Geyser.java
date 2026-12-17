@@ -45,8 +45,7 @@ public final class Geyser {
 		SPOUTS.add(new Spout(level, pos, owner));
 		com.ysh061109.cola.ColaMod.LOGGER.info("GEYSER at {} owner {}", pos, owner == null ? null : owner.position());
 		level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.1f, 1.3f);
-		level.sendParticles(Registrations.FOAM.get(), pos.x, pos.y + 0.3, pos.z, 90, 1.2, 0.3, 1.2, 0.25);
-		level.sendParticles(Registrations.DROP.get(), pos.x, pos.y + 0.3, pos.z, 40, 1.0, 0.3, 1.0, 0.2);
+		com.ysh061109.cola.net.Network.near(level, pos.x, pos.y, pos.z, new com.ysh061109.cola.net.Network.Column(pos.x, pos.y, pos.z, 1f, true));
 		hurt(level, pos, owner, 8f, 0.9);
 	}
 
@@ -76,10 +75,9 @@ public final class Geyser {
 				continue;
 			}
 			double fade = 1.0 - s.age / (double) LIFE;
-			// 거품 기둥: 위로 치솟고 사방으로 퍼진다
-			s.level.sendParticles(Registrations.FOAM.get(), s.pos.x, s.pos.y + 0.4, s.pos.z, 0, 0.0, 1.0, 0.0, 0.5 + 0.7 * fade);
-			s.level.sendParticles(Registrations.FOAM.get(), s.pos.x, s.pos.y + 0.4, s.pos.z, 12, 0.35, 0.2, 0.35, 0.28 * fade + 0.05);
-			s.level.sendParticles(Registrations.DROP.get(), s.pos.x, s.pos.y + 0.6, s.pos.z, 6, 0.25, 0.1, 0.25, 0.3 * fade + 0.05);
+			// 거품 기둥은 각자 화면에서 그립니다. 네트워크에는 틱마다 신호 하나만 보냅니다
+			com.ysh061109.cola.net.Network.near(s.level, s.pos.x, s.pos.y, s.pos.z,
+				new com.ysh061109.cola.net.Network.Column(s.pos.x, s.pos.y, s.pos.z, (float) fade, false));
 			if (s.age % 4 == 0)
 				hurt(s.level, s.pos, s.owner, 2.5f, 0.45);
 			if (s.age % 8 == 1)

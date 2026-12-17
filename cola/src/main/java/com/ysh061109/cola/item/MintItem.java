@@ -69,13 +69,13 @@ public class MintItem extends Item {
 			// 사탕이 병 입구로 떨어집니다
 			Fx.fly(server, new ItemStack(Registrations.MINT_CANDY.get()), mouth.add(0, 0.45, 0),
 				new Vec3(0, -0.04, 0), 9, 0.025, 0.35f, 18f);
-			server.sendParticles(Registrations.FOAM.get(), mouth.x, mouth.y, mouth.z, 6, 0.08, 0.05, 0.08, 0.04);
+			com.ysh061109.cola.net.Network.near(server, mouth.x, mouth.y, mouth.z, new com.ysh061109.cola.net.Network.Column(mouth.x, mouth.y, mouth.z, 0.12f, true));
 			server.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 1.2f + elapsed * 0.02f);
 		}
 		if (elapsed > 12 && elapsed % 3 == 0) {
 			Vec3 look = entity.getLookAngle();
 			Vec3 mouth = entity.getEyePosition().add(look.scale(0.8));
-			server.sendParticles(Registrations.FOAM.get(), mouth.x, mouth.y, mouth.z, 0, 0, 0.5, 0, 0.15 + 0.01 * elapsed);
+			com.ysh061109.cola.net.Network.near(server, mouth.x, mouth.y, mouth.z, new com.ysh061109.cola.net.Network.Column(mouth.x, mouth.y, mouth.z, 0.05f + elapsed * 0.01f, false));
 		}
 	}
 

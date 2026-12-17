@@ -5,9 +5,13 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 
-/** 콜라 거품과 방울. 속도는 서버가 보낸 방향 × 속도를 그대로 씁니다. */
+/**
+ * 콜라 거품 덩어리와 갈색 방울. 거품은 처음엔 작고 빽빽하다가 빠르게 속도를 잃으며 부풀어 오르고, 한참 뒤에야 무게 때문에
+ * 가라앉으며 흩어집니다. 방울은 작고 무거워서 포물선을 그리며 떨어집니다.
+ */
 public class FoamParticle extends TextureSheetParticle {
 	private final boolean drop;
+	private final float startSize, endSize, spin;
 
 	public FoamParticle(ClientLevel level, double x, double y, double z, double dx, double dy, double dz, SpriteSet sprites, boolean drop) {
 		super(level, x, y, z, dx, dy, dz);
@@ -15,23 +19,42 @@ public class FoamParticle extends TextureSheetParticle {
 		this.xd = dx;
 		this.yd = dy;
 		this.zd = dz;
-		this.lifetime = drop ? 12 + random.nextInt(8) : 14 + random.nextInt(14);
-		this.quadSize = drop ? 0.05f + random.nextFloat() * 0.04f : 0.12f + random.nextFloat() * 0.12f;
-		this.gravity = drop ? 0.55f : 0.08f;
-		this.friction = drop ? 0.98f : 0.9f;
 		this.hasPhysics = true;
-		float shade = drop ? 0.9f : 0.97f + random.nextFloat() * 0.03f;
-		this.setColor(shade, drop ? 0.72f : shade, drop ? 0.55f : shade);
+		if (drop) {
+			this.lifetime = 14 + random.nextInt(14);
+			this.startSize = this.endSize = 0.05f + random.nextFloat() * 0.05f;
+			this.gravity = 1.5f;
+			this.friction = 0.985f;
+			this.spin = 0;
+		} else {
+			this.lifetime = 20 + random.nextInt(18);
+			this.startSize = 0.10f + random.nextFloat() * 0.06f;
+			this.endSize = 0.42f + random.nextFloat() * 0.34f;
+			this.gravity = 0f;
+			this.friction = 0.84f;
+			this.spin = (random.nextFloat() - 0.5f) * 0.18f;
+			this.roll = random.nextFloat() * 6.2832f;
+			this.oRoll = roll;
+		}
+		this.quadSize = startSize;
 		this.pickSprite(sprites);
 	}
 
 	@Override
 	public void tick() {
 		super.tick();
-		if (!drop) {
-			this.quadSize *= 1.03f;
-			this.alpha = Math.max(0f, 1f - (float) age / lifetime);
-		}
+		if (drop)
+			return;
+		float t = (float) age / lifetime;
+		this.quadSize = startSize + (endSize - startSize) * (float) Math.sqrt(t); // 처음에 확 부풀고 점점 천천히
+		this.gravity = Math.min(0.5f, t * t * 0.9f); // 시간이 갈수록 무거워져 가라앉는다
+		this.oRoll = roll;
+		this.roll += spin;
+		this.alpha = t < 0.55f ? 1f : Math.max(0f, 1f - (t - 0.55f) / 0.45f);
+		float tint = 1f - 0.12f * t; // 늙을수록 살짝 탁해진다
+		this.rCol = tint;
+		this.gCol = tint * 0.98f;
+		this.bCol = tint * 0.92f;
 	}
 
 	@Override
