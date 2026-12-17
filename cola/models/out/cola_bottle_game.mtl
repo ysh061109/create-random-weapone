@@ -1,0 +1,21 @@
+newmtl cola_glass
+Ka 1 1 1
+Kd 1 1 1
+map_Kd textures/cola_glass.png
+d 0.2
+Tr 0.8
+
+newmtl cola_liquid
+Ka 1 1 1
+Kd 1 1 1
+map_Kd textures/cola_liquid.png
+
+newmtl cola_label
+Ka 1 1 1
+Kd 1 1 1
+map_Kd textures/cola_label.png
+
+newmtl cola_cap
+Ka 1 1 1
+Kd 1 1 1
+map_Kd textures/cola_cap.png

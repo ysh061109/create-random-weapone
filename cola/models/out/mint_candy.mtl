@@ -1,0 +1,14 @@
+newmtl mint_candy
+Ka 1 1 1
+Kd 1 1 1
+map_Kd textures/mint_candy.png
+
+newmtl mint_wrapper
+Ka 1 1 1
+Kd 1 1 1
+map_Kd textures/mint_wrapper.png
+
+newmtl mint_foil
+Ka 1 1 1
+Kd 1 1 1
+map_Kd textures/mint_foil.png
