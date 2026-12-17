@@ -50,6 +50,11 @@ HELD = {
   "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [0.9, 0.9, 0.9]},
 }
 
+BOTTLE = dict(HELD, **{
+  "firstperson_righthand": {"rotation": [-15, 15, 12], "translation": [3.5, -2.5, -2], "scale": [0.5, 0.5, 0.5]},
+  "firstperson_lefthand": {"rotation": [-15, -15, -12], "translation": [-3.5, -2.5, -2], "scale": [0.5, 0.5, 0.5]},
+  "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 3, 2], "scale": [0.8, 0.8, 0.8]},
+  "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 3, 2], "scale": [0.8, 0.8, 0.8]}})
 H = 205.0
 B = bottle(nt=36, ny=84)
 B.pop('cola_glass')
@@ -58,8 +63,8 @@ full = center(B, sc, H)
 tex = write('cola_bottle', full, None)
 open_ = {k: v for k, v in full.items() if k != 'cola_cap'}
 tex_open = write('cola_bottle_open', open_, None)
-model_json('cola_bottle_open', tex_open, HELD)
-model_json('cola_bottle', tex, HELD, [{"predicate": {"cola:open": 1}, "model": "cola:item/cola_bottle_open"}])
+model_json('cola_bottle_open', tex_open, BOTTLE)
+model_json('cola_bottle', tex, BOTTLE, [{"predicate": {"cola:open": 1}, "model": "cola:item/cola_bottle_open"}])
 # 뚜껑만 (날아가는 연출용)
 cap = {'cola_cap': B['cola_cap']}
 ccap = {'cola_cap': (B['cola_cap'][0] - [0, 204, 0], B['cola_cap'][1], B['cola_cap'][2])}

@@ -85,7 +85,7 @@ public class Screenshots {
 		shot(8, "shake_b");
 		// 놓기: 뚜껑이 날아가고 거품이 뿜어진다
 		server(1, player -> Spray.release(player, player.getMainHandItem()));
-		step(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+		step(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		shot(6, "cap_flies");
 		step(6, () -> {});
 		shot(8, "spraying");
@@ -102,9 +102,11 @@ public class Screenshots {
 		server(1, player -> player.startUsingItem(InteractionHand.OFF_HAND));
 		shot(10, "candy_b");
 		shot(10, "candy_c");
-		server(8, player -> {});
-		step(30, () -> {});
-		shot(14, "flying");
+		server(8, player -> {
+			player.stopUsingItem();
+			MintItem.throwCola(player);
+		});
+		shot(10, "flying");
 		shot(25, "boom_a");
 		shot(8, "boom_b");
 		shot(10, "boom_c");
