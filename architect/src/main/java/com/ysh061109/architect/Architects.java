@@ -100,6 +100,7 @@ public final class Architects {
 		public Choice choice;
 		double traveled;
 		double angle;
+		int segmentEnd; // the active maneuver's current client-side glide ends at this timer value
 		final Map<UUID, Integer> lastHit = new HashMap<>();
 		Vec3 moving; // current corner position while a maneuver runs
 
@@ -231,6 +232,7 @@ public final class Architects {
 			job.timer = 0;
 			job.traveled = 0;
 			job.angle = 0;
+			job.segmentEnd = 0;
 			job.lastHit.clear();
 			job.cannons.forEach(Display.ItemDisplay::discard); // the cannon packs up once the attack starts
 			job.cannons.clear();
@@ -335,8 +337,9 @@ public final class Architects {
 			double drop = start.y - target.y;
 			int flight = (int) Math.max(8, Math.sqrt(Math.max(1, drop)) * 3.5);
 			Ghost projectile = Ghost.spawn(job.level, start.subtract(0.5, 0.5, 0.5), cell.block(), cell.props());
-			projectile.resize(FLYING_SCALE);
-			job.shots.add(new Shot(index, job.timer, flight, start, target, 0, projectile));
+			Shot shot = new Shot(index, job.timer, flight, start, target, 0, projectile);
+			flightPose(shot, 0, 0);
+			job.shots.add(shot);
 			job.aim = target;
 			job.lastFire = job.timer;
 			fired = true;
@@ -358,17 +361,27 @@ public final class Architects {
 				it.remove();
 				Holograms.progress(job.player, job.built);
 			} else {
-				double t = elapsed / (double) shot.flight();
-				Vec3 p = arc(shot, t);
-				// it grows to full size as it falls and settles into place without spinning at the end
-				float size = (float) (FLYING_SCALE + (1 - FLYING_SCALE) * t);
-				float turn = (float) (Math.PI * 0.5 * (1 - t));
-				shot.ghost().spin(size, turn, turn);
-				shot.ghost().move(p.subtract(0.5, 0.5, 0.5));
-				if (elapsed % 3 == 0)
-					Particles.burst(job.level, Particles.BLUEPRINT.get(), p, 1, 0.05, 0.0);
+				// the fall is animated by the client in three glides; the server only sends an update at each seam
+				int f = shot.flight();
+				int b1 = Math.max(2, Math.round(f * 0.45f)), b2 = Math.max(b1 + 1, Math.round(f * 0.8f));
+				if (elapsed == 1)
+					flightPose(shot, (double) b1 / f, b1 - 1);
+				else if (elapsed == b1)
+					flightPose(shot, (double) b2 / f, b2 - b1);
+				else if (elapsed == b2)
+					flightPose(shot, 1.0, f - b2);
+				if (elapsed % 6 == 0 && shot.index() % 4 == 0)
+					Particles.burst(job.level, Particles.BLUEPRINT.get(), arc(shot, elapsed / (double) f), 1, 0.05, 0.0);
 			}
 		}
+	}
+
+	/** Sends the glide to where the falling block is at progress t (0 at the sheet, 1 at its spot). */
+	private static void flightPose(Shot shot, double t, int ticks) {
+		float drop = (float) ((shot.target().y - shot.start().y) * t * t);
+		float size = (float) (FLYING_SCALE + (1 - FLYING_SCALE) * t);
+		float turn = (float) (Math.PI * 0.5 * (1 - t));
+		shot.ghost().glide(new org.joml.Vector3f(0, drop, 0), size, turn, turn, ticks);
 	}
 
 	/**
@@ -389,24 +402,8 @@ public final class Architects {
 	private static boolean tickActive(Job job) {
 		switch (job.choice) {
 			case SLAM -> {
-				int rise = Config.SLAM_RISE_TICKS.get(), hold = Config.SLAM_HOLD_TICKS.get();
-				int fall = Config.SLAM_FALL_TICKS.get();
-				double height = Config.SLAM_HEIGHT.get();
-				int dropAt = rise + hold, landAt = dropAt + fall;
-				double lift;
-				if (job.timer <= rise) {
-					double f = job.timer / (double) rise;
-					lift = height * f * f * (3 - 2 * f); // smoothstep: eases off at the top
-				} else if (job.timer <= dropAt) {
-					lift = height;
-				} else if (job.timer <= landAt) {
-					double g = (job.timer - dropAt) / (double) fall;
-					lift = height * (1 - g * g); // the drop speeds up as it falls
-				} else {
-					// after the impact, the structure bounces a few times and dies down
-					double s = job.timer - landAt;
-					lift = s < SLAM_SETTLE_TICKS ? 0.35 * Math.exp(-s / 3.0) * Math.abs(Math.sin(s * 1.2)) : 0;
-				}
+				int landAt = Config.SLAM_RISE_TICKS.get() + Config.SLAM_HOLD_TICKS.get() + Config.SLAM_FALL_TICKS.get();
+				double lift = slamLift(job.timer);
 				if (job.timer == landAt)
 					slamImpact(job);
 				job.moving = job.corner.add(0, lift, 0);
@@ -433,7 +430,7 @@ public final class Architects {
 					return true;
 			}
 		}
-		moveGhosts(job);
+		glideGhosts(job);
 		return false;
 	}
 
@@ -490,14 +487,61 @@ public final class Architects {
 		}
 	}
 
-	private static void moveGhosts(Job job) {
-		for (int i = 0; i < job.ghosts.size(); i++) {
-			Ghost ghost = job.ghosts.get(i);
-			if (ghost == null)
-				continue;
-			Schem.Cell cell = job.schem.cells().get(i);
-			ghost.entity().setPos(job.moving.add(cell.x(), cell.y(), cell.z()));
+	/** How high the slam has lifted the structure {@code t} ticks into the maneuver. */
+	private static double slamLift(int t) {
+		int rise = Config.SLAM_RISE_TICKS.get(), hold = Config.SLAM_HOLD_TICKS.get();
+		int fall = Config.SLAM_FALL_TICKS.get();
+		double height = Config.SLAM_HEIGHT.get();
+		int dropAt = rise + hold, landAt = dropAt + fall;
+		if (t <= rise) {
+			double f = t / (double) rise;
+			return height * f * f * (3 - 2 * f); // smoothstep: eases off at the top
 		}
+		if (t <= dropAt)
+			return height;
+		if (t <= landAt) {
+			double g = (t - dropAt) / (double) fall;
+			return height * (1 - g * g); // the drop speeds up as it falls
+		}
+		// after the impact, the structure bounces a few times and dies down
+		double s = t - landAt;
+		return s < SLAM_SETTLE_TICKS ? 0.35 * Math.exp(-s / 3.0) * Math.abs(Math.sin(s * 1.2)) : 0;
+	}
+
+	/** Where the structure's corner is {@code t} ticks into the active maneuver. */
+	private static Vec3 pose(Job job, int t) {
+		return switch (job.choice) {
+			case SLAM -> job.corner.add(0, slamLift(t), 0);
+			case ORBIT -> {
+				double a = Config.ORBIT_SPEED.get() * t, r = Config.ORBIT_RADIUS.get();
+				yield job.player.position().add(Math.cos(a) * r, 0, Math.sin(a) * r)
+					.subtract(job.schem.sizeX() / 2.0, 0, job.schem.sizeZ() / 2.0);
+			}
+			case LAUNCH -> job.corner.add(job.forward.scale(Config.LAUNCH_SPEED.get() * t));
+		};
+	}
+
+	/**
+	 * Moves what everyone sees. Instead of teleporting every block every tick (thousands of updates a tick for a big
+	 * blueprint, which stalls the server and loses blocks for other players), each block gets one glide per stretch
+	 * and the client animates the rest.
+	 */
+	private static void glideGhosts(Job job) {
+		if (job.timer < job.segmentEnd)
+			return;
+		int rise = Config.SLAM_RISE_TICKS.get(), hold = Config.SLAM_HOLD_TICKS.get(), fall = Config.SLAM_FALL_TICKS.get();
+		int len = switch (job.choice) {
+			case SLAM -> job.timer < rise ? Math.max(1, rise / 3) : job.timer < rise + hold ? rise + hold - job.timer + 1
+				: job.timer < rise + hold + fall ? Math.max(1, fall / 4) : 3;
+			case ORBIT -> 4;
+			case LAUNCH -> Math.max(1, (int) Math.ceil((Config.LAUNCH_RANGE.get() - job.traveled) / Config.LAUNCH_SPEED.get()));
+		};
+		Vec3 to = pose(job, job.timer + len).subtract(job.corner);
+		org.joml.Vector3f offset = new org.joml.Vector3f((float) to.x, (float) to.y, (float) to.z);
+		for (Ghost ghost : job.ghosts)
+			if (ghost != null)
+				ghost.glide(offset, 1f, 0f, 0f, len);
+		job.segmentEnd = job.timer + len;
 	}
 
 	/** Hurts the first (or every, for the lingering maneuvers) living thing the box touches; true on a hit. */

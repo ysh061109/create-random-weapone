@@ -105,6 +105,22 @@ public final class Ghost {
 		});
 	}
 
+	/**
+	 * Starts a glide: over {@code ticks} the block slides by {@code offset} from where its entity stands, scales and turns
+	 * about its middle, all animated by the client from this one update. Moving blocks this way costs a single update per
+	 * stretch instead of one per tick, which is what keeps big blueprints and multiplayer smooth.
+	 */
+	public void glide(Vector3f offset, float size, float rotX, float rotY, int ticks) {
+		Quaternionf rotation = new Quaternionf().rotationY(rotY).rotateX(rotX);
+		Vector3f centre = new Vector3f(0.5f, 0.5f, 0.5f);
+		Vector3f translation = new Vector3f(centre).sub(rotation.transform(new Vector3f(centre).mul(size))).add(offset);
+		edit(tag -> {
+			tag.put("transformation", transformation(translation, rotation, size));
+			tag.putInt("interpolation_duration", Math.max(0, ticks));
+			tag.putInt("start_interpolation", 0);
+		});
+	}
+
 	public void remove() {
 		entity.discard();
 	}
