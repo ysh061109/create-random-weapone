@@ -104,13 +104,20 @@ public class Screenshots {
 		shot(10, "candy_c");
 		server(8, player -> {
 			player.stopUsingItem();
+			player.setXRot(24);
+			for (int i = 0; i < 3; i++) {
+				Cow cow = EntityType.COW.create(player.serverLevel());
+				cow.setPos(player.getX() - 1.5 + i * 1.5, player.getY(), player.getZ() + 9);
+				cow.setNoAi(true);
+				player.serverLevel().addFreshEntity(cow);
+			}
 			MintItem.throwCola(player);
 		});
-		shot(10, "flying");
-		shot(25, "boom_a");
-		shot(8, "boom_b");
-		shot(10, "boom_c");
-		shot(20, "boom_d");
+		shot(4, "flying");
+		shot(6, "boom_a");
+		shot(5, "boom_b");
+		shot(8, "boom_c");
+		shot(14, "boom_d");
 		step(40, () -> {
 			Minecraft mc = Minecraft.getInstance();
 			Screenshot.grab(mc.gameDirectory, "done.png", mc.getMainRenderTarget(), c -> {});
