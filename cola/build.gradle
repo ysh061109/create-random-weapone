@@ -53,3 +53,13 @@ legacyForge {
 repositories {
     mavenCentral()
 }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    def props = [version: project.version]
+    inputs.properties props
+    filesMatching('META-INF/mods.toml') { expand props }
+}
