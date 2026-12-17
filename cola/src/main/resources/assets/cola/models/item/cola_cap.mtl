@@ -1,0 +1,4 @@
+newmtl cola_cap
+Ka 1 1 1
+Kd 1 1 1
+map_Kd #cola_cap

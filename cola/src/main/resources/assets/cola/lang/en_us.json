@@ -1,0 +1,14 @@
+{
+  "itemGroup.cola": "콜라 파이터",
+  "item.cola.cola_bottle": "콜라병",
+  "item.cola.mint_roll": "민트 사탕 롤",
+  "item.cola.mint_candy": "민트 사탕",
+  "item.cola.cola_cap": "콜라 뚜껑",
+  "entity.cola.thrown_cola": "던진 콜라병",
+  "cola.gauge": "탄산 %d%%",
+  "cola.shake_more": "더 세게 흔드세요!",
+  "cola.need_bottle": "반대 손에 콜라병을 들고 있어야 합니다",
+  "cola.tip.cola": "우클릭을 누른 채 마우스를 마구 흔들면 탄산 게이지가 찹니다.",
+  "cola.tip.cola2": "놓으면 뚜껑이 날아가고 콜라 거품이 앞으로 뿜어져 나갑니다.",
+  "cola.tip.mint": "반대 손에 콜라병을 들고 우클릭을 누르고 있으면 사탕을 넣고 던집니다. 던진 병은 닿는 곳에서 터집니다."
+}

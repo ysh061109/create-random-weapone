@@ -125,18 +125,18 @@ def candy_profile(h=9.0, r=9.6, n=64):
 def candy(nt=96):
     return {'mint_candy': lathe(candy_profile(), nt)}
 
-def roll(nt=64, n_open=3):
+def roll(nt=64, n_open=3, q=1.0):
     """사탕 한 줄을 포장지에 싼 롤: 열린 쪽 끝에 사탕 세 알이 보인다. 단위 mm."""
     parts = {}
     L = 82.0; R = 10.6
     # 포장지 몸통: 얇은 원통(바깥 + 안쪽), 열린 쪽(y=L)에서 약간 말려 있다
-    prof = smooth_profile([(0, 0), (0.0, R*0.6), (1.2, R*1.01), (3, R), (L*0.5, R), (L-8, R), (L-3.0, R*1.015), (L, R*1.06), (L+0.4, R*1.04)], 90)
+    prof = smooth_profile([(0, 0), (0.0, R*0.6), (1.2, R*1.01), (3, R), (L*0.5, R), (L-8, R), (L-3.0, R*1.015), (L, R*1.06), (L+0.4, R*1.04)], int(90*q))
     wr = lambda T, Y: 1 + 0.012*np.cos(9*T)*np.clip((Y-3)/20, 0, 1)
     wrap_out = lathe(prof, nt, wr)
     wrap_in = lathe(np.c_[prof[:, 0], np.maximum(prof[:, 1]-0.35, 0)], nt, wr, flip=True)
     parts['mint_wrapper'] = merge([wrap_out, wrap_in])
     # 닫힌 끝: 호일 비틀림 + 주름 (물결 모양 꼬리)
-    tail = smooth_profile([(0, 0), (-0.5, R*0.5), (-1.5, R*0.9), (-5, R*0.55), (-9, R*0.34), (-13, R*0.30), (-17, R*0.45), (-21, R*0.22), (-23, 0.0)], 80)
+    tail = smooth_profile([(0, 0), (-0.5, R*0.5), (-1.5, R*0.9), (-5, R*0.55), (-9, R*0.34), (-13, R*0.30), (-17, R*0.45), (-21, R*0.22), (-23, 0.0)], int(80*q))
     crimp = lambda T, Y: 1 + 0.18*np.abs(np.cos(7*T))*np.clip(-Y/4, 0, 1)
     tail_m = lathe(tail[::-1].copy(), nt, crimp)
     parts['mint_foil'] = tail_m
@@ -144,7 +144,7 @@ def roll(nt=64, n_open=3):
     cand = []
     ch = 9.0
     for k in range(n_open):
-        v, uv, f = lathe(candy_profile(ch, R*0.9, 48), 80)
+        v, uv, f = lathe(candy_profile(ch, R*0.9, max(16, int(48*q))), max(24, int(80*q)))
         v = v + np.array([0, L - 16 + k*(ch+0.25), 0])
         cand.append((v, uv, f))
     parts['mint_candy'] = merge(cand)

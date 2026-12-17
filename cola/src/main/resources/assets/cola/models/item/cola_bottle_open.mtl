@@ -1,0 +1,9 @@
+newmtl cola_liquid
+Ka 1 1 1
+Kd 1 1 1
+map_Kd #cola_liquid
+
+newmtl cola_label
+Ka 1 1 1
+Kd 1 1 1
+map_Kd #cola_label

@@ -1,0 +1,55 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.107'
+}
+
+group = 'com.ysh061109'
+version = mod_version
+base.archivesName = "cola-fighter-${minecraft_version}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// 시험 코드는 따로 두어 배포 jar에 들어가지 않게 합니다.
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+configurations {
+    gametestImplementation.extendsFrom implementation
+    gametestCompileOnly.extendsFrom compileOnly
+    gametestRuntimeOnly.extendsFrom runtimeOnly
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+    addModdingDependenciesTo(sourceSets.gametest)
+
+    mods {
+        cola {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
+    }
+
+    runs {
+        client {
+            client()
+        }
+        shots {
+            client()
+            sourceSet = sourceSets.gametest
+            systemProperty 'cola.screenshots', 'true'
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            systemProperty 'forge.enabledGameTestNamespaces', 'cola'
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}

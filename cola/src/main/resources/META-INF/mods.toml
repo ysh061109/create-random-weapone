@@ -1,0 +1,19 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="cola"
+version="${version}"
+displayName="콜라 파이터"
+authors="ysh061109"
+description='''
+콜라로 싸우는 직업. 콜라병을 쥐고 마우스를 마구 흔들어 탄산 게이지를 채운 뒤 놓으면 뚜껑이 날아가며 거품과 함께 콜라가 뿜어져 나가고, 민트 사탕을 넣어 던지면 폭발합니다.
+'''
+
+[[dependencies.cola]]
+modId="forge"
+mandatory=true
+versionRange="[47.1,)"
+ordering="NONE"
+side="BOTH"
