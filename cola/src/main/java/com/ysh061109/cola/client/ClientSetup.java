@@ -113,7 +113,7 @@ public final class ClientSetup {
 				if (pouring) {
 					// 사탕을 넣는 동안 병을 가운데로 들어 올려 입구를 위로 세운다
 					float p = ease(player.getTicksUsingItem() / 6f);
-					pose.translate(-0.28f * side * p, 0.22f * p, -0.05f * p);
+					pose.translate(-0.3f * side * p, 0.06f * p, -0.05f * p);
 					pose.translate(Mth.sin(time * 3f) * 0.004f, 0, 0);
 				} else if (open && g > 0.01f) {
 					// 분사 중: 입구가 앞으로 기울고, 압력에 병이 계속 떨린다
@@ -124,17 +124,17 @@ public final class ClientSetup {
 				} else if (player.isUsingItem() && player.getUsedItemHand() == event.getHand()) {
 					// 흔들기: 병을 가운데로 올려 위아래로 세차게 흔든다. 게이지가 찰수록 더 크고 빠르게
 					float p = ease(player.getTicksUsingItem() / 5f);
-					float rate = 2.6f + 3.2f * g, amp = 0.05f + 0.12f * g;
+					float rate = 2.6f + 3.2f * g, amp = 0.025f + 0.05f * g;
 					float s = Mth.sin(time * rate * 2.4f);
-					pose.translate(-0.2f * side * p, 0.12f * p + s * amp * 0.9f * p, 0.0f);
+					pose.translate(-0.2f * side * p, 0.02f * p + s * amp * p, 0.0f);
 					pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(s * (14f + 24f * g) * p));
 					pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(Mth.cos(time * rate * 1.7f) * (8f + 16f * g) * p));
 				}
 			} else if (stack.getItem() instanceof com.ysh061109.cola.item.MintItem && player.isUsingItem() && player.getUsedItemHand() == event.getHand()) {
 				// 롤이 병 위로 기울어지며 사탕을 쏟아 넣는다
 				float p = ease(player.getTicksUsingItem() / 8f);
-				pose.translate(0.28f * side * p, 0.3f * p, -0.1f * p);
-				pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(side * -105f * p));
+				pose.translate(-0.3f * side * p, 0.12f * p, -0.1f * p);
+				pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(side * 95f * p));
 				pose.translate(Mth.sin(time * 2.5f) * 0.01f, 0, 0);
 			}
 		}
