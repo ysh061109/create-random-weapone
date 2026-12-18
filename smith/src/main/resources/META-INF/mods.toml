@@ -1,0 +1,19 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="smith"
+version="${version}"
+displayName="대장장이"
+authors="ysh061109"
+description='''
+전투 도중에도 계속 무기를 만드는 직업. 휴대용 제작대로 철 주괴와 막대기를 무기로 벼려 내고, 무기는 내구도가 매우 낮은 대신 공격력이 매우 높으며, 부서지면 들어간 재료를 그대로 돌려받습니다.
+'''
+
+[[dependencies.smith]]
+modId="forge"
+mandatory=true
+versionRange="[47.1,)"
+ordering="NONE"
+side="BOTH"
