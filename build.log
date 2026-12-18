@@ -1,0 +1,105 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :createMinecraftArtifacts
+Performing periodic cache maintenance on /home/runner/.gradle/caches/neoformruntime
+Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntime/intermediate_results
+ Maximum age: 744h
+ Maximum cache size: 10 GiB
+ [0;2;3m39 files found[0m
+ [0;2;3m220 MiB overall size[0m
+ [0;2;3m0 expired keys found[0m
+[0;2;3m Deleted 20 outdated lock files
+Loaded 122 artifacts from /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+  [33mWARNING: [0mde.oceanlabs.mcp:mcp_config:1.20.1-20230612.114412@zip is not present in the artifact manifest
+[1m*** Started working on [4mdownloadJson[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.03s
+[1m*** Started working on [4mdownloadClient[0m[0m
+[1m*** Started working on [4mdownloadClientMappings[0m[0m
+[1m*** Started working on [4mdownloadServer[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.04s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.04s
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.04s
+[1m*** Started working on [4mmergeMappings[0m[0m
+ [1m[92m♻[0m Used cache of [4mmergeMappings[0m in 0.00s
+[1m*** Started working on [4mcreateMappings[0m[0m
+ [1m[92m♻[0m Used cache of [4mcreateMappings[0m in 0.00s
+[1m*** Started working on [4mstripClient[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripClient[0m in 0.00s
+[1m*** Started working on [4mextractServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mextractServer[0m in 0.00s
+[1m*** Started working on [4mstripServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripServer[0m in 0.00s
+[1m*** Started working on [4mmerge[0m[0m
+ [1m[92m♻[0m Used cache of [4mmerge[0m in 0.00s
+[1m*** Started working on [4mrename[0m[0m
+ [1m[92m♻[0m Used cache of [4mrename[0m in 0.00s
+[1m*** Started working on [4mstripSideAnnotations[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripSideAnnotations[0m in 0.00s
+[1m*** Started working on [4mdecompile[0m[0m
+ [1m[92m♻[0m Used cache of [4mdecompile[0m in 0.00s
+[1m*** Started working on [4minject[0m[0m
+ [1m[92m♻[0m Used cache of [4minject[0m in 0.00s
+[1m*** Started working on [4mpatch[0m[0m
+ [1m[92m♻[0m Used cache of [4mpatch[0m in 0.00s
+[1m*** Started working on [4mapplyNeoforgePatches[0m[0m
+ [1m[92m♻[0m Used cache of [4mapplyNeoforgePatches[0m in 0.00s
+[1m*** Started working on [4mtransformSources[0m[0m
+ [1m[92m♻[0m Used cache of [4mtransformSources[0m in 0.00s
+[1m*** Started working on [4mremapSrgSourcesToOfficial[0m[0m
+ [1m[92m♻[0m Used cache of [4mremapSrgSourcesToOfficial[0m in 0.00s
+[1m*** Started working on [4mrecompile[0m[0m
+ [1m[92m♻[0m Used cache of [4mrecompile[0m in 0.00s
+[1m*** Started working on [4msourcesAndCompiledWithNeoForge[0m[0m
+ [1m[92m♻[0m Used cache of [4msourcesAndCompiledWithNeoForge[0m in 0.00s
+Total runtime: 2.43s
+
+
+> Task :compileJava
+/home/runner/work/create-random-weapone/create-random-weapone/conductor/src/main/java/com/ysh061109/conductor/rail/TrainType.java:29: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+		this.structure = new ResourceLocation("conductor", structure);
+		                 ^
+/home/runner/work/create-random-weapone/create-random-weapone/conductor/src/main/java/com/ysh061109/conductor/rail/TrainType.java:30: warning: [removal] ResourceLocation(String) in ResourceLocation has been deprecated and marked for removal
+		this.track = new ResourceLocation(track);
+		             ^
+/home/runner/work/create-random-weapone/create-random-weapone/conductor/src/main/java/com/ysh061109/conductor/rail/TrainSpawner.java:213: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+				.getResource(new ResourceLocation(type.structure.getNamespace(), "structures/" + type.structure.getPath() + ".nbt"));
+				             ^
+/home/runner/work/create-random-weapone/create-random-weapone/conductor/src/main/java/com/ysh061109/conductor/Registrations.java:19: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+		return net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation("create", "controls"));
+		                                                                    ^
+/home/runner/work/create-random-weapone/create-random-weapone/conductor/src/main/java/com/ysh061109/conductor/net/Network.java:22: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+		new ResourceLocation(Conductor.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
+		^
+/home/runner/work/create-random-weapone/create-random-weapone/conductor/src/main/java/com/ysh061109/conductor/RedCap.java:11: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+		Item exact = ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation("railways", "red_conductor_cap"));
+		                                            ^
+/home/runner/work/create-random-weapone/create-random-weapone/conductor/src/main/java/com/ysh061109/conductor/client/ClientSetup.java:23: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+			ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+			                 ^
+/home/runner/work/create-random-weapone/create-random-weapone/conductor/src/main/java/com/ysh061109/conductor/Conductor.java:17: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+		ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+		                 ^
+/home/runner/work/create-random-weapone/create-random-weapone/conductor/src/main/java/com/ysh061109/conductor/Conductor.java:20: warning: [removal] get() in FMLJavaModLoadingContext has been deprecated and marked for removal
+		Registrations.register(FMLJavaModLoadingContext.get().getModEventBus());
+		                                               ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+9 warnings
+
+> Task :processResources
+> Task :classes
+> Task :jarJar NO-SOURCE
+> Task :jar
+> Task :reobfJar
+> Task :assemble
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797595351732.json
+
+BUILD SUCCESSFUL in 28s
+5 actionable tasks: 5 executed

@@ -1,0 +1,923 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :compileGametestJava
+Note: /home/runner/work/create-random-weapone/create-random-weapone/conductor/src/gametest/java/com/ysh061109/conductor/test/RailTests.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processGametestResources NO-SOURCE
+> Task :gametestClasses
+
+> Task :downloadAssets
+Loaded 122 artifacts from /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+  [33mWARNING: [0mde.oceanlabs.mcp:mcp_config:1.20.1-20230612.114412@zip is not present in the artifact manifest
+Downloading asset index 5
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/380c389a7e48a66c5d32e4a2c5f24d2baded9393/5.json
+
+> Task :writeGameTestServerLegacyClasspath
+> Task :prepareGameTestServerRun
+
+> Task :runGameTestServer
+2026-12-18 12:03:08,560 main WARN Advanced terminal features are not available in this environment
+[12:03:08] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgegametestserveruserdev, --gameDir, ., --fml.forgeVersion, 47.4.0, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412]
+[12:03:08] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 10.0.10+10.0.10+main.22f00f84 starting: java version 17.0.21.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[12:03:08] [main/WARN] [ne.mi.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/create-random-weapone/create-random-weapone/conductor/run/config/fml.toml is not correct. Correcting
+[12:03:08] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[12:03:08] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowLogHelpMessage] was corrected from null to true
+[12:03:08] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[12:03:08] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowShowCPU] was corrected from null to false
+[12:03:08] [main/INFO] [ne.mi.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgegametestserveruserdev
+[12:03:08] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/org.spongepowered/mixin/0.8.5/9d1c0c3a304ae6697ecd477218fa61b850bf57fc/mixin-0.8.5.jar%23141!/ Service=ModLauncher Env=SERVER
+[12:03:09] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/fmlcore/1.20.1-47.4.0/235975dafa4309945b59c56b53f31dc5b65a6051/fmlcore-1.20.1-47.4.0.jar is missing mods.toml file
+[12:03:09] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/javafmllanguage/1.20.1-47.4.0/f0c0b352173d0a378cbdcec9cfc4ba65899a721/javafmllanguage-1.20.1-47.4.0.jar is missing mods.toml file
+[12:03:09] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/lowcodelanguage/1.20.1-47.4.0/e862740d8c84d08dbfedea412bef88fe42e727c5/lowcodelanguage-1.20.1-47.4.0.jar is missing mods.toml file
+[12:03:09] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/mclanguage/1.20.1-47.4.0/5719b3a297a33f877ed5dde4cb4bd75c859096af/mclanguage-1.20.1-47.4.0.jar is missing mods.toml file
+[12:03:09] [main/INFO] [ne.mi.fm.lo.mo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[12:03:12] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[12:03:12] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgegametestserveruserdev' with arguments [--gameDir, .]
+[12:03:13] [main/INFO] [mixin/]: Remapping refMap rechiseled.mixins.refmap.json using /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/intermediateToNamed.srg
+[12:03:13] [main/INFO] [mixin/]: Remapping refMap copycats-common-refmap.json using /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/intermediateToNamed.srg
+[12:03:13] [main/INFO] [mixin/]: Remapping refMap copycats-forge-refmap.json using /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/intermediateToNamed.srg
+[12:03:13] [main/INFO] [mixin/]: Remapping refMap Steam_Rails-common-refmap.json using /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/intermediateToNamed.srg
+[12:03:13] [main/INFO] [mixin/]: Remapping refMap Steam_Rails-forge-refmap.json using /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/intermediateToNamed.srg
+[12:03:13] [main/INFO] [mixin/]: Remapping refMap fusion.mixins.refmap.json using /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/intermediateToNamed.srg
+[12:03:13] [main/INFO] [mixin/]: Remapping refMap supermartijn642corelib.mixins.refmap.json using /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/intermediateToNamed.srg
+[12:03:13] [main/INFO] [mixin/]: Remapping refMap backend-flywheel.refmap.json using /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/intermediateToNamed.srg
+[12:03:13] [main/INFO] [mixin/]: Remapping refMap flywheel.refmap.json using /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/intermediateToNamed.srg
+[12:03:13] [main/INFO] [mixin/]: Remapping refMap flywheel.refmap.json using /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/intermediateToNamed.srg
+[12:03:13] [main/INFO] [mixin/]: Remapping refMap ponder.refmap.json using /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/intermediateToNamed.srg
+[12:03:13] [main/INFO] [mixin/]: Remapping refMap ponder.refmap.json using /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/intermediateToNamed.srg
+[12:03:13] [main/INFO] [mixin/]: Remapping refMap create.refmap.json using /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/intermediateToNamed.srg
+[12:03:13] [main/INFO] [mixin/]: Remapping refMap createdeco-common-refmap.json using /home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/intermediateToNamed.srg
+[12:03:14] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.3).
+[12:03:21] [modloading-worker-0/INFO] [Railways/]: Steam 'n' Rails v1.7.0 initializing! Commit hash: c0adbd4085003f4656fb1ec1b3d4f9682b401f8b on Create version: 6.0.8 on platform: Forge
+[12:03:21] [modloading-worker-0/INFO] [ne.mi.co.ForgeMod/FORGEMOD]: Forge mod loading, version 47.4.0, for MC 1.20.1 with MCP 20230612.114412
+[12:03:21] [modloading-worker-0/INFO] [ne.mi.co.MinecraftForge/FORGE]: MinecraftForge v47.4.0 Initialized
+[12:03:21] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.8 initializing! Commit hash: 588124239141029c5321afd38d20c2eaf872b32b
+[12:03:21] [modloading-worker-0/INFO] [Create Deco/]: Registering items for Create Deco
+[12:03:22] [modloading-worker-0/INFO] [Create Deco/]: Registering blocks for Create Deco
+[12:03:24] [modloading-worker-0/INFO] [Railways/]: Registered bogey styles from railways
+[12:03:25] [modloading-worker-0/INFO] [Railways/]: Registering data fixers
+[12:03:25] [modloading-worker-0/INFO] [mojang/DataFixerBuilder]: 0 Datafixer optimizations took 0 milliseconds
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:track_signal in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:track_signal_source in create:display_source
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:copycat in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:conductor_vent in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:brown_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:brown_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:brown_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:maroon_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:maroon_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:maroon_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:red_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:red_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:red_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:vermilion_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:vermilion_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:vermilion_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:orange_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:orange_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:orange_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:granite_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:granite_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:granite_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:dripstone_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:dripstone_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:dripstone_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:ochrum_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:ochrum_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:ochrum_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:yellow_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:yellow_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:yellow_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:chartreuse_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:chartreuse_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:chartreuse_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:olive_green_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:olive_green_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:olive_green_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:lime_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:lime_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:lime_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:green_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:green_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:green_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:pine_green_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:pine_green_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:pine_green_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:cyan_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:cyan_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:cyan_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:sea_green_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:sea_green_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:sea_green_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:turquoise_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:turquoise_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:turquoise_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:light_blue_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:light_blue_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:light_blue_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:blue_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:blue_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:blue_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:royal_blue_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:royal_blue_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:royal_blue_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:purple_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:purple_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:purple_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:magenta_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:magenta_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:magenta_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:pink_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:pink_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:pink_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:white_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:white_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:white_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:diorite_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:diorite_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:diorite_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:limestone_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:limestone_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:limestone_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:light_gray_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:light_gray_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:light_gray_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:tuff_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:tuff_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:tuff_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:gray_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:gray_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:gray_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:scorchia_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:scorchia_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:scorchia_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:flywheel in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:black_locometal_flywheel in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:black_sliding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for create:sliding_door in minecraft:block_entity_type
+[12:03:25] [modloading-worker-0/INFO] [Railways/MultiRegistryCallback/]: Registering callback for railways:black_folding_locometal_door in minecraft:block
+[12:03:25] [modloading-worker-0/INFO] [Railways/]: Registering tracks for Hex Casting
+[12:03:25] [modloading-worker-0/INFO] [Railways/]: Registering tracks for Oh The Biomes You'll Go
+[12:03:25] [modloading-worker-0/INFO] [Railways/]: Registering tracks for Blue Skies
+[12:03:25] [modloading-worker-0/INFO] [Railways/]: Registering tracks for Twilight Forest
+[12:03:25] [modloading-worker-0/INFO] [Railways/]: Registering tracks for Biomes O' Plenty
+[12:03:25] [modloading-worker-0/INFO] [Railways/]: Registering tracks for Nature's Spirit
+[12:03:25] [modloading-worker-0/INFO] [Railways/]: Registering tracks for Dreams and Desires
+[12:03:25] [modloading-worker-0/INFO] [Railways/]: Registering tracks for Quark
+[12:03:25] [modloading-worker-0/INFO] [Railways/]: Registering tracks for TerraFirmaCraft
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:brown_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:maroon_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:red_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:vermilion_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:orange_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:granite_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:dripstone_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:ochrum_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:yellow_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:chartreuse_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:olive_green_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:lime_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:green_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:pine_green_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:cyan_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:sea_green_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:turquoise_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:light_blue_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:blue_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:royal_blue_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:purple_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:magenta_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:pink_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:white_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:diorite_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:limestone_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:light_gray_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:tuff_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:gray_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:scorchia_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:flywheel and railways:black_locometal_flywheel
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:brown_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:brown_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:maroon_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:maroon_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:red_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:red_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:vermilion_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:vermilion_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:orange_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:orange_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:granite_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:granite_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:dripstone_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:dripstone_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:ochrum_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:ochrum_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:yellow_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:yellow_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:chartreuse_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:chartreuse_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:olive_green_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:olive_green_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:lime_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:lime_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:green_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:green_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:pine_green_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:pine_green_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:cyan_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:cyan_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:sea_green_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:sea_green_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:turquoise_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:turquoise_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:light_blue_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:light_blue_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:blue_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:blue_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:royal_blue_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:royal_blue_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:purple_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:purple_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:magenta_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:magenta_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:pink_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:pink_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:white_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:white_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:diorite_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:diorite_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:limestone_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:limestone_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:light_gray_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:light_gray_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:tuff_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:tuff_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:gray_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:gray_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:scorchia_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:scorchia_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:black_sliding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:sliding_door and railways:black_folding_locometal_door
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:copycat and railways:conductor_vent
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running callback for create:track_signal and railways:track_signal_source
+[12:03:28] [main/INFO] [Railways/MultiRegistryCallback/]: Running finalizers
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/create-random-weapone/create-random-weapone/conductor/run/config/copycats-common.toml is not correct. Correcting
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key disableMigration was corrected from null to its default, false. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_stacked_half_layer was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_vertical_stairs was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_byte was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_vertical_slice was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_wooden_pressure_plate was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_block was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_shaft was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_large_cogwheel was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_fence was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_wall was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_cogwheel was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_vertical_step was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_sliding_door was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_folding_door was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_slope_layer was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_light_weighted_pressure_plate was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_stairs was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_fence_gate was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_slab was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_board was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_wooden_button was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_trapdoor was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_stone_pressure_plate was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_pane was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_half_panel was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_slice was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_beam was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_door was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_iron_door was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_byte_panel was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_corner_slice was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_flat_pane was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_ghost_block was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_fluid_pipe was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_heavy_weighted_pressure_plate was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_iron_trapdoor was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_half_layer was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_stone_button was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_ladder was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_layer was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_slope was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_vertical_slope was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key features.copycat_vertical_half_layer was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key feature_categories was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key feature_categories.slopes was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key feature_categories.multistates was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key feature_categories.stackables was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key feature_categories.redstone was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key feature_categories.functional was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key feature_categories.create was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/create-random-weapone/create-random-weapone/conductor/run/config/conductor-common.toml is not correct. Correcting
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key railMode was corrected from null to its default, AHEAD. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key railLength was corrected from null to its default, 48. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key lookahead was corrected from null to its default, 40. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tracksPerTick was corrected from null to its default, 6. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key lifetimeSeconds was corrected from null to its default, 40. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key autoRun was corrected from null to its default, false. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key chase was corrected from null to its default, true. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/create-random-weapone/create-random-weapone/conductor/run/config/create-common.toml is not correct. Correcting
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key worldgen was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key worldgen.disableWorldGen was corrected from null to its default, false. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/create-random-weapone/create-random-weapone/conductor/run/config/railways-common.toml is not correct. Correcting
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key registerMissingTracks was corrected from null to its default, false. 
+[12:03:28] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key disableDatafixer was corrected from null to its default, false. 
+[12:03:29] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [copycats] Starting version check at https://raw.githubusercontent.com/copycats-plus/copycats/multiloader/update.json
+[12:03:29] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [copycats] Found status: AHEAD Current: 3.0.10+mc.1.20.1-forge Target: null
+[12:03:29] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[12:03:29] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Found status: OUTDATED Current: 47.4.0 Target: 47.4.28
+[12:03:34] [main/ERROR] [minecraft/Settings]: Failed to load properties from file: server.properties
+java.nio.file.NoSuchFileException: server.properties
+	at sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+	at sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+	at sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+	at sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:218) ~[?:?] {}
+	at java.nio.file.Files.newByteChannel(Files.java:380) ~[?:?] {}
+	at java.nio.file.Files.newByteChannel(Files.java:432) ~[?:?] {}
+	at java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:422) ~[?:?] {}
+	at java.nio.file.Files.newInputStream(Files.java:160) ~[?:?] {}
+	at net.minecraft.server.dedicated.Settings.loadFromFile(Settings.java:36) ~[forge-1.20.1-47.4.0.jar:?] {re:classloading}
+	at net.minecraft.server.dedicated.DedicatedServerProperties.fromFile(DedicatedServerProperties.java:122) ~[forge-1.20.1-47.4.0.jar:?] {re:classloading}
+	at net.minecraft.server.dedicated.DedicatedServerSettings.<init>(DedicatedServerSettings.java:12) ~[forge-1.20.1-47.4.0.jar:?] {re:classloading}
+	at net.minecraft.server.Main.main(Main.java:126) ~[forge-1.20.1-47.4.0.jar:?] {re:mixin,re:classloading,pl:mixin:A}
+	at net.minecraftforge.gametest.GameTestMain.main(GameTestMain.java:16) ~[forge-1.20.1-47.4.0.jar:?] {re:classloading}
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?] {}
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?] {}
+	at net.minecraftforge.fml.loading.targets.ForgeGametestUserdevLaunchHandler.devService(ForgeGametestUserdevLaunchHandler.java:16) ~[fmlloader-1.20.1-47.4.0.jar:?] {}
+	at net.minecraftforge.fml.loading.targets.CommonDevLaunchHandler.lambda$makeService$7(CommonDevLaunchHandler.java:135) ~[fmlloader-1.20.1-47.4.0.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) ~[modlauncher-10.0.10.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) ~[modlauncher-10.0.10.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) ~[modlauncher-10.0.10.jar:?] {}
+	at cpw.mods.modlauncher.Launcher.run(Launcher.java:108) ~[modlauncher-10.0.10.jar:?] {}
+	at cpw.mods.modlauncher.Launcher.main(Launcher.java:78) ~[modlauncher-10.0.10.jar:?] {}
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) ~[modlauncher-10.0.10.jar:?] {}
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) ~[modlauncher-10.0.10.jar:?] {}
+	at cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:141) ~[bootstraplauncher-1.1.2.jar:?] {}
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?] {}
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) ~[?:?] {}
+[12:03:34] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[12:03:34] [main/INFO] [rechiseled/]: 1 chiseling plugins were registered: [rechiseled:datapacks]
+[12:03:34] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/forge-1.20.1-47.4.0.jar%23143!/assets/.mcassetsroot' uses unexpected schema
+[12:03:34] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/create-random-weapone/create-random-weapone/conductor/build/moddev/artifacts/forge-1.20.1-47.4.0.jar%23143!/data/.mcassetsroot' uses unexpected schema
+[12:03:35] [main/INFO] [co.si.cr.Create/]: Created 157 recipes which will be injected into the game
+[12:03:35] [main/INFO] [co.si.cr.Create/]: Created 0 tags which will be injected into the game
+[12:03:35] [main/INFO] [minecraft/MinecraftServer]: Found new data pack create:dynamic_data, loading it automatically
+[12:03:38] [main/INFO] [minecraft/RecipeManager]: Loaded 22 recipes
+[12:03:38] [main/INFO] [minecraft/AdvancementList]: Loaded 5469 advancements
+[12:03:38] [main/INFO] [rechiseled/]: Loaded 44 chiseling recipes
+[12:03:43] [main/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [conductor]
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./world/serverconfig/forge-server.toml is not correct. Correcting
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.advertiseDedicatedServerToLan was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.useItemWithDurationZero was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./world/serverconfig/copycats-server.toml is not correct. Correcting
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key stressValues was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key stressValues.v1 was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key stressValues.v1.impact was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key stressValues.v1.impact.copycat_cogwheel was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key stressValues.v1.impact.copycat_large_cogwheel was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key stressValues.v1.impact.copycat_shaft was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./world/serverconfig/create-server.toml is not correct. Correcting
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key infrastructure was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key infrastructure.tickrateSyncTimer was corrected from null to its default, 20. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key recipes was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key recipes.bulkPressing was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key recipes.bulkCutting was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key recipes.allowBrewingInMixer was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key recipes.allowShapelessInMixer was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key recipes.allowShapedSquareInPress was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key recipes.allowRegularCraftingInCrafter was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key recipes.maxFireworkIngredientsInCrafter was corrected from null to its default, 9. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key recipes.allowStonecuttingOnSaw was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key recipes.allowCastingBySpout was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key recipes.displayLogStrippingRecipes was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key recipes.lightSourceCountForRefinedRadiance was corrected from null to its default, 10. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key recipes.enableRefinedRadianceRecipe was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key recipes.enableShadowSteelRecipe was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.disableStress was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.maxBeltLength was corrected from null to its default, 20. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.maxChainConveyorLength was corrected from null to its default, 32. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.maxChainConveyorConnections was corrected from null to its default, 4. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.crushingDamage was corrected from null to its default, 4. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.maxRotationSpeed was corrected from null to its default, 256. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.ignoreDeployerAttacks was corrected from null to its default, CREEPERS. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.kineticValidationFrequency was corrected from null to its default, 60. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.crankHungerMultiplier was corrected from null to its default, 0.009999999776482582. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.minimumWindmillSails was corrected from null to its default, 8. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.windmillSailsPerRPM was corrected from null to its default, 8. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.maxEjectorDistance was corrected from null to its default, 32. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.ejectorScanInterval was corrected from null to its default, 120. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.encasedFan was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.encasedFan.fanPushDistance was corrected from null to its default, 20. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.encasedFan.fanPullDistance was corrected from null to its default, 20. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.encasedFan.fanBlockCheckRate was corrected from null to its default, 30. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.encasedFan.fanRotationArgmax was corrected from null to its default, 256. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.encasedFan.fanProcessingTime was corrected from null to its default, 150. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.maxBlocksMoved was corrected from null to its default, 2048. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.maxChassisRange was corrected from null to its default, 16. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.maxPistonPoles was corrected from null to its default, 64. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.maxRopeLength was corrected from null to its default, 384. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.maxCartCouplingLength was corrected from null to its default, 32. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.rollerFillDepth was corrected from null to its default, 12. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.survivalContraptionPickup was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.movableSpawners was corrected from null to its default, NO_PICKUP. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.amethystMovement was corrected from null to its default, NO_PICKUP. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.movableObsidian was corrected from null to its default, UNMOVABLE. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.movableReinforcedDeepslate was corrected from null to its default, UNMOVABLE. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.moveItemsToStorage was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.harvestPartiallyGrown was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.harvesterReplants was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.minecartContraptionInContainers was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.stabiliseStableContraptions was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.syncPlayerPickupHitboxWithContraptionHitbox was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.contraptions.noDropWhenContraptionReplaceBlocks was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stats was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stats.mediumSpeed was corrected from null to its default, 30.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stats.fastSpeed was corrected from null to its default, 100.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stats.mediumStressImpact was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stats.highStressImpact was corrected from null to its default, 8.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stats.mediumCapacity was corrected from null to its default, 256.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stats.highCapacity was corrected from null to its default, 1024.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2 was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.brass_encased_shaft was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.turntable was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.clutch was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.mechanical_mixer was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.gearbox was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.mechanical_bearing was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.copper_backtank was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.hose_pulley was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.display_board was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.crushing_wheel was corrected from null to its default, 8.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.adjustable_chain_gearshift was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.millstone was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.rotation_speed_controller was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.sticky_mechanical_piston was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.mechanical_crafter was corrected from null to its default, 2.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.deployer was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.elevator_pulley was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.stressometer was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.cogwheel was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.encased_chain_drive was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.belt was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.brass_encased_large_cogwheel was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.weighted_ejector was corrected from null to its default, 2.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.chain_conveyor was corrected from null to its default, 1.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.mechanical_saw was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.flywheel was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.mechanical_piston was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.speedometer was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.brass_encased_cogwheel was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.clockwork_bearing was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.mechanical_press was corrected from null to its default, 8.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.mechanical_drill was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.andesite_encased_shaft was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.netherite_backtank was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.mechanical_arm was corrected from null to its default, 2.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.sequenced_gearshift was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.andesite_encased_large_cogwheel was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.shaft was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.cuckoo_clock was corrected from null to its default, 1.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.gearshift was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.rope_pulley was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.andesite_encased_cogwheel was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.large_cogwheel was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.encased_fan was corrected from null to its default, 2.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.mysterious_cuckoo_clock was corrected from null to its default, 1.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.gantry_shaft was corrected from null to its default, 0.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.impact.mechanical_pump was corrected from null to its default, 4.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.capacity was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.capacity.steam_engine was corrected from null to its default, 1024.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.capacity.water_wheel was corrected from null to its default, 32.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.capacity.copper_valve_handle was corrected from null to its default, 8.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.capacity.hand_crank was corrected from null to its default, 8.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.capacity.creative_motor was corrected from null to its default, 16384.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.capacity.large_water_wheel was corrected from null to its default, 128.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key kinetics.stressValues.v2.capacity.windmill_bearing was corrected from null to its default, 512.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fluids was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fluids.fluidTankCapacity was corrected from null to its default, 8. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fluids.fluidTankMaxHeight was corrected from null to its default, 32. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fluids.mechanicalPumpRange was corrected from null to its default, 16. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fluids.hosePulleyRange was corrected from null to its default, 128. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fluids.hosePulleyBlockThreshold was corrected from null to its default, 10000. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fluids.fillInfinite was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fluids.bottomlessFluidMode was corrected from null to its default, ALLOW_BY_TAG. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fluids.fluidFillPlaceFluidSourceBlocks was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fluids.pipesPlaceFluidSourceBlocks was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key logistics was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key logistics.defaultExtractionTimer was corrected from null to its default, 8. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key logistics.psiTimeout was corrected from null to its default, 60. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key logistics.mechanicalArmRange was corrected from null to its default, 5. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key logistics.packagePortRange was corrected from null to its default, 5. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key logistics.linkRange was corrected from null to its default, 256. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key logistics.displayLinkRange was corrected from null to its default, 64. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key logistics.vaultCapacity was corrected from null to its default, 20. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key logistics.chainConveyorCapacity was corrected from null to its default, 20. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key logistics.brassTunnelTimer was corrected from null to its default, 10. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key logistics.factoryGaugeTimer was corrected from null to its default, 100. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key logistics.seatHostileMobs was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key schematics was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key schematics.creativePrintIncludesAir was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key schematics.maxSchematics was corrected from null to its default, 10. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key schematics.maxTotalSchematicSize was corrected from null to its default, 256. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key schematics.maxSchematicPacketSize was corrected from null to its default, 1024. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key schematics.schematicIdleTimeout was corrected from null to its default, 600. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key schematics.schematicannon was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key schematics.schematicannon.schematicannonDelay was corrected from null to its default, 10. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key schematics.schematicannon.schematicannonShotsPerGunpowder was corrected from null to its default, 400. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key equipment was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key equipment.maxSymmetryWandRange was corrected from null to its default, 50. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key equipment.placementAssistRange was corrected from null to its default, 12. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key equipment.toolboxRange was corrected from null to its default, 10. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key equipment.airInBacktank was corrected from null to its default, 900. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key equipment.enchantedBacktankCapacity was corrected from null to its default, 300. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key equipment.maxExtendoGripActions was corrected from null to its default, 1000. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key equipment.maxPotatoCannonShots was corrected from null to its default, 200. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key trains was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key trains.trainsCauseDamage was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key trains.maxTrackPlacementLength was corrected from null to its default, 32. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key trains.maxAssemblyLength was corrected from null to its default, 128. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key trains.maxBogeyCount was corrected from null to its default, 20. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key trains.manualTrainSpeedModifier was corrected from null to its default, 0.75. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key trains.trainStats was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key trains.trainStats.trainTopSpeed was corrected from null to its default, 28.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key trains.trainStats.trainTurningTopSpeed was corrected from null to its default, 14.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key trains.trainStats.trainAcceleration was corrected from null to its default, 3.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key trains.poweredTrainStats was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key trains.poweredTrainStats.poweredTrainTopSpeed was corrected from null to its default, 40.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key trains.poweredTrainStats.poweredTrainTurningTopSpeed was corrected from null to its default, 20.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key trains.poweredTrainStats.poweredTrainAcceleration was corrected from null to its default, 3.0. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./world/serverconfig/railways-server.toml is not correct. Correcting
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.strictCoupler was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.flipDistantSwitches was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.switchPlacementRange was corrected from null to its default, 64. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.creeperTrackDamage was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.handcarHungerMultiplier was corrected from null to its default, 0.009999999776482582. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.rollersClearSnow was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.unlimitedCreativeRelocation was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key semaphores was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key semaphores.simplifiedPlacement was corrected from null to its default, true. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key semaphores.flipYellowOrder was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key conductors was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key conductors.mustOwnBoundTrain was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key conductors.maxConductorVentLength was corrected from null to its default, 64. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key conductors.whistleRebindRate was corrected from null to its default, 10. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key realism was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key realism.realisticTrains was corrected from null to its default, false. 
+[12:03:43] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key realism.realisticFuelTanks was corrected from null to its default, true. 
+[12:03:49] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[12:03:49] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[12:03:49] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[12:03:50] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[12:03:50] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[12:03:51] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[12:03:52] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[12:03:52] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[12:03:52] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[12:03:53] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[12:03:53] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 1%
+[12:03:54] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[12:03:54] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[12:03:55] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 4%
+[12:03:55] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 5%
+[12:03:56] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 6%
+[12:03:56] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 7%
+[12:03:57] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 9%
+[12:03:57] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 10%
+[12:03:58] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 11%
+[12:03:58] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 12%
+[12:03:59] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 14%
+[12:04:00] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 15%
+[12:04:00] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 15%
+[12:04:00] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[12:04:01] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 17%
+[12:04:01] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[12:04:02] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 21%
+[12:04:02] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 23%
+[12:04:03] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 24%
+[12:04:03] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 26%
+[12:04:04] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 28%
+[12:04:05] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 30%
+[12:04:05] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 30%
+[12:04:05] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 31%
+[12:04:06] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 32%
+[12:04:06] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 35%
+[12:04:07] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 37%
+[12:04:07] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 39%
+[12:04:08] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 42%
+[12:04:08] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 44%
+[12:04:09] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 46%
+[12:04:09] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 48%
+[12:04:10] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 50%
+[12:04:10] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 52%
+[12:04:11] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 55%
+[12:04:11] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 56%
+[12:04:12] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 58%
+[12:04:12] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 61%
+[12:04:13] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 62%
+[12:04:13] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 64%
+[12:04:14] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 67%
+[12:04:14] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 69%
+[12:04:15] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 71%
+[12:04:15] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 73%
+[12:04:16] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 76%
+[12:04:16] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 77%
+[12:04:17] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 81%
+[12:04:17] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 84%
+[12:04:18] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 85%
+[12:04:18] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 88%
+[12:04:19] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 89%
+[12:04:19] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 92%
+[12:04:20] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 96%
+[12:04:20] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 99%
+[12:04:20] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 31620 ms
+[12:04:20] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[12:04:20] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[12:04:21] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'trainB:1' (1 tests)...
+[12:04:21] [Server thread/INFO] [minecraft/GameTestServer]: 7 tests are now running!
+[12:04:24] [Server thread/INFO] [co.ys.co.Conductor/]: restored 1 blocks that were lost while placing the train
+[12:04:24] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3401ms or 68 ticks behind
+[12:04:25] [Server thread/INFO] [co.ys.co.Conductor/]: AUDIT ONE_LINE: 707 blocks in the file, 0 wrong, restored by the spawner: see log above
+[12:04:25] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:26] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:27] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE ONE_LINE PRELAID t=40 exists=true derailed=false graphNull=false speed=0.0
+[12:04:27] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:27] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE ONE_LINE PRELAID t=60 exists=true derailed=false graphNull=false speed=0.0
+[12:04:28] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:28] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE ONE_LINE PRELAID t=80 exists=true derailed=false graphNull=false speed=0.0
+[12:04:29] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:29] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE ONE_LINE PRELAID t=100 exists=true derailed=false graphNull=false speed=0.0
+[12:04:30] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:30] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE ONE_LINE PRELAID t=120 exists=true derailed=false graphNull=false speed=0.0
+[12:04:31] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:31] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE ONE_LINE PRELAID t=140 exists=true derailed=false graphNull=false speed=0.0
+[12:04:31] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:31] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE ONE_LINE PRELAID t=160 exists=true derailed=false graphNull=false speed=0.0
+[12:04:31] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:31] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE ONE_LINE PRELAID t=180 exists=true derailed=false graphNull=false speed=0.0
+[12:04:31] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:32] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE ONE_LINE PRELAID t=200 exists=true derailed=false graphNull=false speed=0.0
+[12:04:32] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:32] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE ONE_LINE PRELAID t=220 exists=true derailed=false graphNull=false speed=0.0
+[12:04:32] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:32] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE ONE_LINE PRELAID t=240 exists=true derailed=false graphNull=false speed=0.0
+[12:04:32] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:32] [Server thread/INFO] [co.ys.co.Conductor/]: AUDIT ONE_LINE: 0 blocks left in the world, 661 blocks on the train
+[12:04:32] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE ONE_LINE PRELAID t=260 exists=true derailed=false graphNull=false speed=0.0
+[12:04:32] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:32] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE ONE_LINE PRELAID t=280 exists=true derailed=false graphNull=false speed=0.0
+[12:04:33] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:33] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE ONE_LINE PRELAID t=300 exists=true derailed=false graphNull=false speed=0.0
+[12:04:33] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:33] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:33] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:33] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:34] [Server thread/INFO] [minecraft/GameTestServer]: [_      ]
+[12:04:34] [Server thread/INFO] [co.ys.co.Conductor/]: AUDIT ONE_LINE PRELAID: moved 40.72499895095825 blocks forward, speed 0.704999984242022
+[12:04:34] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'trainC:1' (1 tests)...
+[12:04:35] [Server thread/INFO] [co.ys.co.Conductor/]: restored 1 blocks that were lost while placing the train
+[12:04:36] [Server thread/INFO] [co.ys.co.Conductor/]: AUDIT TWO_LINE: 743 blocks in the file, 0 wrong, restored by the spawner: see log above
+[12:04:36] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:36] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:36] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE AHEAD t=40 exists=true derailed=false graphNull=false speed=0.0
+[12:04:36] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:37] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE AHEAD t=60 exists=true derailed=false graphNull=false speed=0.0
+[12:04:37] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:37] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE AHEAD t=80 exists=true derailed=false graphNull=false speed=0.0
+[12:04:37] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:37] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE AHEAD t=100 exists=true derailed=false graphNull=false speed=0.0
+[12:04:37] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:37] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE AHEAD t=120 exists=true derailed=false graphNull=false speed=0.0
+[12:04:37] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:37] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE AHEAD t=140 exists=true derailed=false graphNull=false speed=0.0
+[12:04:37] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:37] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE AHEAD t=160 exists=true derailed=false graphNull=false speed=0.0
+[12:04:38] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:38] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE AHEAD t=180 exists=true derailed=false graphNull=false speed=0.0
+[12:04:38] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:38] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE AHEAD t=200 exists=true derailed=false graphNull=false speed=0.0
+[12:04:38] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:38] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE AHEAD t=220 exists=true derailed=false graphNull=false speed=0.0
+[12:04:38] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:38] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE AHEAD t=240 exists=true derailed=false graphNull=false speed=0.0
+[12:04:38] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:38] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE AHEAD t=260 exists=true derailed=false graphNull=false speed=0.0
+[12:04:38] [Server thread/INFO] [co.ys.co.Conductor/]: AUDIT TWO_LINE: 0 blocks left in the world, 690 blocks on the train
+[12:04:38] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:39] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE AHEAD t=280 exists=true derailed=false graphNull=false speed=0.0
+[12:04:39] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:39] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE AHEAD t=300 exists=true derailed=false graphNull=false speed=0.0
+[12:04:39] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:39] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:39] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:39] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:40] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:40] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:40] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:40] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:40] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:40] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:40] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:41] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:41] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:41] [Server thread/INFO] [co.ys.co.Conductor/]: AUDIT TWO_LINE AHEAD: moved 138.5 blocks forward, speed 0.0
+[12:04:41] [Server thread/INFO] [co.ys.co.Conductor/]: AUDIT TWO_LINE: line origin BlockPos{x=10, y=-58, z=8} dir south, block there Block{create:track}[shape=zo,turn=false,waterlogged=false], feeding false, fed 0
+[12:04:41] [Server thread/INFO] [co.ys.co.Conductor/]: AUDIT TWO_LINE: 136 rails laid ahead
+[12:04:41] [Server thread/INFO] [co.ys.co.Conductor/]: AUDIT explode: 230 pieces of debris
+[12:04:41] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:41] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:41] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:41] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:41] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:41] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:41] [Server thread/INFO] [minecraft/GameTestServer]: [+_     ]
+[12:04:41] [Server thread/INFO] [co.ys.co.Conductor/]: AUDIT cleanup: 0 rails left, grass is Block{minecraft:snow}[layers=1]
+[12:04:41] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'conductor:1' (4 tests)...
+[12:04:42] [Server thread/INFO] [co.ys.co.Conductor/]: CAPS [smokestack_woodburner_brass_cap_steel, smokestack_woodburner_copper_cap_steel, smokestack_woodburner_iron_cap_steel, smokestack_woodburner_copper_cap_brass, smokestack_woodburner_iron_cap_brass, smokestack_woodburner_brass_cap_copper, smokestack_woodburner_iron_cap_copper, smokestack_long_brass_cap_steel, smokestack_long_copper_cap_steel, smokestack_long_iron_cap_steel, smokestack_long_copper_cap_brass, smokestack_long_iron_cap_brass, smokestack_long_brass_cap_copper, smokestack_long_iron_cap_copper, smokestack_coalburner_brass_cap_steel, smokestack_coalburner_copper_cap_steel, smokestack_coalburner_iron_cap_steel, smokestack_coalburner_copper_cap_brass, smokestack_coalburner_iron_cap_brass, smokestack_coalburner_brass_cap_copper, smokestack_coalburner_iron_cap_copper, smokestack_oilburner_brass_cap_steel, smokestack_oilburner_copper_cap_steel, smokestack_oilburner_iron_cap_steel, smokestack_oilburner_copper_cap_brass, smokestack_oilburner_iron_cap_brass, smokestack_oilburner_brass_cap_copper, smokestack_oilburner_iron_cap_copper, smokestack_streamlined_brass_cap_steel, smokestack_streamlined_copper_cap_steel, smokestack_streamlined_iron_cap_steel, smokestack_streamlined_copper_cap_brass, smokestack_streamlined_iron_cap_brass, smokestack_streamlined_brass_cap_copper, smokestack_streamlined_iron_cap_copper, white_incomplete_conductor_cap, white_conductor_cap, orange_incomplete_conductor_cap, orange_conductor_cap, magenta_incomplete_conductor_cap, magenta_conductor_cap, light_blue_incomplete_conductor_cap, light_blue_conductor_cap, yellow_incomplete_conductor_cap, yellow_conductor_cap, lime_incomplete_conductor_cap, lime_conductor_cap, pink_incomplete_conductor_cap, pink_conductor_cap, gray_incomplete_conductor_cap, gray_conductor_cap, light_gray_incomplete_conductor_cap, light_gray_conductor_cap, cyan_incomplete_conductor_cap, cyan_conductor_cap, purple_incomplete_conductor_cap, purple_conductor_cap, blue_incomplete_conductor_cap, blue_conductor_cap, brown_incomplete_conductor_cap, brown_conductor_cap, green_incomplete_conductor_cap, green_conductor_cap, red_incomplete_conductor_cap, red_conductor_cap, black_incomplete_conductor_cap, black_conductor_cap]
+[12:04:42] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'trainA:1' (1 tests)...
+[12:04:43] [Server thread/INFO] [co.ys.co.Conductor/]: restored 1 blocks that were lost while placing the train
+[12:04:43] [Server thread/INFO] [co.ys.co.Conductor/]: AUDIT TWO_LINE: 743 blocks in the file, 0 wrong, restored by the spawner: see log above
+[12:04:43] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:43] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:43] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE PRELAID t=40 exists=true derailed=false graphNull=false speed=0.0
+[12:04:43] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:43] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE PRELAID t=60 exists=true derailed=false graphNull=false speed=0.0
+[12:04:43] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:43] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE PRELAID t=80 exists=true derailed=false graphNull=false speed=0.0
+[12:04:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:44] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE PRELAID t=100 exists=true derailed=false graphNull=false speed=0.0
+[12:04:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:44] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE PRELAID t=120 exists=true derailed=false graphNull=false speed=0.0
+[12:04:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:44] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE PRELAID t=140 exists=true derailed=false graphNull=false speed=0.0
+[12:04:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:44] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE PRELAID t=160 exists=true derailed=false graphNull=false speed=0.0
+[12:04:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:44] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE PRELAID t=180 exists=true derailed=false graphNull=false speed=0.0
+[12:04:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:44] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE PRELAID t=200 exists=true derailed=false graphNull=false speed=0.0
+[12:04:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:45] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE PRELAID t=220 exists=true derailed=false graphNull=false speed=0.0
+[12:04:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:45] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE PRELAID t=240 exists=true derailed=false graphNull=false speed=0.0
+[12:04:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:45] [Server thread/INFO] [co.ys.co.Conductor/]: AUDIT TWO_LINE: 0 blocks left in the world, 690 blocks on the train
+[12:04:45] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE PRELAID t=260 exists=true derailed=false graphNull=false speed=0.0
+[12:04:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:45] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE PRELAID t=280 exists=true derailed=false graphNull=false speed=0.0
+[12:04:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:45] [Server thread/INFO] [co.ys.co.Conductor/]: TRAINSTATE TWO_LINE PRELAID t=300 exists=true derailed=false graphNull=false speed=0.0
+[12:04:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++_]
+[12:04:46] [Server thread/INFO] [co.ys.co.Conductor/]: AUDIT TWO_LINE PRELAID: moved 40.72499942779541 blocks forward, speed 0.704999984242022
+[12:04:46] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++]
+[12:04:46] [Server thread/INFO] [minecraft/GameTestServer]: ========= 7 GAME TESTS COMPLETE ======================
+[12:04:46] [Server thread/INFO] [minecraft/GameTestServer]: All 7 required tests passed :)
+[12:04:46] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[12:04:46] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[12:04:46] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[12:04:46] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[12:04:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[12:04:48] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[12:04:48] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[12:04:48] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[12:04:48] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[12:04:48] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[12:04:48] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[12:04:52] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797595379082.json
+
+BUILD SUCCESSFUL in 1m 58s
+8 actionable tasks: 5 executed, 3 up-to-date
