@@ -59,6 +59,22 @@ public class Screenshots {
 		});
 	}
 
+	private static void report(String label) {
+		server(1, player -> {
+			var train = com.ysh061109.conductor.rail.Boarding.ownTrain(player);
+			var villagers = player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, player.getBoundingBox().inflate(200));
+			String where = "none";
+			if (train != null)
+				for (var c : train.carriages)
+					if (c.anyAvailableEntity() != null)
+						where = c.anyAvailableEntity().position().toString();
+			com.ysh061109.conductor.Conductor.LOGGER.info("CHASESTATE {} player={} riding={} train={} speed={} villagers={} feeding={} laid={}", label,
+				player.position(), player.isPassenger(), where, train == null ? -1 : train.speed,
+				villagers.stream().map(v -> v.position() + (v.isAlive() ? " alive hp=" + v.getHealth() : " DEAD")).toList(),
+				com.ysh061109.conductor.rail.RailFeeder.isFeeding(player.getUUID()), com.ysh061109.conductor.rail.RailFeeder.laid(player.getUUID()));
+		});
+	}
+
 	private static void script() {
 		step(0, () -> {
 			com.ysh061109.conductor.Config.AUTO_RUN.set(true); // 촬영에는 키를 누를 수 없으니 자동으로 달리게 합니다
@@ -86,10 +102,14 @@ public class Screenshots {
 		step(2, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		shot(40, "building");
 		shot(60, "rails");
+		report("start");
 		shot(120, "riding");
+		report("riding");
 		shot(60, "chase_a");
+		report("chase_a");
 		shot(40, "chase_b");
 		shot(40, "chase_c");
+		report("chase_c");
 		shot(60, "riding2");
 		server(2, player -> {
 			var train = com.ysh061109.conductor.rail.Boarding.ownTrain(player);
