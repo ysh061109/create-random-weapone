@@ -26,7 +26,7 @@ public class FoamParticle extends TextureSheetParticle {
 		this.hasPhysics = true;
 		if (kind == Kind.STREAM) {
 			this.lifetime = 14 + random.nextInt(9);
-			this.startSize = this.endSize = 0.075f + random.nextFloat() * 0.05f;
+			this.startSize = this.endSize = 0.11f + random.nextFloat() * 0.06f;
 			this.gravity = 0.8f;
 			this.friction = 0.93f;
 			this.spin = 0;

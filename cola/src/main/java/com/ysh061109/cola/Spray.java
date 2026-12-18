@@ -124,7 +124,7 @@ public final class Spray {
 		// 뚜껑이 팡 하고 날아갑니다
 		Fx.fly(level, new ItemStack(Registrations.COLA_CAP.get()), mouth,
 			look.scale(0.3).add(0, 0.32, 0), 18, 0.045, 0.5f, 28f);
-		Network.near(level, mouth.x, mouth.y, mouth.z, new Network.Column(mouth.x, mouth.y, mouth.z, 0.25f, true));
+		Network.near(level, mouth.x, mouth.y, mouth.z, new Network.Column(mouth.x, mouth.y, mouth.z, 0.06f, true));
 		return true;
 	}
 

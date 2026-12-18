@@ -42,19 +42,19 @@ public final class ClientFx {
 		Vec3 dir = new Vec3(p.dx(), p.dy(), p.dz());
 		double power = Math.max(0.1, p.power());
 		double speed = 0.55 + power * 0.45;
-		for (int i = 0; i < 12; i++) { // 곧은 콜라 물줄기 (가장 빠르고 가장 곧다)
+		for (int i = 0; i < 20; i++) { // 곧은 콜라 물줄기 (가장 빠르고 가장 곧다)
 			double along = r.nextDouble() * speed;
 			shoot(level, Registrations.STREAM.get(), p.x() + dir.x * along, p.y() + dir.y * along, p.z() + dir.z * along,
-				dir, speed * (1.0 + r.nextDouble() * 0.25), 0.008, r);
+				dir, speed * (1.0 + r.nextDouble() * 0.25), 0.005, r);
 		}
-		for (int i = 0; i < 9; i++) { // 줄기를 감싸는 크림색 거품
+		for (int i = 0; i < 4; i++) { // 줄기를 감싸는 크림색 거품
 			double along = r.nextDouble() * speed * 0.6;
 			shoot(level, Registrations.FOAM.get(), p.x() + dir.x * along, p.y() + dir.y * along, p.z() + dir.z * along,
 				dir, speed * (0.7 + r.nextDouble() * 0.4), 0.03, r);
 		}
 		for (int i = 0; i < 10; i++) // 하얗게 퍼지는 탄산 안개
-			shoot(level, Registrations.MIST.get(), p.x(), p.y(), p.z(), dir, speed * (0.4 + r.nextDouble() * 0.9), 0.12, r);
-		for (int i = 0; i < 2; i++) // 옆으로 튀는 방울
+			shoot(level, Registrations.MIST.get(), p.x(), p.y(), p.z(), dir, speed * (0.4 + r.nextDouble() * 0.9), 0.07, r);
+		for (int i = 0; i < 1; i++) // 옆으로 튀는 방울
 			shoot(level, Registrations.DROP.get(), p.x(), p.y(), p.z(), dir, speed * (0.5 + r.nextDouble() * 0.5), 0.35, r);
 	}
 
