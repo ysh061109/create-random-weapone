@@ -118,6 +118,7 @@ public final class Spray {
 		ServerLevel level = player.serverLevel();
 		Vec3 look = player.getLookAngle();
 		Vec3 mouth = player.getEyePosition().add(look.scale(0.9)).add(0, -0.25, 0);
+		ColaMod.LOGGER.info("SPRAY look={} pitch={} yaw={}", look, player.getXRot(), player.getYRot());
 		level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 1.2f, 1.5f);
 		level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 0.9f, 1.9f); // 푸슉
 		// 뚜껑이 팡 하고 날아갑니다
