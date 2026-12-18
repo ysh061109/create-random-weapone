@@ -79,12 +79,12 @@ public class Screenshots {
 		});
 		shot(30, "hold");
 		// 흔들기: 게이지가 차는 모습
-		server(1, player -> Spray.addShake(player, 60));
+		server(1, player -> { player.startUsingItem(InteractionHand.MAIN_HAND); Spray.addShake(player, 60); });
 		shot(8, "shake_a");
 		server(1, player -> { for (int i = 0; i < 12; i++) Spray.addShake(player, 60); });
 		shot(8, "shake_b");
 		// 놓기: 뚜껑이 날아가고 거품이 뿜어진다
-		server(1, player -> Spray.release(player, player.getMainHandItem()));
+		server(1, player -> { player.stopUsingItem(); Spray.release(player, player.getMainHandItem()); });
 		step(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		shot(6, "cap_flies");
 		step(6, () -> {});
@@ -98,10 +98,12 @@ public class Screenshots {
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registrations.COLA.get()));
 			player.setXRot(-5);
 		});
+		step(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
 		shot(4, "candy_a");
 		server(1, player -> player.startUsingItem(InteractionHand.OFF_HAND));
 		shot(10, "candy_b");
 		shot(10, "candy_c");
+		step(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		server(8, player -> {
 			player.stopUsingItem();
 			player.setXRot(24);
