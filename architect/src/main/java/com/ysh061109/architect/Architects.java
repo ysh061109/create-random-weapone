@@ -593,6 +593,29 @@ public final class Architects {
 			cleanup(job);
 	}
 
+	/** 죽거나 다른 차원으로 가거나 다시 태어나면 머리 위 청사진과 홀로그램을 모두 접습니다. */
+	private static void closeAll(Player player) {
+		cancel(player);
+		Showcases.send(player, ShowcasePacket.CLOSED, "", -1);
+		Holograms.off(player);
+	}
+
+	@SubscribeEvent
+	public static void onDeath(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
+		if (event.getEntity() instanceof Player player)
+			closeAll(player);
+	}
+
+	@SubscribeEvent
+	public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+		closeAll(event.getEntity());
+	}
+
+	@SubscribeEvent
+	public static void onDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+		closeAll(event.getEntity());
+	}
+
 	@SubscribeEvent
 	public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
 		cancel(event.getEntity());

@@ -97,9 +97,21 @@ public final class ShowcaseClient {
 		if (level == null)
 			SHOWS.clear();
 		else
-			for (var entry : SHOWS.entrySet())
-				if (level.getEntity(entry.getKey()) instanceof LivingEntity living)
-					entry.getValue().step(living, age);
+			for (var entry : SHOWS.entrySet()) {
+				Show show = entry.getValue();
+				var entity = level.getEntity(entry.getKey());
+				if (entity instanceof LivingEntity living)
+					show.step(living, age);
+				if (show.closedAt >= 0)
+					continue;
+				// 주인이 죽었거나, 사라졌거나, 다른 곳으로 가버렸는데 닫힘 신호를 못 받았을 때도 청사진을 접습니다
+				boolean gone = entity == null ? age - show.openedAt > 20 : entity.isRemoved() || !entity.isAlive();
+				var mc = Minecraft.getInstance();
+				boolean pickerClosed = mc.player != null && entry.getKey() == mc.player.getId() && show.phase == ShowcasePacket.PREVIEW
+					&& !(mc.screen instanceof BlueprintScreen) && age - show.openedAt > 10;
+				if (gone || pickerClosed)
+					show.closedAt = age;
+			}
 		SHOWS.values().removeIf(s -> s.closedAt >= 0 && age - s.closedAt > CLOSE_TICKS);
 	}
 }
