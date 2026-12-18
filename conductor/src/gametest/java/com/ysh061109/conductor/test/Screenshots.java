@@ -59,6 +59,12 @@ public class Screenshots {
 		});
 	}
 
+	@SubscribeEvent
+	public static void onVillagerDeath(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
+		if (event.getEntity() instanceof net.minecraft.world.entity.npc.Villager v)
+			com.ysh061109.conductor.Conductor.LOGGER.info("CHASESTATE villager died at {} by {}", v.position(), event.getSource().getLocalizedDeathMessage(v).getString());
+	}
+
 	private static void report(String label) {
 		server(1, player -> {
 			var train = com.ysh061109.conductor.rail.Boarding.ownTrain(player);
@@ -91,7 +97,8 @@ public class Screenshots {
 			villager.setPos(player.getX(), player.getY(), player.getZ() + 55);
 			villager.setNoAi(true);
 			villager.setPersistenceRequired();
-			player.serverLevel().addFreshEntity(villager);
+			boolean added = player.serverLevel().addFreshEntity(villager);
+			com.ysh061109.conductor.Conductor.LOGGER.info("CHASESTATE villager added={} at {} player={}", added, villager.position(), player.position());
 			var cap = com.ysh061109.conductor.RedCap.find();
 			if (cap != null)
 				player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(cap));
@@ -100,8 +107,10 @@ public class Screenshots {
 		shot(30, "hat");
 		server(5, player -> TrainSpawner.start(player, com.ysh061109.conductor.rail.Chase.aim(player, player.getDirection()), com.ysh061109.conductor.rail.TrainType.valueOf(System.getProperty("conductor.train", "TWO_LINE"))));
 		step(2, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		report("built");
 		shot(40, "building");
 		shot(60, "rails");
+		report("rails");
 		report("start");
 		shot(120, "riding");
 		report("riding");
