@@ -58,7 +58,14 @@ public final class RailLayer {
 	public static void start(ServerPlayer player, BlockPos start, Direction dir, TrainType type, Runnable done) {
 		ServerLevel level = player.serverLevel();
 		Block track = track(type);
-		List<BlockPos> tiles = plan(level, start, dir, Config.RAIL_LENGTH.get(), track);
+		int length = Config.RAIL_LENGTH.get();
+		var target = Config.CHASE.get() ? Chase.nearest(player) : null;
+		if (target != null) {
+			// 쫓는 중이면 상대가 있는 자리를 지나서까지 깝니다
+			int toTarget = (target.blockPosition().getX() - start.getX()) * dir.getStepX() + (target.blockPosition().getZ() - start.getZ()) * dir.getStepZ() + 8;
+			length = Math.min(512, Math.max(length, toTarget));
+		}
+		List<BlockPos> tiles = plan(level, start, dir, length, track);
 		startTiles(player, level, tiles, dir, track, done);
 	}
 
