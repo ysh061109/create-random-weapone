@@ -88,6 +88,26 @@ public class Screenshots {
 		step(1, () -> Minecraft.getInstance().options.keyUse.setDown(false));
 		server(1, player -> { player.stopUsingItem(); Spray.release(player, player.getMainHandItem()); });
 		shot(4, "spray_fp");
+		// 옆에서 본 모습: 안 보이는 받침대에 카메라를 옮겨 분사 줄기를 옆에서 찍는다
+		server(1, player -> {
+			var stand = new net.minecraft.world.entity.decoration.ArmorStand(player.serverLevel(), player.getX() + 5, player.getY(), player.getZ() + 3.5);
+			stand.setInvisible(true);
+			stand.setNoGravity(true);
+			stand.setYRot(128f);
+			stand.setYHeadRot(128f);
+			stand.setYBodyRot(128f);
+			player.serverLevel().addFreshEntity(stand);
+		});
+		step(3, () -> {
+			Minecraft mc = Minecraft.getInstance();
+			for (var e : mc.level.entitiesForRendering())
+				if (e instanceof net.minecraft.world.entity.decoration.ArmorStand)
+					mc.setCameraEntity(e);
+		});
+		shot(3, "side_a");
+		shot(6, "side_b");
+		shot(10, "side_c");
+		step(1, () -> Minecraft.getInstance().setCameraEntity(Minecraft.getInstance().player));
 		step(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		shot(6, "cap_flies");
 		step(6, () -> {});
