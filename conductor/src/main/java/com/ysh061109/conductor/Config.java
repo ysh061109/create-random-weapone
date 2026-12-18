@@ -28,7 +28,7 @@ public final class Config {
 			.defineInRange("lifetimeSeconds", 40, 0, 3600);
 		AUTO_RUN = builder.comment("true면 탑승하자마자 자동으로 달립니다. false면 Create 조종 화면에서 앞으로 키(W)를 눌러 달립니다.")
 			.define("autoRun", false);
-		CHASE = builder.comment("true면 가까운 다른 플레이어를 향해 레일이 깔립니다. 그 사람이 있는 곳까지 쫘라락 깔리며 기차가 쫓아갑니다.")
+		CHASE = builder.comment("true면 가까운 다른 플레이어나 주민을 향해 레일이 깔립니다. 그 사람이 있는 곳까지 쫘라락 깔리며 기차가 쫓아갑니다.")
 			.define("chase", true);
 		SPEC = builder.build();
 	}

@@ -69,20 +69,28 @@ public class Screenshots {
 		server(40, player -> {
 			player.serverLevel().setDayTime(6000);
 			player.setInvulnerable(true);
-			player.setYRot(0);
+			player.setYRot(90); // 서쪽을 보고 있어도 남쪽에 있는 주민을 향해 레일이 깔려야 합니다
 			player.setXRot(0);
+			var villager = new net.minecraft.world.entity.npc.Villager(net.minecraft.world.entity.EntityType.VILLAGER, player.serverLevel());
+			villager.setPos(player.getX(), player.getY(), player.getZ() + 55);
+			villager.setNoAi(true);
+			villager.setPersistenceRequired();
+			player.serverLevel().addFreshEntity(villager);
 			var cap = com.ysh061109.conductor.RedCap.find();
 			if (cap != null)
 				player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(cap));
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registrations.controls()));
 		});
 		shot(30, "hat");
-		server(5, player -> TrainSpawner.start(player, player.getDirection(), com.ysh061109.conductor.rail.TrainType.valueOf(System.getProperty("conductor.train", "TWO_LINE"))));
+		server(5, player -> TrainSpawner.start(player, com.ysh061109.conductor.rail.Chase.aim(player, player.getDirection()), com.ysh061109.conductor.rail.TrainType.valueOf(System.getProperty("conductor.train", "TWO_LINE"))));
 		step(2, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		shot(40, "building");
 		shot(60, "rails");
 		shot(120, "riding");
-		shot(120, "riding2");
+		shot(60, "chase_a");
+		shot(40, "chase_b");
+		shot(40, "chase_c");
+		shot(60, "riding2");
 		server(2, player -> {
 			var train = com.ysh061109.conductor.rail.Boarding.ownTrain(player);
 			if (train != null)
@@ -92,6 +100,8 @@ public class Screenshots {
 		shot(6, "boom_b");
 		shot(8, "boom_c");
 		shot(14, "boom_d");
+		shot(70, "clean_a");
+		shot(90, "clean_b");
 		step(200, () -> Minecraft.getInstance().stop());
 	}
 

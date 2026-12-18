@@ -51,10 +51,10 @@ jobs:
             for try in 1 2 3; do
               rm -rf conductor/run/screenshots conductor/run/saves
               timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -p conductor runShots -Ptrain=$T 2>&1 | tee out/client_$T.log
-              [ -f conductor/run/screenshots/boom_d.png ] && break
+              [ -f conductor/run/screenshots/clean_b.png ] && break
             done
             ffmpeg -y -loglevel error -framerate 20 -i conductor/run/screenshots/frame_%05d.png -c:v libx264 -pix_fmt yuv420p -crf 23 out/video/conductor_$T.mp4 || true
-            for N in hat building rails riding riding2 boom_a boom_b boom_c boom_d; do cp conductor/run/screenshots/$N.png out/shots/${T}_$N.png 2>/dev/null || true; done
+            for N in hat building rails riding riding2 boom_a boom_b boom_c boom_d chase_a chase_b chase_c clean_a clean_b; do cp conductor/run/screenshots/$N.png out/shots/${T}_$N.png 2>/dev/null || true; done
           done
 
       - name: Publish results

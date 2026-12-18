@@ -50,6 +50,26 @@ public class RailTests {
 	}
 
 	@GameTest(template = "empty", batch = "conductor")
+	public static void railsAimAtAFarVillager(GameTestHelper helper) {
+		var level = helper.getLevel();
+		ServerPlayer owner = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "chaser"));
+		BlockPos feet = helper.absolutePos(new BlockPos(3, 2, 1));
+		owner.setPos(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+		var villager = new net.minecraft.world.entity.npc.Villager(net.minecraft.world.entity.EntityType.VILLAGER, level);
+		villager.setPos(feet.getX() + 0.5, feet.getY(), feet.getZ() + 70.5);
+		villager.setNoAi(true);
+		level.addFreshEntity(villager);
+		var found = com.ysh061109.conductor.rail.Chase.nearest(owner);
+		if (found != villager)
+			helper.fail("the far villager was not found: " + found);
+		var dir = com.ysh061109.conductor.rail.Chase.aim(owner, Direction.WEST);
+		if (dir != Direction.SOUTH)
+			helper.fail("aimed " + dir + " instead of south at the villager");
+		villager.discard();
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty", batch = "conductor")
 	public static void theRedCapIsFound(GameTestHelper helper) {
 		var names = new java.util.ArrayList<String>();
 		for (var e : net.minecraftforge.registries.ForgeRegistries.ITEMS.getEntries())

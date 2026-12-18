@@ -55,7 +55,7 @@ public final class RailFeeder {
 	public static void start(ServerPlayer player, BlockPos origin, Direction dir, TrainType type) {
 		Feed feed = new Feed(player, origin, dir, RailLayer.track(type));
 		if (Config.CHASE.get()) {
-			ServerPlayer target = Chase.nearest(player);
+			net.minecraft.world.entity.LivingEntity target = Chase.nearest(player);
 			if (target != null)
 				feed.target = target.getUUID();
 		}
@@ -117,7 +117,7 @@ public final class RailFeeder {
 			}
 			int limit = Math.min(MAX_LENGTH, frontIndex(feed) + Config.LOOKAHEAD.get());
 			int budget = Math.max(4, Config.TRACKS_PER_TICK.get());
-			ServerPlayer target = Chase.find(feed.player, feed.target);
+			net.minecraft.world.entity.LivingEntity target = Chase.find(feed.player, feed.target);
 			if (target != null && target.isAlive() && target.level() == feed.level) {
 				// 쫓는 중: 상대가 있는 자리를 지나서까지 레일을 먼저 쫘라락 깔아 둡니다
 				int toTarget = along(target.blockPosition(), feed.dir) - along(feed.origin, feed.dir) + 8;
