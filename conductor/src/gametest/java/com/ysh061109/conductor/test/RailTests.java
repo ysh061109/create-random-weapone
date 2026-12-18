@@ -108,9 +108,9 @@ public class RailTests {
 					level.setBlock(feet.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2 | 16);
 		ServerPlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "conductor-test"));
 		player.setPos(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
-		// 레일이 지나갈 자리에 풀을 심어 둡니다. 레일이 사라지면 이 풀이 되돌아와야 합니다
+		// 레일이 지나갈 자리에 눈 한 겹을 놓아 둡니다. 레일이 사라지면 이 눈이 되돌아와야 합니다
 		BlockPos grassAt = feet.offset(0, 0, 30);
-		level.setBlock(grassAt, Blocks.GRASS.defaultBlockState(), 2 | 16);
+		level.setBlock(grassAt, Blocks.SNOW.defaultBlockState(), 2 | 16);
 		if (!TrainSpawner.start(player, Direction.SOUTH, type))
 			helper.fail("the train could not be started (structure missing?)");
 		// 게임테스트 틱 표는 콜백 안에서 고치면 깨지므로, 예약은 전부 처음에 해 둡니다
@@ -257,7 +257,7 @@ public class RailTests {
 				Conductor.LOGGER.info("AUDIT cleanup: {} rails left, grass is {}", tracks, level.getBlockState(grassAt));
 				if (tracks > 0)
 					helper.fail(tracks + " rails were left behind");
-				if (!level.getBlockState(grassAt).is(Blocks.GRASS))
+				if (!level.getBlockState(grassAt).is(Blocks.SNOW))
 					helper.fail("the grass was not given back: " + level.getBlockState(grassAt));
 				helper.succeed();
 			});
