@@ -320,4 +320,32 @@ public class PuzzleTests {
 		}
 		helper.succeed();
 	}
+
+	@GameTest(template = "empty", batch = "solids")
+	public static void partsStopArrowsAndPushMobs(GameTestHelper helper) {
+		Player player = engineer(helper);
+		Puzzles.resetCooldown(player);
+		check(helper, Puzzles.start(player, PuzzleType.values()[0], Size.MEDIUM), "did not start");
+		var boxes = com.ysh061109.wrenchpuzzle.VirtualSolids.all().get(player.getUUID());
+		check(helper, boxes != null && !boxes.isEmpty(), "no solids");
+		var box = boxes.get(0);
+		var level = helper.getLevel();
+		double cy = box.getCenter().y;
+		// a fast arrow that went right through the box in one tick
+		var arrow = new net.minecraft.world.entity.projectile.Arrow(net.minecraft.world.entity.EntityType.ARROW, level);
+		arrow.setPos(box.maxX + 3, cy, box.getCenter().z);
+		arrow.xo = box.minX - 3;
+		arrow.yo = cy;
+		arrow.zo = box.getCenter().z;
+		level.addFreshEntity(arrow);
+		// a pig standing inside
+		var pig = new net.minecraft.world.entity.animal.Pig(net.minecraft.world.entity.EntityType.PIG, level);
+		pig.setPos(box.getCenter().x, box.minY, box.getCenter().z);
+		level.addFreshEntity(pig);
+		int blocked = com.ysh061109.wrenchpuzzle.VirtualSolids.blockEntities(level.getServer());
+		check(helper, arrow.isRemoved(), "the arrow flew through a part");
+		check(helper, !box.intersects(pig.getBoundingBox().deflate(0.01)) || pig.getY() >= box.maxY - 0.01, "the pig is still inside a part");
+		com.ysh061109.wrenchpuzzle.Puzzles.fail(player);
+		helper.succeed();
+	}
 }

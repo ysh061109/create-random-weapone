@@ -108,6 +108,9 @@ public class RailTests {
 					level.setBlock(feet.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2 | 16);
 		ServerPlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "conductor-test"));
 		player.setPos(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+		// 레일이 지나갈 자리에 풀을 심어 둡니다. 레일이 사라지면 이 풀이 되돌아와야 합니다
+		BlockPos grassAt = feet.offset(0, 0, 30);
+		level.setBlock(grassAt, Blocks.GRASS.defaultBlockState(), 2 | 16);
 		if (!TrainSpawner.start(player, Direction.SOUTH, type))
 			helper.fail("the train could not be started (structure missing?)");
 		// 게임테스트 틱 표는 콜백 안에서 고치면 깨지므로, 예약은 전부 처음에 해 둡니다
@@ -243,6 +246,19 @@ public class RailTests {
 					helper.fail("the train is still there after it exploded");
 				if (debris[0] < 20)
 					helper.fail("too few pieces flew off: " + debris[0]);
+			});
+			// 레일이 되돌려진 뒤: 풀은 제자리에, 길에는 레일이 하나도 남지 않아야 합니다
+			helper.runAfterDelay(300 + driveTicks + 140, () -> {
+				int tracks = 0;
+				for (int z = 0; z <= 140; z++)
+					for (int y = -1; y <= 8; y++)
+						if (level.getBlockState(feet.offset(0, y, z)).getBlock() instanceof com.simibubi.create.content.trains.track.TrackBlock)
+							tracks++;
+				Conductor.LOGGER.info("AUDIT cleanup: {} rails left, grass is {}", tracks, level.getBlockState(grassAt));
+				if (tracks > 0)
+					helper.fail(tracks + " rails were left behind");
+				if (!level.getBlockState(grassAt).is(Blocks.GRASS))
+					helper.fail("the grass was not given back: " + level.getBlockState(grassAt));
 				helper.succeed();
 			});
 		}
@@ -258,7 +274,7 @@ public class RailTests {
 		build(helper, TrainType.ONE_LINE, com.ysh061109.conductor.Config.RailMode.PRELAID);
 	}
 
-	@GameTest(template = "empty", batch = "trainC", timeoutTicks = 700)
+	@GameTest(template = "empty", batch = "trainC", timeoutTicks = 900)
 	public static void railsFollowTheRunningTrain(GameTestHelper helper) {
 		build(helper, TrainType.TWO_LINE, com.ysh061109.conductor.Config.RailMode.AHEAD);
 	}

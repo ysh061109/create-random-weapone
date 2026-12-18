@@ -100,8 +100,15 @@ public final class RailLayer {
 
 	/** 레일 한 칸을 깔고 소리를 냅니다. 이미 있으면 그대로 둡니다. */
 	public static void place(ServerLevel level, BlockPos pos, Block track, TrackShape shape) {
+		place(level, pos, track, shape, null);
+	}
+
+	/** owner가 있으면 바꾸기 전 블록을 기억해 두어, 나중에 땅을 되돌릴 수 있게 합니다. */
+	public static void place(ServerLevel level, BlockPos pos, Block track, TrackShape shape, UUID owner) {
 		if (level.getBlockState(pos).is(track))
 			return;
+		if (owner != null)
+			Terrain.record(owner, level, pos);
 		level.setBlock(pos, track.defaultBlockState().setValue(TrackBlock.SHAPE, shape), 3);
 		level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.7F, 0.9F + level.random.nextFloat() * 0.4F);
 	}
@@ -126,7 +133,7 @@ public final class RailLayer {
 			Block track = job.track;
 			for (int placed = 0; placed < Config.TRACKS_PER_TICK.get() && job.next.hasNext(); placed++) {
 				BlockPos pos = job.next.next();
-				place(job.level, pos, track, job.shape);
+				place(job.level, pos, track, job.shape, job.player.getUUID());
 			}
 			if (!job.next.hasNext()) {
 				jobs.remove();

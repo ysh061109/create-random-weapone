@@ -38,6 +38,12 @@ public final class YaclScreen {
 				.binding(false, Config.AUTO_RUN::get, Config.AUTO_RUN::set)
 				.controller(TickBoxControllerBuilder::create)
 				.build())
+			.option(Option.<Boolean>createBuilder()
+				.name(text("chase"))
+				.description(OptionDescription.of(text("chase.desc")))
+				.binding(true, Config.CHASE::get, Config.CHASE::set)
+				.controller(TickBoxControllerBuilder::create)
+				.build())
 			.option(slider("lifetime", 40, 0, 600, "%s초", Config.LIFETIME_SECONDS::get, Config.LIFETIME_SECONDS::set))
 			.build();
 		return YetAnotherConfigLib.createBuilder()

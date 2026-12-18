@@ -28,5 +28,6 @@ public class Conductor {
 		MinecraftForge.EVENT_BUS.addListener(com.ysh061109.conductor.rail.RailFeeder::tick);
 		MinecraftForge.EVENT_BUS.addListener(com.ysh061109.conductor.rail.Boarding::tick);
 		MinecraftForge.EVENT_BUS.addListener(com.ysh061109.conductor.rail.Demolition::tick);
+		MinecraftForge.EVENT_BUS.addListener(com.ysh061109.conductor.rail.Terrain::tick);
 	}
 }

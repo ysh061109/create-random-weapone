@@ -39,6 +39,7 @@ public final class RailFeeder {
 		final TrackShape shape;
 		int next;
 		boolean boarded;
+		UUID target;
 
 		Feed(ServerPlayer player, BlockPos origin, Direction dir, Block track) {
 			this.player = player;
@@ -52,7 +53,13 @@ public final class RailFeeder {
 
 	/** origin(첫 레일 자리)부터 dir 방향으로 계속 깔기 시작합니다. */
 	public static void start(ServerPlayer player, BlockPos origin, Direction dir, TrainType type) {
-		FEEDS.put(player.getUUID(), new Feed(player, origin, dir, RailLayer.track(type)));
+		Feed feed = new Feed(player, origin, dir, RailLayer.track(type));
+		if (Config.CHASE.get()) {
+			ServerPlayer target = Chase.nearest(player);
+			if (target != null)
+				feed.target = target.getUUID();
+		}
+		FEEDS.put(player.getUUID(), feed);
 		player.displayClientMessage(Component.translatable("conductor.feeding"), true);
 	}
 
@@ -110,6 +117,13 @@ public final class RailFeeder {
 			}
 			int limit = Math.min(MAX_LENGTH, frontIndex(feed) + Config.LOOKAHEAD.get());
 			int budget = Math.max(4, Config.TRACKS_PER_TICK.get());
+			ServerPlayer target = Chase.find(feed.player, feed.target);
+			if (target != null && target.isAlive() && target.level() == feed.level) {
+				// 쫓는 중: 상대가 있는 자리를 지나서까지 레일을 먼저 쫘라락 깔아 둡니다
+				int toTarget = along(target.blockPosition(), feed.dir) - along(feed.origin, feed.dir) + 8;
+				limit = Math.min(MAX_LENGTH, Math.max(limit, toTarget));
+				budget *= 2;
+			}
 			for (int steps = 0; steps < MAX_STEPS_PER_TICK && budget > 0 && feed.next < limit; steps++) {
 				BlockPos pos = feed.origin.relative(feed.dir, feed.next);
 				if (!feed.level.isLoaded(pos))
@@ -121,7 +135,7 @@ public final class RailFeeder {
 				}
 				if (!feed.level.getBlockState(pos).is(feed.track))
 					budget--;
-				RailLayer.place(feed.level, pos, feed.track, feed.shape);
+				RailLayer.place(feed.level, pos, feed.track, feed.shape, feed.player.getUUID());
 				feed.next++;
 			}
 		}

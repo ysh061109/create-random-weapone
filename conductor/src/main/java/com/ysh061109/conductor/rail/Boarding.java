@@ -128,7 +128,6 @@ public final class Boarding {
 		Train train = ownTrain(player);
 		Driver.remove(player.getUUID());
 		RailFeeder.stop(player.getUUID());
-		Demolition.disarm(player.getUUID());
 		if (train != null)
 			train.targetSpeed = 0.0;
 		player.stopRiding();

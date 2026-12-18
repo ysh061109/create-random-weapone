@@ -98,7 +98,7 @@ public final class ControllerItem {
 			}
 			RailLayer.start(serverPlayer, player.blockPosition().relative(player.getDirection()), player.getDirection(), own,
 				() -> Boarding.boardOwnTrain(serverPlayer));
-		} else if (!TrainSpawner.start(serverPlayer, player.getDirection(), selected(stack))) {
+		} else if (!TrainSpawner.start(serverPlayer, com.ysh061109.conductor.rail.Chase.aim(serverPlayer, player.getDirection()), selected(stack))) {
 			serverPlayer.displayClientMessage(Component.translatable("conductor.no_structure"), true);
 			return InteractionResultHolder.fail(player.getItemInHand(hand));
 		}

@@ -84,8 +84,10 @@ public final class TrainSpawner {
 	 * 열차가 서는 자리를 비웁니다. 땅이나 나무가 열차 안에 섞여 들어가 객차와 함께 움직이거나 열차 사이에 남는 일이 없게 합니다.
 	 * 레일 높이의 줄도 비웁니다(지면은 그 한 칸 아래입니다).
 	 */
-	private static void clearFootprint(ServerLevel level, BlockPos origin, Rotation rot, TrainType type) {
+	private static void clearFootprint(UUID owner, ServerLevel level, BlockPos origin, Rotation rot, TrainType type) {
 		BlockPos other = origin.offset(rotate(type.size.offset(-1, -1, -1), rot));
+		for (BlockPos p : BlockPos.betweenClosed(origin, other))
+			Terrain.record(owner, level, p);
 		for (BlockPos p : BlockPos.betweenClosed(origin, other))
 			if (!level.getBlockState(p).isAir())
 				level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
@@ -167,7 +169,8 @@ public final class TrainSpawner {
 		int ahead = 3;
 		BlockPos track = player.blockPosition().relative(dir, 4);
 		BlockPos origin = track.subtract(rotate(type.stationTrack, rot));
-		clearFootprint(level, origin, rot, type);
+		Terrain.record(player.getUUID(), level, track.relative(dir, 3).relative(dir.getClockWise(), 2));
+		clearFootprint(player.getUUID(), level, origin, rot, type);
 		loaded.template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setRotation(rot).setIgnoreEntities(true),
 			level.random, 2);
 		restoreMissing(level, origin, rot, loaded.pieces);

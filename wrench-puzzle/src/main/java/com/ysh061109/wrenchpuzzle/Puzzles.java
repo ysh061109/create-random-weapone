@@ -452,6 +452,7 @@ public final class Puzzles {
 		if (event.phase == TickEvent.Phase.END) {
 			Flight.tickAll();
 			tickAllPending();
+			VirtualSolids.blockEntities(event.getServer());
 		}
 	}
 

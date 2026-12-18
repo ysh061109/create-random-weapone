@@ -5,6 +5,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -38,6 +46,44 @@ public final class VirtualSolids {
 
 	/** Pushes the player out of every box. Returns whether anything moved. */
 	public static boolean resolve(Player player) {
+		return resolve((Entity) player);
+	}
+
+	/**
+	 * Arrows, potato cannon shots and every other thing that flies are stopped where they meet a box: they are
+	 * checked along the whole path of the tick, so even a fast one cannot slip through. Everything else that is
+	 * not a player (mobs, items, boats...) is pushed out of the box like a player is.
+	 */
+	public static int blockEntities(MinecraftServer server) {
+		if (SOLIDS.isEmpty())
+			return 0;
+		int blocked = 0;
+		for (ServerLevel level : server.getAllLevels())
+			for (List<AABB> boxes : SOLIDS.values())
+				for (AABB solid : boxes) {
+					List<Entity> near = level.getEntitiesOfClass(Entity.class, solid.inflate(8),
+						e -> !(e instanceof Player) && !(e instanceof Display) && !e.isSpectator() && !e.isRemoved() && !e.isPassenger());
+					for (Entity entity : near) {
+						if (entity instanceof Projectile) {
+							double w = entity.getBbWidth() / 2 + 0.05, h = entity.getBbHeight();
+							AABB reach = new AABB(solid.minX - w, solid.minY - h, solid.minZ - w, solid.maxX + w, solid.maxY + 0.05, solid.maxZ + w);
+							Vec3 from = new Vec3(entity.xo, entity.yo, entity.zo), to = entity.position();
+							Vec3 hit = reach.contains(to) ? to : reach.clip(from, to).orElse(null);
+							if (hit == null)
+								continue;
+							level.sendParticles(ParticleTypes.CRIT, hit.x, hit.y + h / 2, hit.z, 6, 0.1, 0.1, 0.1, 0.15);
+							level.playSound(null, hit.x, hit.y, hit.z, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.BLOCKS, 0.8f, 1.2f);
+							entity.discard();
+							blocked++;
+						} else if (resolve(entity)) {
+							blocked++;
+						}
+					}
+				}
+		return blocked;
+	}
+
+	public static boolean resolve(Entity player) {
 		boolean moved = false;
 		if (SOLIDS.isEmpty() || player.isSpectator())
 			return false;

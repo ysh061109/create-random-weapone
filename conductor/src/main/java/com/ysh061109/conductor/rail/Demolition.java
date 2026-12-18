@@ -60,7 +60,7 @@ public final class Demolition {
 	public static void arm(ServerPlayer player) {
 		int seconds = Config.LIFETIME_SECONDS.get();
 		if (seconds > 0)
-			DEADLINES.put(player.getUUID(), player.level().getGameTime() + seconds * 20L);
+			DEADLINES.putIfAbsent(player.getUUID(), player.level().getGameTime() + seconds * 20L);
 	}
 
 	public static void disarm(UUID player) {
@@ -95,7 +95,9 @@ public final class Demolition {
 			var entry = it.next();
 			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
 			if (player == null || !player.isAlive()) {
+				// 주인이 죽었거나 나갔으면 기차와 레일도 정리합니다
 				it.remove();
+				removeOwnedTrains(entry.getKey());
 				continue;
 			}
 			long left = entry.getValue() - player.level().getGameTime();
@@ -104,6 +106,8 @@ public final class Demolition {
 				Train train = Boarding.ownTrain(player);
 				if (train != null)
 					explode(train, player);
+				else
+					removeOwnedTrains(entry.getKey());
 			} else if (left <= 100 && left % 20 == 0) {
 				player.displayClientMessage(Component.translatable("conductor.countdown", left / 20), true);
 				player.level().playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1f, 0.8f + (100 - left) * 0.01f);
@@ -140,6 +144,7 @@ public final class Demolition {
 		Driver.remove(player.getUUID());
 		RailFeeder.stop(player.getUUID());
 		disarm(player.getUUID());
+		Terrain.restore(player.getUUID());
 		player.stopRiding();
 		player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 4, false, false));
 		train.targetSpeed = 0;
@@ -195,6 +200,28 @@ public final class Demolition {
 		for (CarriageContraptionEntity entity : entities)
 			entity.discard();
 		return spawned;
+	}
+
+	/** 주인이 없을 때: 그 사람의 기차를 지우고 레일과 땅을 되돌립니다. */
+	private static void removeOwnedTrains(UUID owner) {
+		Driver.remove(owner);
+		RailFeeder.stop(owner);
+		List<Train> mine = new ArrayList<>();
+		for (Train train : Create.RAILWAYS.trains.values())
+			if (owner.equals(train.owner))
+				mine.add(train);
+		for (Train train : mine) {
+			List<CarriageContraptionEntity> entities = new ArrayList<>();
+			for (Carriage c : train.carriages) {
+				CarriageContraptionEntity entity = c.anyAvailableEntity();
+				if (entity != null)
+					entities.add(entity);
+			}
+			Create.RAILWAYS.removeTrain(train.id);
+			for (CarriageContraptionEntity entity : entities)
+				entity.discard();
+		}
+		Terrain.restore(owner);
 	}
 
 	private static ListTag floats(float... values) {
