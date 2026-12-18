@@ -34,6 +34,10 @@ public final class Registrations {
 			.updateInterval(2).build("thrown_cola"));
 
 	public static final RegistryObject<SimpleParticleType> FOAM = PARTICLES.register("foam", () -> new SimpleParticleType(false));
+	/** 코를 찌르는 탄산 안개: 작고 하얗게 번졌다 사라진다. */
+	public static final RegistryObject<SimpleParticleType> MIST = PARTICLES.register("mist", () -> new SimpleParticleType(false));
+	/** 병 입에서 곧게 뻗는 콜라 물줄기 방울. */
+	public static final RegistryObject<SimpleParticleType> STREAM = PARTICLES.register("stream", () -> new SimpleParticleType(false));
 	public static final RegistryObject<SimpleParticleType> DROP = PARTICLES.register("drop", () -> new SimpleParticleType(false));
 
 	public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main",

@@ -119,7 +119,7 @@ public final class Spray {
 		Vec3 look = player.getLookAngle();
 		Vec3 mouth = player.getEyePosition().add(look.scale(0.9)).add(0, -0.25, 0);
 		level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 1.2f, 1.5f);
-		level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.35f, 2.0f);
+		level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 0.9f, 1.9f); // 푸슉
 		// 뚜껑이 팡 하고 날아갑니다
 		Fx.fly(level, new ItemStack(Registrations.COLA_CAP.get()), mouth,
 			look.scale(0.3).add(0, 0.32, 0), 18, 0.045, 0.5f, 28f);
@@ -131,26 +131,30 @@ public final class Spray {
 		ServerLevel level = player.serverLevel();
 		Vec3 look = player.getLookAngle();
 		Vec3 mouth = player.getEyePosition().add(look.scale(0.9)).add(0, -0.25, 0);
-		double range = 5 + s.power * 6;
+		double range = 5.5 + s.power * 3.5;
 		var random = level.random;
 		Network.near(level, mouth.x, mouth.y, mouth.z, new Network.Jet(mouth.x, mouth.y, mouth.z,
-			(float) look.x, (float) look.y, (float) look.z, s.power * s.sprayLeft / s.sprayTotal * 0.5f + s.power * 0.5f));
-		if (s.sprayLeft % 5 == 0)
-			level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.7f, 1.7f);
+			(float) look.x, (float) look.y, (float) look.z, s.power * (0.4f + 0.6f * s.sprayLeft / s.sprayTotal)));
+		if (s.sprayLeft % 2 == 0)
+			level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.8f, 1.9f);
 
 		if (s.sprayLeft % 3 == 0) {
 			float damage = 1.5f + s.power * 3.5f;
-			AABB box = new AABB(mouth, mouth.add(look.scale(range))).inflate(range * 0.3);
+			AABB box = new AABB(mouth, mouth.add(look.scale(range))).inflate(1.5);
 			DamageSource source = level.damageSources().playerAttack(player);
 			for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box)) {
 				if (target == player)
 					continue;
+				// 일자로 뻗는 줄기: 시선 위에서 멀어질수록 조금 굵어지는 통로 안에 있으면 맞는다
 				Vec3 to = target.getBoundingBox().getCenter().subtract(mouth);
-				double dist = to.length();
-				if (dist > range || dist < 0.01 || to.normalize().dot(look) < 0.88)
+				double along = to.dot(look);
+				if (along < 0 || along > range)
+					continue;
+				double off = to.subtract(look.scale(along)).length();
+				if (off > 0.55 + target.getBbWidth() * 0.5 + 0.06 * along)
 					continue;
 				target.hurt(source, damage);
-				target.push(look.x * 0.25, 0.06, look.z * 0.25);
+				target.push(look.x * 0.35, 0.05, look.z * 0.35);
 				target.hurtMarked = true;
 				target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1));
 			}

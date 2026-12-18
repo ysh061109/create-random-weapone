@@ -42,8 +42,10 @@ public final class ClientSetup {
 
 		@SubscribeEvent
 		public static void particles(RegisterParticleProvidersEvent event) {
-			event.registerSpriteSet(Registrations.FOAM.get(), set -> new Provider(set, false));
-			event.registerSpriteSet(Registrations.DROP.get(), set -> new Provider(set, true));
+			event.registerSpriteSet(Registrations.FOAM.get(), set -> new Provider(set, FoamParticle.Kind.FOAM));
+			event.registerSpriteSet(Registrations.DROP.get(), set -> new Provider(set, FoamParticle.Kind.DROP));
+			event.registerSpriteSet(Registrations.MIST.get(), set -> new Provider(set, FoamParticle.Kind.MIST));
+			event.registerSpriteSet(Registrations.STREAM.get(), set -> new Provider(set, FoamParticle.Kind.STREAM));
 		}
 
 		@SubscribeEvent
@@ -52,11 +54,11 @@ public final class ClientSetup {
 		}
 	}
 
-	private record Provider(SpriteSet sprites, boolean drop) implements ParticleProvider<SimpleParticleType> {
+	private record Provider(SpriteSet sprites, FoamParticle.Kind kind) implements ParticleProvider<SimpleParticleType> {
 		@Override
 		public net.minecraft.client.particle.Particle createParticle(SimpleParticleType type, net.minecraft.client.multiplayer.ClientLevel level,
 			double x, double y, double z, double dx, double dy, double dz) {
-			return new FoamParticle(level, x, y, z, dx, dy, dz, sprites, drop);
+			return new FoamParticle(level, x, y, z, dx, dy, dz, sprites, kind);
 		}
 	}
 

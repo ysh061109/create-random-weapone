@@ -25,7 +25,15 @@ public final class ClientFx {
 		level.addParticle(Registrations.DROP.get(), true, x, y, z, d.x, d.y, d.z);
 	}
 
-	/** 병 입에서 앞으로 뿜어지는 줄기: 가운데는 가늘고 빽빽하게, 끝은 퍼지며 방울이 튄다. */
+	private static void shoot(ClientLevel level, net.minecraft.core.particles.ParticleOptions type, double x, double y, double z, Vec3 dir, double speed, double spread, RandomSource r) {
+		Vec3 d = dir.add(r.nextGaussian() * spread, r.nextGaussian() * spread, r.nextGaussian() * spread).normalize().scale(speed);
+		level.addParticle(type, true, x, y, z, d.x, d.y, d.z);
+	}
+
+	/**
+	 * 병 입에서 푸슉 하고 일자로 뻗는 줄기. 흔든 콜라를 열면 처음엔 갈색 콜라 물줄기가 곧게 나가고, 그 둘레를 크림색
+	 * 거품과 하얀 탄산 안개가 감싸며 따라 나간다.
+	 */
 	public static void jet(Network.Jet p) {
 		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null)
@@ -33,17 +41,21 @@ public final class ClientFx {
 		RandomSource r = level.random;
 		Vec3 dir = new Vec3(p.dx(), p.dy(), p.dz());
 		double power = Math.max(0.1, p.power());
-		double speed = 0.75 + power * 0.9;
-		for (int i = 0; i < 14; i++) { // 굵은 중심 줄기
-			double along = r.nextDouble() * speed * 0.5; // 한 틱 동안 이동했을 위치에 흩어 뿌려 끊김 없는 줄기로 보이게
-			foam(level, p.x() + dir.x * along, p.y() + dir.y * along, p.z() + dir.z * along, dir, speed * (0.8 + r.nextDouble() * 0.45), 0.03, r);
+		double speed = 0.55 + power * 0.45;
+		for (int i = 0; i < 12; i++) { // 곧은 콜라 물줄기 (가장 빠르고 가장 곧다)
+			double along = r.nextDouble() * speed;
+			shoot(level, Registrations.STREAM.get(), p.x() + dir.x * along, p.y() + dir.y * along, p.z() + dir.z * along,
+				dir, speed * (1.0 + r.nextDouble() * 0.25), 0.008, r);
 		}
-		for (int i = 0; i < 6; i++) // 퍼지는 바깥 거품
-			foam(level, p.x(), p.y(), p.z(), dir, speed * (0.45 + r.nextDouble() * 0.4), 0.16, r);
-		for (int i = 0; i < 9; i++) // 멀리 튀는 갈색 방울
-			drop(level, p.x(), p.y(), p.z(), dir, speed * (0.9 + r.nextDouble() * 0.6), 0.09, r);
-		if (r.nextInt(3) == 0) // 입 주변에 맺히는 거품
-			foam(level, p.x(), p.y(), p.z(), dir.add(0, 0.3, 0), 0.08, 0.5, r);
+		for (int i = 0; i < 9; i++) { // 줄기를 감싸는 크림색 거품
+			double along = r.nextDouble() * speed * 0.6;
+			shoot(level, Registrations.FOAM.get(), p.x() + dir.x * along, p.y() + dir.y * along, p.z() + dir.z * along,
+				dir, speed * (0.7 + r.nextDouble() * 0.4), 0.03, r);
+		}
+		for (int i = 0; i < 10; i++) // 하얗게 퍼지는 탄산 안개
+			shoot(level, Registrations.MIST.get(), p.x(), p.y(), p.z(), dir, speed * (0.4 + r.nextDouble() * 0.9), 0.12, r);
+		for (int i = 0; i < 2; i++) // 옆으로 튀는 방울
+			shoot(level, Registrations.DROP.get(), p.x(), p.y(), p.z(), dir, speed * (0.5 + r.nextDouble() * 0.5), 0.35, r);
 	}
 
 	/** 위로 솟는 거품 기둥(던진 콜라의 폭발, 사탕을 넣을 때의 부글거림). */
@@ -74,6 +86,8 @@ public final class ClientFx {
 		for (int i = 0; i < 4; i++)
 			foam(level, p.x(), p.y() + 0.3, p.z(), up.add(0, 0, 0), (0.25 + r.nextDouble() * 0.4) * (0.4 + s), 0.45, r);
 		for (int i = 0; i < (int) (2 + 8 * s); i++)
-			drop(level, p.x(), p.y() + 0.5, p.z(), up, (0.6 + r.nextDouble() * 0.8) * (0.4 + s), 0.14, r);
+			shoot(level, Registrations.STREAM.get(), p.x(), p.y() + 0.5, p.z(), up, (0.5 + r.nextDouble() * 0.45) * (0.4 + s), 0.1, r);
+		for (int i = 0; i < 4; i++)
+			shoot(level, Registrations.MIST.get(), p.x(), p.y() + 0.3, p.z(), up, (0.3 + r.nextDouble() * 0.6) * (0.4 + s), 0.3, r);
 	}
 }
