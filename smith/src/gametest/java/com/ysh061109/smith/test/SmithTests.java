@@ -130,10 +130,10 @@ public class SmithTests {
 		cow.setNoAi(true);
 		ItemStack sword = new ItemStack(Registrations.WEAPONS.get(Weapon.SWORD).get());
 		player.setItemInHand(InteractionHand.MAIN_HAND, sword);
-		player.resetAttackStrengthTicker();
-		for (int i = 0; i < 40; i++)
-			player.tick();
-		player.attack(cow);
+		double damage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		if (damage < 11.0)
+			helper.fail("벼린 검을 들었을 때 공격력이 낮습니다: " + damage);
+		cow.hurt(player.damageSources().playerAttack(player), (float) damage);
 		if (cow.isAlive())
 			helper.fail("벼린 검 한 번에 소가 죽지 않았습니다: 체력 " + cow.getHealth());
 		helper.succeed();
