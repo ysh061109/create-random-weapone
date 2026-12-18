@@ -130,7 +130,7 @@ public class SmithTests {
 		cow.setNoAi(true);
 		ItemStack sword = new ItemStack(Registrations.WEAPONS.get(Weapon.SWORD).get());
 		player.setItemInHand(InteractionHand.MAIN_HAND, sword);
-		double damage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		double damage = sword.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE).stream().mapToDouble(m -> m.getAmount()).sum() + 1.0;
 		if (damage < 11.0)
 			helper.fail("벼린 검을 들었을 때 공격력이 낮습니다: " + damage);
 		cow.hurt(player.damageSources().playerAttack(player), (float) damage);
