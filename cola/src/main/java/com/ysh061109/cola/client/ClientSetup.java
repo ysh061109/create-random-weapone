@@ -84,6 +84,8 @@ public final class ClientSetup {
 	 */
 	@Mod.EventBusSubscriber(modid = ColaMod.ID, value = Dist.CLIENT)
 	public static final class Hand {
+		private static int logCounter;
+
 		private static float ease(float t) {
 			t = Mth.clamp(t, 0, 1);
 			return t * t * (3 - 2 * t);
@@ -102,6 +104,9 @@ public final class ClientSetup {
 			float side = right ? 1f : -1f;
 			float g = Mth.clamp(ClientGauge.value, 0, 1);
 			boolean open = stack.hasTag() && stack.getTag().getBoolean("Open");
+			if (stack.getItem() instanceof ColaItem || stack.getItem() instanceof com.ysh061109.cola.item.MintItem)
+				if (++logCounter % 30 == 0)
+					ColaMod.LOGGER.info("HAND {} item={} using={} usedHand={} gauge={} open={}", event.getHand(), stack.getItem(), player.isUsingItem(), player.getUsedItemHand(), g, open);
 
 			if (stack.getItem() instanceof ColaItem) {
 				boolean pouring = player.isUsingItem() && player.getUseItem().getItem() instanceof com.ysh061109.cola.item.MintItem;
@@ -116,7 +121,7 @@ public final class ClientSetup {
 					pose.translate(-0.12f * side, 0.1f, -0.06f);
 					pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-62f));
 					pose.translate(Mth.sin(time * 9f) * shake, Mth.cos(time * 11f) * shake, Mth.sin(time * 13f) * shake);
-				} else if (player.isUsingItem() && player.getUseItem() == stack) {
+				} else if (player.isUsingItem() && player.getUsedItemHand() == event.getHand()) {
 					// 흔들기: 병을 가운데로 올려 위아래로 세차게 흔든다. 게이지가 찰수록 더 크고 빠르게
 					float p = ease(player.getTicksUsingItem() / 5f);
 					float rate = 2.6f + 3.2f * g, amp = 0.05f + 0.12f * g;
@@ -125,7 +130,7 @@ public final class ClientSetup {
 					pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(s * (14f + 24f * g) * p));
 					pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(Mth.cos(time * rate * 1.7f) * (8f + 16f * g) * p));
 				}
-			} else if (stack.getItem() instanceof com.ysh061109.cola.item.MintItem && player.isUsingItem() && player.getUseItem() == stack) {
+			} else if (stack.getItem() instanceof com.ysh061109.cola.item.MintItem && player.isUsingItem() && player.getUsedItemHand() == event.getHand()) {
 				// 롤이 병 위로 기울어지며 사탕을 쏟아 넣는다
 				float p = ease(player.getTicksUsingItem() / 8f);
 				pose.translate(0.28f * side * p, 0.3f * p, -0.1f * p);
