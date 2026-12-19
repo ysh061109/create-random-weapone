@@ -11,6 +11,7 @@ public class SmithMod {
 
 	public SmithMod() {
 		Registrations.register(FMLJavaModLoadingContext.get().getModEventBus());
+		com.ysh061109.smith.net.Net.register();
 		MinecraftForge.EVENT_BUS.register(Kit.class);
 		MinecraftForge.EVENT_BUS.register(Skills.class);
 	}

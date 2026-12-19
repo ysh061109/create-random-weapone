@@ -6,6 +6,16 @@ import com.ysh061109.smith.SmithMod;
 import com.ysh061109.smith.Weapon;
 import com.ysh061109.smith.item.BenchItem;
 import com.ysh061109.smith.item.ForgedWeapon;
+import com.ysh061109.smith.net.Net;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -43,6 +53,102 @@ public final class Feel {
 		kind = k;
 		startTick = clock;
 		length = ticks;
+		Net.CHANNEL.sendToServer(new Net.Swing(k.ordinal()));
+	}
+
+	private static int lengthOf(Kind k) {
+		return switch (k) {
+			case SLASH -> 8;
+			case CHOP -> 12;
+			case THRUST -> 8;
+			case SMASH -> 14;
+			case SWEEP -> 14;
+			case STAB -> 9;
+			case SLAM -> 16;
+			case BENCH -> 16;
+		};
+	}
+
+	/** 다른 플레이어가 한 동작을 그 자리에 그리는 중인 것들. */
+	private record RemoteSwing(int id, Kind kind, int length, int[] left) {}
+	private static final List<RemoteSwing> REMOTE = new ArrayList<>();
+
+	public static Runnable remoteTask(int id, int kindIndex) {
+		return () -> {
+			Kind[] all = Kind.values();
+			Kind k = all[Math.floorMod(kindIndex, all.length)];
+			if (k != Kind.BENCH)
+				REMOTE.add(new RemoteSwing(id, k, lengthOf(k), new int[] {lengthOf(k)}));
+		};
+	}
+
+	private static void tickRemote() {
+		ClientLevel level = Minecraft.getInstance().level;
+		if (level == null) {
+			REMOTE.clear();
+			return;
+		}
+		for (Iterator<RemoteSwing> it = REMOTE.iterator(); it.hasNext();) {
+			RemoteSwing r = it.next();
+			if (--r.left()[0] < 0) {
+				it.remove();
+				continue;
+			}
+			Entity e = level.getEntity(r.id());
+			if (e == null) {
+				it.remove();
+				continue;
+			}
+			float p = 1f - (float) r.left()[0] / r.length();
+			remoteParticles(level, e, r.kind(), p);
+		}
+	}
+
+	/** 다른 플레이어의 휘두르기 궤적을 파티클로 그립니다(내 화면의 1인칭 움직임과 같은 모양). */
+	private static void remoteParticles(ClientLevel level, Entity e, Kind k, float p) {
+		Vec3 eye = e.getEyePosition();
+		Vec3 hand = eye.add(0, -0.5, 0);
+		double yaw = Math.toRadians(e.getYRot());
+		Vec3 fwd = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
+		Vec3 right = new Vec3(-fwd.z, 0, fwd.x);
+		Vec3 at;
+		switch (k) {
+			case SLASH -> {
+				double a = Math.toRadians(Mth.lerp(p, -70f, 70f));
+				at = hand.add(fwd.scale(Math.cos(a) * 1.7)).add(right.scale(Math.sin(a) * 1.7));
+				level.addParticle(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 0, 0, 0);
+			}
+			case SWEEP -> {
+				double a = p * Math.PI * 2;
+				Vec3 c = e.position().add(0, 0.9, 0);
+				at = c.add(fwd.scale(Math.cos(a) * 2.2)).add(right.scale(Math.sin(a) * 2.2));
+				level.addParticle(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 0, 0, 0);
+			}
+			case CHOP, SMASH -> {
+				double a = Math.toRadians(Mth.lerp(p, -120f, 40f));
+				double r = k == Kind.SMASH ? 1.6 : 1.2;
+				at = hand.add(fwd.scale(Math.cos(a) * r)).add(0, Math.sin(a) * r, 0);
+				level.addParticle(ParticleTypes.CRIT, at.x, at.y, at.z, 0, 0, 0);
+			}
+			case THRUST -> {
+				at = hand.add(fwd.scale(0.8 + 1.8 * p));
+				level.addParticle(ParticleTypes.CRIT, at.x, at.y, at.z, 0, 0, 0);
+			}
+			case STAB -> {
+				at = hand.add(fwd.scale(0.5 + 3.5 * p));
+				level.addParticle(ParticleTypes.CRIT, at.x, at.y, at.z, 0, 0, 0);
+			}
+			case SLAM -> {
+				Vec3 c = e.position().add(fwd.scale(3));
+				double a = Math.random() * Math.PI * 2;
+				double r = 3 * p;
+				at = c.add(Math.cos(a) * r, 0.1, Math.sin(a) * r);
+				level.addParticle(ParticleTypes.CLOUD, at.x, at.y, at.z, 0, 0.02, 0);
+				if (p > 0.85f)
+					level.addParticle(ParticleTypes.EXPLOSION, c.x, c.y + 0.2, c.z, 0, 0, 0);
+			}
+			default -> {}
+		}
 	}
 
 	/** 근접 공격: 휘두르기 동작. hit이면 짧게 멈추고 카메라를 흔듭니다. */
@@ -116,6 +222,7 @@ public final class Feel {
 			fovKick = 0;
 		if (kind != null && clock - startTick >= length)
 			kind = null;
+		tickRemote();
 	}
 
 	@SubscribeEvent

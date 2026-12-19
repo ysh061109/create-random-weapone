@@ -106,6 +106,7 @@ public class ForgedWeapon extends Item {
 		} else if (player instanceof ServerPlayer sp) {
 			Skills.cast(sp, weapon);
 			wear(player, stack);
+			player.swing(hand, true); // 다른 플레이어에게도 팔이 휘둘러지는 기본 동작이 보이도록
 		}
 		return InteractionResultHolder.consume(stack);
 	}
