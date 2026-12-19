@@ -13,10 +13,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -133,6 +137,7 @@ public final class Spray {
 		Vec3 look = player.getLookAngle();
 		Vec3 mouth = player.getEyePosition().add(look.scale(0.9)).add(0, -0.25, 0);
 		double range = 5.5 + s.power * 3.5;
+		double reach = wallReach(level, player, mouth, look, range); // 벽 앞에서 멈춘다
 		var random = level.random;
 		Network.near(level, mouth.x, mouth.y, mouth.z, new Network.Jet(mouth.x, mouth.y, mouth.z,
 			(float) look.x, (float) look.y, (float) look.z, s.power * (0.4f + 0.6f * s.sprayLeft / s.sprayTotal)));
@@ -149,7 +154,7 @@ public final class Spray {
 				// 일자로 뻗는 줄기: 시선 위에서 멀어질수록 조금 굵어지는 통로 안에 있으면 맞는다
 				Vec3 to = target.getBoundingBox().getCenter().subtract(mouth);
 				double along = to.dot(look);
-				if (along < 0 || along > range)
+				if (along < 0 || along > reach)
 					continue;
 				double off = to.subtract(look.scale(along)).length();
 				if (off > 0.55 + target.getBbWidth() * 0.5 + 0.06 * along)
@@ -166,6 +171,12 @@ public final class Spray {
 			player.getCooldowns().addCooldown(Registrations.COLA.get(), COOLDOWN);
 			clearOpen(player);
 		}
+	}
+
+	/** 시선 방향으로 가다가 처음 막히는 벽까지의 거리. 막힌 곳이 없으면 최대 사거리. 클라이언트도 같은 계산을 쓴다. */
+	public static double wallReach(Level level, Entity who, Vec3 from, Vec3 look, double range) {
+		HitResult hit = level.clip(new ClipContext(from, from.add(look.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who));
+		return hit.getType() == HitResult.Type.MISS ? range : hit.getLocation().distanceTo(from);
 	}
 
 	private static void clearOpen(Player player) {

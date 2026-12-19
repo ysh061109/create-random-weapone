@@ -40,18 +40,21 @@ public final class Ribbon {
 	private final double speed;
 	private final float power;
 	private final long born;
+	/** 벽까지 닿는 거리. 이보다 길게 그리지 않는다. */
+	private final double reach;
 
-	private Ribbon(Vec3 origin, Vec3 dir, double speed, float power, long born) {
+	private Ribbon(Vec3 origin, Vec3 dir, double speed, float power, long born, double reach) {
 		this.origin = origin;
 		this.dir = dir;
 		this.speed = speed;
 		this.power = power;
 		this.born = born;
+		this.reach = reach;
 	}
 
 	/** 서버가 보낸 분사 한 틱분을 리본으로 등록한다. 클라이언트 메인 스레드에서만 부른다. */
-	public static void spawn(Vec3 origin, Vec3 dir, double speed, float power, long born) {
-		LIVE.add(new Ribbon(origin, safeNormal(dir), speed, power, born));
+	public static void spawn(Vec3 origin, Vec3 dir, double speed, float power, long born, double reach) {
+		LIVE.add(new Ribbon(origin, safeNormal(dir), speed, power, born, reach));
 	}
 
 	@SubscribeEvent
@@ -86,7 +89,7 @@ public final class Ribbon {
 				it.remove();
 				continue;
 			}
-			double len = r.speed * age;
+			double len = Math.min(r.speed * age, r.reach);
 			double fade = 1.0 - age / LIFE;
 			double width = 0.09 + r.power * 0.06;
 			// 바깥의 연한 거품 띠 → 검은 갈색 줄기 → 가운데 빛 반사 띠 순서로 겹친다

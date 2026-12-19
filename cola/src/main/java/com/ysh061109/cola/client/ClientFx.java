@@ -1,6 +1,7 @@
 package com.ysh061109.cola.client;
 
 import com.ysh061109.cola.Registrations;
+import com.ysh061109.cola.Spray;
 import com.ysh061109.cola.net.Network;
 
 import net.minecraft.client.Minecraft;
@@ -42,7 +43,9 @@ public final class ClientFx {
 		Vec3 dir = new Vec3(p.dx(), p.dy(), p.dz());
 		double power = Math.max(0.1, p.power());
 		double speed = 0.55 + power * 0.45;
-		Ribbon.spawn(new Vec3(p.x(), p.y(), p.z()), dir, speed, (float) power, level.getGameTime());
+		Vec3 mouth = new Vec3(p.x(), p.y(), p.z());
+		double reach = Spray.wallReach(level, null, mouth, dir, 5.5 + power * 3.5); // 서버와 같은 사거리와 벽 계산
+		Ribbon.spawn(mouth, dir, speed, (float) power, level.getGameTime(), reach);
 		for (int i = 0; i < 14; i++) { // 리본 줄기 위에 흩어지는 검은 물방울
 			double along = r.nextDouble() * speed;
 			shoot(level, Registrations.STREAM.get(), p.x() + dir.x * along, p.y() + dir.y * along, p.z() + dir.z * along,
