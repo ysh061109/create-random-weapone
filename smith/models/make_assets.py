@@ -159,10 +159,10 @@ if __name__ == '__main__':
     import copy
     for n, p in (('forged_sword', SWORD), ('forged_axe', AXE), ('forged_spear', SPEAR), ('forged_hammer', HAMMER)):
         d = copy.deepcopy(DISPLAY_TOOL)
-        # 촬영으로 맞춘 1인칭 자세: 화면 오른쪽 아래에서 알맞은 크기로 보이게 합니다
-        pos = {'forged_axe': ([-2.0, 8.5, 1.13], 0.36), 'forged_hammer': ([-2.0, 8.5, 1.13], 0.34)}.get(n, ([-2.0, 8.5, 1.13], 0.5))
-        d['firstperson_righthand'].update({'translation': pos[0], 'scale': [pos[1]] * 3})
-        d['firstperson_lefthand'].update({'translation': [-pos[0][0], pos[0][1], pos[0][2]], 'scale': [pos[1]] * 3})
+        # 1인칭: 바닐라 도구와 같은 손 위치(화면 오른쪽 아래)를 쓰고, 무기 길이에 맞춰 크기만 조절합니다
+        scale = {'forged_sword': 0.6, 'forged_axe': 0.55, 'forged_spear': 0.5, 'forged_hammer': 0.55}.get(n, 0.6)
+        d['firstperson_righthand'].update({'translation': [1.13, 3.2, 1.13], 'scale': [scale] * 3})
+        d['firstperson_lefthand'].update({'translation': [1.13, 3.2, 1.13], 'scale': [scale] * 3})
         write(n, model(diag(p), d))
     bench = model([box(a, b, m) for a, b, m in BENCH], DISPLAY_BENCH)
     bench['gui_light'] = 'side'
