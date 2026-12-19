@@ -55,7 +55,7 @@ public final class Ribbon {
 	/** 벽까지 닿는 거리. 이보다 길게 그리지 않는다. */
 	private final double reach;
 
-	private record Drop(Vec3 origin, Vec3 vel, long born) {}
+	private record Drop(Vec3 origin, Vec3 vel, long born, double size) {}
 
 	private Ribbon(Vec3 origin, Vec3 dir, double speed, float power, long born, double reach) {
 		this.origin = origin;
@@ -76,7 +76,7 @@ public final class Ribbon {
 	 */
 	public static void spawnDrops(Level level, Vec3 mouth, Vec3 dir, double speed, double power, long born, double reach, RandomSource r) {
 		Vec3 d = safeNormal(dir);
-		int n = 1 + (int) (3 * power);
+		int n = 3 + (int) (6 * power); // 줄기 끝에서 튀는 방울은 많고 작게 (기포가 터질 때처럼)
 		for (int i = 0; i < n; i++) {
 			double s = reach * (0.55 + 0.4 * r.nextDouble());
 			if (s < 0.3)
@@ -87,7 +87,7 @@ public final class Ribbon {
 			double travel = vel.length() * DROP_LIFE;
 			if (Spray.wallReach(level, null, at, safeNormal(vel), travel) < travel)
 				continue;
-			DROPS.add(new Drop(at, vel, born));
+			DROPS.add(new Drop(at, vel, born, 0.05 + 0.05 * r.nextDouble()));
 		}
 	}
 
@@ -126,12 +126,12 @@ public final class Ribbon {
 			}
 			double len = Math.min(r.speed * age, r.reach);
 			double fade = 1.0 - age / LIFE;
-			double width = 0.09 + r.power * 0.06;
+			double width = 0.13 + r.power * 0.1;
 			// 바깥의 연한 거품 띠 → 검은 갈색 액체 → 흐르는 빛 반사 띠 순서로 겹친다
-			r.column(vc, m, nm, cam, len, width * 2.4, age, 0.93f, 0.85f, 0.72f, (float) (0.22 * fade), 0, SEGMENTS);
-			r.column(vc, m, nm, cam, len, width, age, 0.07f, 0.035f, 0.02f, (float) (0.92 * fade), 0, SEGMENTS);
+			r.column(vc, m, nm, cam, len, width * 2.6, age, 0.95f, 0.88f, 0.75f, (float) (0.34 * fade), 0, SEGMENTS); // 기체가 섞인 거품 띠
+			r.column(vc, m, nm, cam, len, width, age, 0.1f, 0.05f, 0.025f, (float) (0.95 * fade), 0, SEGMENTS);
 			int start = (int) ((age * 1.2) % SEGMENTS);
-			r.column(vc, m, nm, cam, len, width * 0.5, age, 1.0f, 0.97f, 0.92f, (float) (0.6 * fade), start, Math.min(SEGMENTS, start + 4));
+			r.column(vc, m, nm, cam, len, width * 0.35, age, 1.0f, 0.98f, 0.94f, (float) (0.85 * fade), start, Math.min(SEGMENTS, start + 5));
 		}
 
 		drawDrops(vc, m, nm, cam, now, partial);
@@ -179,7 +179,7 @@ public final class Ribbon {
 		}
 	}
 
-	/** 물방울은 진행 방향으로 늘어진 줄무늬로 그린다. 바깥으로 튄 물방울이 점처럼 보이지 않게. */
+	/** 물방울: 카메라를 향한 작은 어두운 방울 조각과 그 위의 작은 빛 반사. 늘어진 줄무늬는 쓰지 않는다. */
 	private static void drawDrops(VertexConsumer vc, Matrix4f m, Matrix3f nm, Vec3 cam, long now, float partial) {
 		for (Iterator<Drop> it = DROPS.iterator(); it.hasNext();) {
 			Drop d = it.next();
@@ -189,18 +189,23 @@ public final class Ribbon {
 				continue;
 			}
 			Vec3 pos = at(d, age);
-			Vec3 prev = at(d, Math.max(0, age - 0.9));
-			Vec3 streak = pos.subtract(prev);
-			if (streak.length() < 1e-6)
-				continue;
-			Vec3 right = safeNormal(streak.cross(pos.subtract(cam)));
-			Vec3 sideV = right.scale(0.0375);
+			Vec3 toCam = safeNormal(cam.subtract(pos));
+			Vec3 right = safeNormal(new Vec3(0, 1, 0).cross(toCam));
+			Vec3 up = safeNormal(toCam.cross(right));
+			double size = d.size * (1.0 - 0.4 * age / DROP_LIFE);
 			float alpha = (float) (0.95 * (1.0 - age / DROP_LIFE));
-			vertex(vc, m, nm, prev.subtract(sideV), 0.07f, 0.035f, 0.02f, alpha);
-			vertex(vc, m, nm, prev.add(sideV), 0.07f, 0.035f, 0.02f, alpha);
-			vertex(vc, m, nm, pos.add(sideV), 0.07f, 0.035f, 0.02f, alpha);
-			vertex(vc, m, nm, pos.subtract(sideV), 0.07f, 0.035f, 0.02f, alpha);
+			quad(vc, m, nm, pos, right.scale(size * 0.5), up.scale(size * 0.5), 0.1f, 0.05f, 0.025f, alpha);
+			Vec3 glint = pos.add(up.scale(size * 0.25)).subtract(right.scale(size * 0.2));
+			quad(vc, m, nm, glint, right.scale(size * 0.15), up.scale(size * 0.15), 1.0f, 0.97f, 0.92f, alpha);
 		}
+	}
+
+	private static void quad(VertexConsumer vc, Matrix4f m, Matrix3f nm, Vec3 c, Vec3 ra, Vec3 ua,
+			float red, float green, float blue, float alpha) {
+		vertex(vc, m, nm, c.subtract(ra).subtract(ua), red, green, blue, alpha);
+		vertex(vc, m, nm, c.add(ra).subtract(ua), red, green, blue, alpha);
+		vertex(vc, m, nm, c.add(ra).add(ua), red, green, blue, alpha);
+		vertex(vc, m, nm, c.subtract(ra).add(ua), red, green, blue, alpha);
 	}
 
 	private static Vec3 at(Drop d, double age) {
