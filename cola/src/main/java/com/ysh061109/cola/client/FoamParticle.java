@@ -37,6 +37,10 @@ public class FoamParticle extends TextureSheetParticle {
 			this.gravity = -0.02f;
 			this.friction = 0.9f;
 			this.spin = 0;
+				// 흔든 콜라의 탄산 안개는 하얗지 않고 어두운 갈색 연기처럼 보인다
+				this.rCol = 0.34f;
+				this.gCol = 0.22f;
+				this.bCol = 0.14f;
 		} else if (drop) {
 			this.lifetime = 14 + random.nextInt(14);
 			this.startSize = this.endSize = 0.05f + random.nextFloat() * 0.05f;

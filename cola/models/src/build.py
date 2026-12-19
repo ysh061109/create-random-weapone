@@ -80,14 +80,15 @@ def tex_foil():
     Image.fromarray(a).filter(ImageFilter.GaussianBlur(0.6)).save(f'{TEX}/mint_foil.png')
 
 # ---------------------------------------------------------------- 콜라병
-def bottle(nt=128, ny=320):
+def bottle(nt=128, ny=320, flutes=True):
     outer = [(6.0, 0.0), (5.2, 8), (3.0, 16), (1.0, 21), (0.0, 24.2), (0.5, 26.6), (3, 29.2), (8, 30.9),
              (20, 31.3), (35, 31.0), (50, 29.5), (62, 27.0), (72, 24.6), (85, 23.2), (98, 24.8),
              (112, 28.2), (125, 30.7), (134, 30.9), (146, 28.4), (158, 21.6), (168, 15.8), (177, 12.6),
              (186, 11.7), (193, 12.0), (197, 13.0), (199.5, 14.3), (202.5, 14.5), (204, 13.4), (204.4, 11.0)]
     prof = smooth_profile([(y, r) for y, r in outer], ny)
-    flute = lambda T, Y: 1 + 0.030*np.cos(16*T)*np.clip(1-abs(Y-40)/44, 0, 1)**1.5 \
-                          + 0.012*np.cos(16*T+2.0*Y/60)*np.clip(1-abs(Y-120)/20, 0, 1)
+    fa = 1.0 if flutes else 0.0  # 게임용은 홈을 빼서 면 수를 줄인다
+    flute = lambda T, Y: 1 + fa*(0.030*np.cos(16*T)*np.clip(1-abs(Y-40)/44, 0, 1)**1.5 \
+                          + 0.012*np.cos(16*T+2.0*Y/60)*np.clip(1-abs(Y-120)/20, 0, 1))
     glass_out = lathe(prof, nt, flute)
     # 안쪽 유리면(두께 2.6mm), 입구는 열린 채
     inner_prof = prof.copy(); inner_prof[:, 1] = np.maximum(inner_prof[:, 1]-2.6, 0)
@@ -107,7 +108,7 @@ def bottle(nt=128, ny=320):
     label = lathe(lab_p, nt, lambda T, Y: flute(T, Y), uv_v=lab_v)
     # 병뚜껑 (왕관 모양): 윗면 + 주름진 치마
     cap_p = np.array([(208.0, 0), (208.0, 11.6), (207.4, 13.4), (205.6, 14.6), (203.0, 15.0), (200.6, 15.9), (200.0, 16.3)])
-    cap_p = smooth_profile(cap_p.tolist(), 48)
+    cap_p = smooth_profile(cap_p.tolist(), 18)
     pleat = lambda T, Y: 1 + 0.045*np.abs(np.cos(10.5*T))**1.2*np.clip((207-Y)/6, 0, 1)
     cap = lathe(cap_p, nt*2, pleat)
     cap_in = lathe(np.c_[cap_p[:, 0]-0.5, np.maximum(cap_p[:, 1]-0.6, 0)], nt*2, pleat, flip=True)
@@ -144,7 +145,7 @@ def roll(nt=64, n_open=3, q=1.0):
     cand = []
     ch = 9.0
     for k in range(n_open):
-        v, uv, f = lathe(candy_profile(ch, R*0.9, max(16, int(48*q))), max(24, int(80*q)))
+        v, uv, f = lathe(candy_profile(ch, R*0.9, max(10, int(48*q))), max(12, int(80*q)))
         v = v + np.array([0, L - 16 + k*(ch+0.25), 0])
         cand.append((v, uv, f))
     parts['mint_candy'] = merge(cand)

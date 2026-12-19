@@ -56,7 +56,7 @@ BOTTLE = dict(HELD, **{
   "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 3, 2], "scale": [0.8, 0.8, 0.8]},
   "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 3, 2], "scale": [0.8, 0.8, 0.8]}})
 H = 205.0
-B = bottle(nt=36, ny=84)
+B = bottle(nt=18, ny=40, flutes=False)  # 게임 모델: 면 수를 크게 줄임
 B.pop('cola_glass')
 sc = 0.75/H
 full = center(B, sc, H)
@@ -72,11 +72,11 @@ ccap = center({'cola_cap': (B['cola_cap'][0] - [0, 205, 0] + [0, H/2, 0], B['col
 model_json('cola_cap', write('cola_cap', ccap, None), HELD)
 # 민트 사탕 낱알과 롤
 k = 0.75/H*1.6
-candy_m = {'mint_candy': lathe(candy_profile(), 36)}
+candy_m = {'mint_candy': lathe(candy_profile(n=24), 20)}
 cm = {'mint_candy': (candy_m['mint_candy'][0] - [0, 4.5, 0], candy_m['mint_candy'][1], candy_m['mint_candy'][2])}
 cm = center({'mint_candy': (cm['mint_candy'][0] + [0, 0, 0], cm['mint_candy'][1], cm['mint_candy'][2])}, k*1.6, 0.0)
 model_json('mint_candy', write('mint_candy', cm, None), HELD)
-R = roll(nt=36, q=0.35)
+R = roll(nt=16, q=0.3)
 rm = center({n: (v - [0, 29.0, 0] + [0, 30.0, 0], uv, f) for n, (v, uv, f) in R.items()}, k*0.9, 60.0)
 model_json('mint_roll', write('mint_roll', rm, None), dict(HELD, **{
   "firstperson_righthand": {"rotation": [0, 0, 20], "translation": [1.5, 2, 0], "scale": [0.9, 0.9, 0.9]},
@@ -96,20 +96,20 @@ def puff(seed, path):
         br = r.uniform(.32, .52)
         field = np.maximum(field, 1 - np.hypot(xx-bx, yy-by)/(br*S/2))
     alpha = np.clip(field*2.2, 0, 1) * np.clip(1.25-dist, 0, 1)
-    shade = np.clip(0.5 + 0.5*((xx-cx) * -.5 + (yy-cy) * -.8) / (S/2), 0, 1)  # 위쪽이 밝고 아래쪽이 살짝 짙은 크림색
-    base = np.array([252, 248, 238]); dark = np.array([222, 196, 156])
+    shade = np.clip(0.5 + 0.5*((xx-cx) * -.5 + (yy-cy) * -.8) / (S/2), 0, 1)  # 흔든 콜라 거품: 거의 검은 갈색, 위쪽이 살짝 밝다
+    base = np.array([74, 46, 27]); dark = np.array([26, 15, 8])
     rgb = base[None, None, :]*(shade[..., None]*.8+.2) + dark[None, None, :]*(1-shade[..., None]*.8-.2)
     rgb += r.normal(0, 4, (S, S, 1))
     for _ in range(14):  # 작은 기포 자국
         bx, by = r.uniform(6, 26, 2); m = np.hypot(xx-bx, yy-by) < r.uniform(.8, 1.7)
-        rgb[m] = rgb[m]*.9 + 25
+        rgb[m] = rgb[m]*.9 + 16
     im = np.dstack([np.clip(rgb, 0, 255), alpha*235]).astype(np.uint8)
     Image.fromarray(im, 'RGBA').filter(ImageFilter.GaussianBlur(.7)).resize((16, 16), Image.LANCZOS).save(path)
 def droplet(seed, path):
     S = 16; im = Image.new('RGBA', (S*4, S*4), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.ellipse([10, 10, S*4-10, S*4-10], fill=(92, 44, 16, 245))
-    d.ellipse([16, 14, 30, 26], fill=(186, 120, 70, 230))
-    d.ellipse([20, 17, 25, 21], fill=(255, 235, 210, 255))
+    d.ellipse([10, 10, S*4-10, S*4-10], fill=(16, 8, 3, 250))
+    d.ellipse([16, 14, 30, 26], fill=(70, 42, 24, 220))
+    d.ellipse([20, 17, 25, 21], fill=(170, 130, 100, 230))
     im.filter(ImageFilter.GaussianBlur(1.2)).resize((S, S), Image.LANCZOS).save(path)
 for i in range(4): puff(i*17+3, f'{PT}/foam_{i}.png')
 for i in range(2): droplet(i, f'{PT}/drop_{i}.png')
