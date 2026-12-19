@@ -156,12 +156,12 @@ if __name__ == '__main__':
     os.makedirs(os.path.join(OUT, 'textures', 'item'), exist_ok=True)
     os.makedirs(os.path.join(OUT, 'models', 'item'), exist_ok=True)
     atlas()
-    # 1인칭 위치를 찾느라 무기마다 값을 달리 둡니다(촬영으로 비교)
     import copy
-    tries = {'forged_sword': [1.13, 3.2, 1.13], 'forged_axe': [1.13, 8.0, 1.13], 'forged_spear': [-3.0, 8.0, 1.13], 'forged_hammer': [-3.0, 3.2, 1.13]}
     for n, p in (('forged_sword', SWORD), ('forged_axe', AXE), ('forged_spear', SPEAR), ('forged_hammer', HAMMER)):
         d = copy.deepcopy(DISPLAY_TOOL)
-        d['firstperson_righthand']['translation'] = tries[n]
+        # 촬영으로 맞춘 1인칭 자세: 화면 오른쪽 아래에서 알맞은 크기로 보이게 합니다
+        d['firstperson_righthand'].update({'translation': [-1.0, 3.0, 1.13], 'scale': [0.42, 0.42, 0.42]})
+        d['firstperson_lefthand'].update({'translation': [1.0, 3.0, 1.13], 'scale': [0.42, 0.42, 0.42]})
         write(n, model(diag(p), d))
     bench = model([box(a, b, m) for a, b, m in BENCH], DISPLAY_BENCH)
     bench['gui_light'] = 'side'
