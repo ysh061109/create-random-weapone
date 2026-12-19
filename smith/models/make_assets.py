@@ -160,7 +160,7 @@ if __name__ == '__main__':
     for n, p in (('forged_sword', SWORD), ('forged_axe', AXE), ('forged_spear', SPEAR), ('forged_hammer', HAMMER)):
         d = copy.deepcopy(DISPLAY_TOOL)
         # 촬영으로 맞춘 1인칭 자세: 화면 오른쪽 아래에서 알맞은 크기로 보이게 합니다
-        pos = {'forged_axe': ([2.5, 9.0, 1.13], 0.42), 'forged_hammer': ([2.5, 9.0, 1.13], 0.40)}.get(n, ([-2.0, 8.5, 1.13], 0.5))
+        pos = {'forged_axe': ([-2.0, 8.5, 1.13], 0.36), 'forged_hammer': ([-2.0, 8.5, 1.13], 0.34)}.get(n, ([-2.0, 8.5, 1.13], 0.5))
         d['firstperson_righthand'].update({'translation': pos[0], 'scale': [pos[1]] * 3})
         d['firstperson_lefthand'].update({'translation': [-pos[0][0], pos[0][1], pos[0][2]], 'scale': [pos[1]] * 3})
         write(n, model(diag(p), d))
