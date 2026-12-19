@@ -11,13 +11,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ItemSupplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,7 +26,7 @@ import com.ysh061109.flare.effect.Marks;
  * 자폭 드론. 주인이 남긴 표식을 쫓아가 부딪히면 터지고, 표식이 없으면 주인 앞에 떠서 방패가 됩니다.
  * 날아오는 투사체를 몸으로 막아 내지만 맞을 때마다 내구도가 줄고, 누가 부수면 그 자리에서 터집니다.
  */
-public class Drone extends Mob implements ItemSupplier {
+public class Drone extends Mob {
 	public static final float HEALTH = 6.0F;
 	private static final int LIFE = 25 * 20;
 	private static final double BLAST = 2.5;
@@ -67,11 +65,6 @@ public class Drone extends Mob implements ItemSupplier {
 	}
 
 	@Override
-	public ItemStack getItem() {
-		return new ItemStack(Registrations.DRONE_CORE.get());
-	}
-
-	@Override
 	public boolean isPushable() {
 		return false;
 	}
@@ -88,7 +81,7 @@ public class Drone extends Mob implements ItemSupplier {
 			return;
 		}
 		if (age % 10 == 0)
-			level().playSound(null, getX(), getY(), getZ(), SoundEvents.NOTE_BLOCK_HAT, SoundSource.PLAYERS, 0.3F, 1.8F);
+			level().playSound(null, getX(), getY(), getZ(), SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 0.3F, 1.8F);
 
 		// 방패: 주인이 아닌 쪽에서 날아온 투사체를 몸으로 막습니다.
 		for (Projectile p : level().getEntitiesOfClass(Projectile.class, getBoundingBox().inflate(0.7), q -> q.isAlive() && q.getOwner() != owner)) {
@@ -135,7 +128,7 @@ public class Drone extends Mob implements ItemSupplier {
 		sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 1, 0, 0, 0, 0);
 		sl.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 30, 0.8, 0.5, 0.8, 0.06);
 		sl.sendParticles(ParticleTypes.SMOKE, c.x, c.y, c.z, 30, 0.8, 0.5, 0.8, 0.05);
-		sl.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 1.0F, 1.2F);
+		sl.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.0F, 1.2F);
 		for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(BLAST),
 				x -> x != this && x.isAlive() && x.position().distanceToSqr(c) <= BLAST * BLAST && (ownerId == null || !x.getUUID().equals(ownerId))))
 			e.hurt(sl.damageSources().generic(), BLAST_DAMAGE);

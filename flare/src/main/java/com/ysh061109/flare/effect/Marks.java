@@ -53,7 +53,7 @@ public final class Marks {
 		MARKS.add(new Mark(target, owner, level, until));
 		glow(target);
 		level.sendParticles(ParticleTypes.FIREWORK, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 24, 0.3, 0.4, 0.3, 0.08);
-		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.NOTE_BLOCK_PLING, SoundSource.PLAYERS, 1.0F, 1.6F);
+		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 1.0F, 1.6F);
 	}
 
 	/** 주인이 남긴 표식 중 가장 가까운 살아 있는 적(없으면 null). */
@@ -83,7 +83,7 @@ public final class Marks {
 			glow(m.target);
 			if (now % 20 == 0) {
 				m.level.sendParticles(ParticleTypes.END_ROD, m.target.getX(), m.target.getY() + m.target.getBbHeight() * 0.5, m.target.getZ(), 6, 0.3, 0.3, 0.3, 0.02);
-				m.level.playSound(null, m.target.getX(), m.target.getY(), m.target.getZ(), SoundEvents.NOTE_BLOCK_PLING, SoundSource.PLAYERS, 0.7F, 1.6F);
+				m.level.playSound(null, m.target.getX(), m.target.getY(), m.target.getZ(), SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 0.7F, 1.6F);
 			}
 		}
 	}
