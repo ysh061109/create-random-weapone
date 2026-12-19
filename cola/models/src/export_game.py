@@ -56,7 +56,7 @@ BOTTLE = dict(HELD, **{
   "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 3, 2], "scale": [0.8, 0.8, 0.8]},
   "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 3, 2], "scale": [0.8, 0.8, 0.8]}})
 H = 205.0
-B = bottle(nt=18, ny=40, flutes=False)  # 게임 모델: 면 수를 크게 줄임
+B = bottle(nt=14, ny=34, flutes=False)  # 게임 모델: 면 수를 크게 줄임
 B.pop('cola_glass')
 sc = 0.75/H
 full = center(B, sc, H)
@@ -72,11 +72,11 @@ ccap = center({'cola_cap': (B['cola_cap'][0] - [0, 205, 0] + [0, H/2, 0], B['col
 model_json('cola_cap', write('cola_cap', ccap, None), HELD)
 # 민트 사탕 낱알과 롤
 k = 0.75/H*1.6
-candy_m = {'mint_candy': lathe(candy_profile(n=24), 20)}
+candy_m = {'mint_candy': lathe(candy_profile(n=16), 16)}
 cm = {'mint_candy': (candy_m['mint_candy'][0] - [0, 4.5, 0], candy_m['mint_candy'][1], candy_m['mint_candy'][2])}
 cm = center({'mint_candy': (cm['mint_candy'][0] + [0, 0, 0], cm['mint_candy'][1], cm['mint_candy'][2])}, k*1.6, 0.0)
 model_json('mint_candy', write('mint_candy', cm, None), HELD)
-R = roll(nt=16, q=0.3)
+R = roll(nt=10, q=0.2)
 rm = center({n: (v - [0, 29.0, 0] + [0, 30.0, 0], uv, f) for n, (v, uv, f) in R.items()}, k*0.9, 60.0)
 model_json('mint_roll', write('mint_roll', rm, None), dict(HELD, **{
   "firstperson_righthand": {"rotation": [0, 0, 20], "translation": [1.5, 2, 0], "scale": [0.9, 0.9, 0.9]},

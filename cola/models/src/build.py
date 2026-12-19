@@ -108,7 +108,7 @@ def bottle(nt=128, ny=320, flutes=True):
     label = lathe(lab_p, nt, lambda T, Y: flute(T, Y), uv_v=lab_v)
     # 병뚜껑 (왕관 모양): 윗면 + 주름진 치마
     cap_p = np.array([(208.0, 0), (208.0, 11.6), (207.4, 13.4), (205.6, 14.6), (203.0, 15.0), (200.6, 15.9), (200.0, 16.3)])
-    cap_p = smooth_profile(cap_p.tolist(), 18)
+    cap_p = smooth_profile(cap_p.tolist(), 14)
     pleat = lambda T, Y: 1 + 0.045*np.abs(np.cos(10.5*T))**1.2*np.clip((207-Y)/6, 0, 1)
     cap = lathe(cap_p, nt*2, pleat)
     cap_in = lathe(np.c_[cap_p[:, 0]-0.5, np.maximum(cap_p[:, 1]-0.6, 0)], nt*2, pleat, flip=True)
