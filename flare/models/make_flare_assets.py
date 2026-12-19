@@ -69,6 +69,7 @@ def box(a, b, mat, rot=None):
          'faces': {s: dict(face) for s in ('north', 'south', 'east', 'west', 'up', 'down')}}
     if rot is not None:
         angle, axis, origin = rot
+        assert angle in (-45, -22.5, 0, 22.5, 45), f'허용되지 않는 회전 각도: {angle}'
         e['rotation'] = {'angle': angle, 'axis': axis, 'origin': origin}
     return [e]
 
@@ -120,8 +121,8 @@ def gun_elems():
     g += box((10.4, 6.2, 6.6), (10.9, 7.4, 9.4), 'dark')
     g += box((11.4, 6.6, 7.8), (11.9, 7.6, 8.2), 'steel')                 # 방아쇠
     # 손잡이: 뒤로 기울어진 짧은 플라스틱 그립 (아래로 내려옴)
-    g += box((11.2, 0.6, 6.8), (13.6, 6.6, 9.2), 'leather', rot=(-14, 'z', [12.4, 6.6, 8.0]))
-    g += box((11.0, 0.2, 6.8), (13.4, 1.4, 9.2), 'rubber', rot=(-14, 'z', [12.4, 6.6, 8.0]))
+    g += box((11.2, 0.6, 6.8), (13.6, 6.6, 9.2), 'leather', rot=(-22.5, 'z', [12.4, 6.6, 8.0]))
+    g += box((11.0, 0.2, 6.8), (13.4, 1.4, 9.2), 'rubber', rot=(-22.5, 'z', [12.4, 6.6, 8.0]))
     # 앞 조준점, 뒤 조준 홈
     g += box((0.6, 13.0, 7.6), (1.4, 13.6, 8.4), 'bright')
     g += box((8.8, 12.8, 7.6), (9.6, 13.2, 8.4), 'bright')
