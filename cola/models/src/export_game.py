@@ -85,32 +85,36 @@ model_json('mint_roll', write('mint_roll', rm, None), dict(HELD, **{
 # 입자 그림: 실제 콜라 간헐천처럼 크림색의 조밀한 거품 덩어리와 갈색 방울
 import numpy as np
 def puff(seed, path):
+    """흔든 콜라의 거품 덩어리: 빛을 많이 산란하는 크림색~연갈색 거품, 안쪽에 기포 고리가 보인다."""
     r = np.random.default_rng(seed); S = 32
     yy, xx = np.mgrid[0:S, 0:S]; cx = cy = (S-1)/2
-    dist = np.hypot(xx-cx, yy-cy)/ (S/2)
-    # 가장자리가 울퉁불퉁한 구름 모양: 여러 겹의 둥근 덩어리를 합침
+    dist = np.hypot(xx-cx, yy-cy)/(S/2)
     field = np.zeros((S, S))
-    for _ in range(9):
-        a = r.uniform(0, 6.283); rad = r.uniform(0, .38)
+    for _ in range(8):
+        a = r.uniform(0, 6.283); rad = r.uniform(0, .36)
         bx, by = cx+np.cos(a)*rad*S/2, cy+np.sin(a)*rad*S/2
-        br = r.uniform(.32, .52)
-        field = np.maximum(field, 1 - np.hypot(xx-bx, yy-by)/(br*S/2))
-    alpha = np.clip(field*2.2, 0, 1) * np.clip(1.25-dist, 0, 1)
-    shade = np.clip(0.5 + 0.5*((xx-cx) * -.5 + (yy-cy) * -.8) / (S/2), 0, 1)  # 흔든 콜라 거품: 거의 검은 갈색, 위쪽이 살짝 밝다
-    base = np.array([74, 46, 27]); dark = np.array([26, 15, 8])
-    rgb = base[None, None, :]*(shade[..., None]*.8+.2) + dark[None, None, :]*(1-shade[..., None]*.8-.2)
-    rgb += r.normal(0, 4, (S, S, 1))
-    for _ in range(14):  # 작은 기포 자국
-        bx, by = r.uniform(6, 26, 2); m = np.hypot(xx-bx, yy-by) < r.uniform(.8, 1.7)
-        rgb[m] = rgb[m]*.9 + 16
-    im = np.dstack([np.clip(rgb, 0, 255), alpha*235]).astype(np.uint8)
-    Image.fromarray(im, 'RGBA').filter(ImageFilter.GaussianBlur(.7)).resize((16, 16), Image.LANCZOS).save(path)
+        field = np.maximum(field, 1 - np.hypot(xx-bx, yy-by)/(r.uniform(.30, .46)*S/2))
+    alpha = np.clip(field*2.4, 0, 1) * np.clip(1.15-dist, 0, 1)
+    top = np.clip(0.5 - (yy-cy)/S*1.2, 0, 1)[..., None]          # 위쪽이 밝다
+    rgb = np.array([236, 214, 178])*top + np.array([150, 104, 66])*(1-top)
+    for _ in range(10):                                            # 기포 고리(밝은 테두리 + 어두운 속)
+        bx, by = r.uniform(9, 23, 2); rr = r.uniform(2.0, 3.6)
+        d = np.hypot(xx-bx, yy-by)
+        ring = np.abs(d-rr) < 0.9
+        rgb[ring] = [255, 246, 232]
+        rgb[d < rr-1.2] = rgb[d < rr-1.2]*0.78
+    rgb += r.normal(0, 3, (S, S, 1))
+    im = np.dstack([np.clip(rgb, 0, 255), alpha*240]).astype(np.uint8)
+    Image.fromarray(im, 'RGBA').filter(ImageFilter.GaussianBlur(.5)).resize((16, 16), Image.LANCZOS).save(path)
+
 def droplet(seed, path):
-    S = 16; im = Image.new('RGBA', (S*4, S*4), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.ellipse([10, 10, S*4-10, S*4-10], fill=(16, 8, 3, 250))
-    d.ellipse([16, 14, 30, 26], fill=(70, 42, 24, 220))
-    d.ellipse([20, 17, 25, 21], fill=(170, 130, 100, 230))
-    im.filter(ImageFilter.GaussianBlur(1.2)).resize((S, S), Image.LANCZOS).save(path)
+    """콜라 줄기 방울: 거의 검은 갈색의 젖은 액체, 위쪽에 빛 반사가 하나 있다."""
+    S = 32; im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.ellipse([5, 5, S-5, S-5], fill=(52, 28, 14, 255))       # 테두리: 살짝 밝은 갈색
+    d.ellipse([8, 8, S-8, S-8], fill=(12, 6, 3, 255))         # 속: 거의 검정
+    d.ellipse([9, 7, 15, 13], fill=(246, 236, 222, 245))      # 주 하이라이트
+    d.ellipse([18, 19, 21, 22], fill=(120, 74, 44, 200))      # 보조 반사
+    im.filter(ImageFilter.GaussianBlur(.6)).resize((16, 16), Image.LANCZOS).save(path)
 for i in range(4): puff(i*17+3, f'{PT}/foam_{i}.png')
 for i in range(2): droplet(i, f'{PT}/drop_{i}.png')
 for f in ('foam.png', 'drop.png'):
