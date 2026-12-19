@@ -76,7 +76,7 @@ public class ForgedWeapon extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-		tooltip.add(Component.translatable("smith.tip.weapon1", String.format("%.0f", weapon.damage), weapon.durability).withStyle(ChatFormatting.RED));
+		tooltip.add(Component.translatable("smith.tip.weapon1", String.format("%.2f", weapon.damage).replaceAll("0+$", "").replaceAll("\\.$", ""), weapon.durability).withStyle(ChatFormatting.RED));
 		tooltip.add(Component.translatable("smith.tip.weapon2").withStyle(ChatFormatting.GRAY));
 	}
 }

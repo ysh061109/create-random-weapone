@@ -20,5 +20,5 @@
   "smith.tip.bench2": "웅크리고 우클릭: 만들 무기를 바꿉니다.",
   "smith.tip.bench3": "고른 무기: %s",
   "smith.tip.weapon1": "공격력 %s, 내구도 %s",
-  "smith.tip.weapon2": "부서지면 들어간 재료를 돌려받습니다."
+  "smith.tip.weapon2": "부서지면 들어간 재료의 절반을 돌려받습니다."
 }

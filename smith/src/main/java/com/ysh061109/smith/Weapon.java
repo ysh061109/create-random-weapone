@@ -7,10 +7,10 @@ import net.minecraft.world.item.Items;
 
 /** 만들 수 있는 무기들. 내구도는 아주 낮고 공격력은 높습니다. 부서지면 cost를 그대로 돌려줍니다. */
 public enum Weapon {
-	SWORD("forged_sword", "sword", 11.0, 1.6, 6, 0.0, 0.0, new Cost(Items.IRON_INGOT, 2), new Cost(Items.STICK, 1)),
-	AXE("forged_axe", "axe", 14.0, 1.0, 5, 0.0, 0.0, new Cost(Items.IRON_INGOT, 3), new Cost(Items.STICK, 2)),
-	SPEAR("forged_spear", "spear", 9.0, 1.4, 8, 1.5, 0.0, new Cost(Items.IRON_INGOT, 2), new Cost(Items.STICK, 3)),
-	HAMMER("forged_hammer", "hammer", 18.0, 0.9, 3, 0.0, 1.5, new Cost(Items.IRON_INGOT, 4), new Cost(Items.STICK, 2));
+	SWORD("forged_sword", "sword", 6.5, 1.6, 6, 0.0, 0.0, new Cost(Items.IRON_INGOT, 2), new Cost(Items.STICK, 1)),
+	AXE("forged_axe", "axe", 6.75, 1.0, 5, 0.0, 0.0, new Cost(Items.IRON_INGOT, 3), new Cost(Items.STICK, 2)),
+	SPEAR("forged_spear", "spear", 6.25, 1.4, 8, 0.5, 0.0, new Cost(Items.IRON_INGOT, 2), new Cost(Items.STICK, 3)),
+	HAMMER("forged_hammer", "hammer", 6.75, 0.9, 3, 0.0, 1.5, new Cost(Items.IRON_INGOT, 4), new Cost(Items.STICK, 2));
 
 	public record Cost(Item item, int count) {}
 

@@ -64,11 +64,17 @@ public final class Forge {
 		return true;
 	}
 
-	/** 무기가 부서질 때 들어간 재료를 모두 돌려줍니다. */
+	/** 무기가 부서질 때 들어간 재료의 절반(내림)만 돌려줍니다. */
 	public static void refund(Player player, Weapon weapon) {
-		for (Weapon.Cost c : weapon.cost)
-			give(player, new ItemStack(c.item(), c.count()));
-		player.displayClientMessage(Component.translatable("smith.refund", Component.translatable("item.smith." + weapon.id), costText(weapon)).withStyle(ChatFormatting.YELLOW), true);
+		List<String> back = new ArrayList<>();
+		for (Weapon.Cost c : weapon.cost) {
+			int n = c.count() / 2;
+			if (n > 0) {
+				give(player, new ItemStack(c.item(), n));
+				back.add(materialName(new Weapon.Cost(c.item(), n)));
+			}
+		}
+		player.displayClientMessage(Component.translatable("smith.refund", Component.translatable("item.smith." + weapon.id), String.join(", ", back)).withStyle(ChatFormatting.YELLOW), true);
 		if (player.level() instanceof ServerLevel level) {
 			level.playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.9f, 1.0f);
 			level.playSound(null, player.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.6f, 0.8f);

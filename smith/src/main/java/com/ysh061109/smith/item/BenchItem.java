@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 
 /** 휴대용 제작대: 우클릭으로 고른 무기를 벼리고, 웅크리고 우클릭하면 만들 무기를 바꿉니다. */
 public class BenchItem extends Item {
-	public static final int COOLDOWN = 14;
+	public static final int COOLDOWN = 30;
 	private static final String PICK = "Pick";
 
 	public BenchItem(Properties properties) {

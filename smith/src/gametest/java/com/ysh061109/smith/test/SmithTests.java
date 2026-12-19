@@ -95,12 +95,12 @@ public class SmithTests {
 	}
 
 	@GameTest(template = "empty", batch = "smith4")
-	public static void weaponsAreStrongButFragile(GameTestHelper helper) {
+	public static void weaponsSitBetweenIronAndDiamond(GameTestHelper helper) {
 		for (Weapon weapon : Weapon.values()) {
 			ItemStack stack = new ItemStack(Registrations.WEAPONS.get(weapon).get());
 			double damage = stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE).stream().mapToDouble(m -> m.getAmount()).sum() + 1.0;
-			if (damage < 9.0)
-				helper.fail(weapon + " 공격력이 낮습니다: " + damage);
+			if (damage <= 6.0 || damage >= 7.0)
+				helper.fail(weapon + " 공격력이 철 검(6)과 다이아 검(7) 사이가 아닙니다: " + damage);
 			if (stack.getMaxDamage() > 8)
 				helper.fail(weapon + " 내구도가 너무 높습니다: " + stack.getMaxDamage());
 		}
@@ -118,24 +118,24 @@ public class SmithTests {
 		sword.getItem().hurtEnemy(sword, cow, player);
 		if (!sword.isEmpty())
 			helper.fail("마지막 내구도를 쓰고도 무기가 부서지지 않았습니다");
-		if (count(player, Items.IRON_INGOT) != 2 || count(player, Items.STICK) != 1)
-			helper.fail("재료를 그대로 돌려받지 못했습니다: 철 " + count(player, Items.IRON_INGOT) + ", 막대기 " + count(player, Items.STICK));
+		if (count(player, Items.IRON_INGOT) != 1 || count(player, Items.STICK) != 0)
+			helper.fail("재료의 절반을 돌려받지 못했습니다: 철 " + count(player, Items.IRON_INGOT) + ", 막대기 " + count(player, Items.STICK));
 		helper.succeed();
 	}
 
 	@GameTest(template = "empty", batch = "smith6")
-	public static void forgedSwordKillsInOneHit(GameTestHelper helper) {
+	public static void forgedSwordHitsForMoreThanIron(GameTestHelper helper) {
 		ServerPlayer player = smith(helper, "fighter");
 		Cow cow = helper.spawn(EntityType.COW, new Vec3(1.5, 2, 2.0));
 		cow.setNoAi(true);
 		ItemStack sword = new ItemStack(Registrations.WEAPONS.get(Weapon.SWORD).get());
-		player.setItemInHand(InteractionHand.MAIN_HAND, sword);
 		double damage = sword.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE).stream().mapToDouble(m -> m.getAmount()).sum() + 1.0;
-		if (damage < 11.0)
-			helper.fail("벼린 검을 들었을 때 공격력이 낮습니다: " + damage);
+		if (damage <= 6.0 || damage >= 7.0)
+			helper.fail("벼린 검 공격력이 철 검과 다이아 검 사이가 아닙니다: " + damage);
+		float before = cow.getHealth();
 		cow.hurt(player.damageSources().playerAttack(player), (float) damage);
-		if (cow.isAlive())
-			helper.fail("벼린 검 한 번에 소가 죽지 않았습니다: 체력 " + cow.getHealth());
+		if (before - cow.getHealth() < 6.0f)
+			helper.fail("철 검보다 강하지 않습니다: 피해 " + (before - cow.getHealth()));
 		helper.succeed();
 	}
 }
