@@ -78,10 +78,34 @@ public class Screenshots {
 		// 손에 든 모습(1인칭)
 		for (Weapon w : Weapon.values()) {
 			hold(w);
-			shot(6, "fp_" + w.key);
+			shot(16, "fp_" + w.key);
 		}
 		server(25, player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registrations.BENCH.get())));
-		shot(6, "fp_bench");
+		shot(16, "fp_bench");
+		// 손에 든 모습(옆에서): 안 보이는 받침대로 카메라를 옮겨 옆모습을 찍는다
+		server(2, player -> {
+			var stand = new net.minecraft.world.entity.decoration.ArmorStand(player.serverLevel(), player.getX() + 3.2, player.getY(), player.getZ());
+			stand.setInvisible(true);
+			stand.setNoGravity(true);
+			stand.setYRot(90f);
+			stand.setYHeadRot(90f);
+			stand.setYBodyRot(90f);
+			stand.setXRot(8f);
+			player.serverLevel().addFreshEntity(stand);
+		});
+		step(4, () -> {
+			Minecraft mc = Minecraft.getInstance();
+			for (var e : mc.level.entitiesForRendering())
+				if (e instanceof net.minecraft.world.entity.decoration.ArmorStand)
+					mc.setCameraEntity(e);
+		});
+		for (Weapon w : Weapon.values()) {
+			hold(w);
+			shot(10, "side_" + w.key);
+		}
+		server(25, player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registrations.BENCH.get())));
+		shot(10, "side_bench");
+		step(1, () -> Minecraft.getInstance().setCameraEntity(Minecraft.getInstance().player));
 		// 손에 든 모습(3인칭)
 		step(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 		for (Weapon w : Weapon.values()) {
