@@ -1,0 +1,17 @@
+{
+  "itemGroup.flare": "플레어 관제사",
+  "item.flare.flare_gun": "조명탄 발사기",
+  "item.flare.flare_shell": "조명탄",
+  "item.flare.drone_caller": "관제 호출기",
+  "item.flare.drone_core": "자폭 드론",
+  "entity.flare.flare_shot": "조명탄",
+  "entity.flare.drone": "자폭 드론",
+  "flare.kit": "조명탄 발사기, 조명탄, 관제 호출기를 받았습니다.",
+  "flare.no_shell": "조명탄이 없습니다.",
+  "flare.drone_busy": "드론이 이미 떠 있습니다. 부서지거나 사라진 뒤에 다시 부를 수 있습니다.",
+  "flare.tip.gun1": "우클릭: 조명탄을 쏩니다. 맞힌 적은 표식이 남아 빛나고 드론이 쫓습니다.",
+  "flare.tip.gun2": "웅크리고 우클릭: 떨어진 자리에 조명 지대를 만듭니다. 재장전이 길어요.",
+  "flare.tip.gun3": "조명탄에는 살상력이 없습니다. 표식은 15초 뒤 사라집니다.",
+  "flare.tip.caller1": "우클릭: 자폭 드론을 앞에 띄웁니다. 1분에 한 번만 쓸 수 있습니다.",
+  "flare.tip.caller2": "드론은 25초 뒤 사라집니다. 맞은 투사체는 막지만, 부서지면 그 자리에서 터집니다."
+}
