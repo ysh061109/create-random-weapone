@@ -10,6 +10,7 @@ import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.ysh061109.cola.ColaMod;
+import com.ysh061109.cola.Spray;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
@@ -17,6 +18,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
@@ -24,16 +27,25 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * 병 입에서 나가는 콜라 줄기를 이어진 리본으로 그린다. 매 틱 서버가 보내는 분사마다 짧은 리본 하나가 생기고,
- * 그 리본들이 겹쳐 이어지면 검은 갈색 기둥이 된다. 가장자리에는 연한 크림색 거품 띠가 살짝 감싼다.
+ * 병 입에서 나가는 콜라 액체를 그린다.
+ * <ul>
+ * <li>줄기: 매 틱 서버가 보내는 분사마다 짧은 액체 조각이 생기고, 이어지면 중력에 따라 포물선을 그리는 기둥이 된다.
+ * 단면은 두 방향으로 교차한 띠라서 어느 쪽에서 봐도 두께가 있다. 표면에는 빛 반사가 천천히 흐른다.</li>
+ * <li>물방울: 줄기 끝에서 떨어져 나가는 작은 방울들. 둥근 점이 아니라 진행 방향으로 늘어진 줄무늬로 그리고, 중력을 받는다.</li>
+ * </ul>
+ * 벽은 줄기와 물방울 모두 벽 앞에서 멈춘다.
  */
 @Mod.EventBusSubscriber(modid = ColaMod.ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Ribbon {
-	/** 리본 하나가 살아 있는 틱 수. 서버가 매 틱 새로 쏘므로 짧아도 줄기는 끊기지 않는다. */
+	/** 줄기 조각 하나가 살아 있는 틱 수. 서버가 매 틱 새로 쏘므로 짧아도 줄기는 끊기지 않는다. */
 	private static final int LIFE = 12;
-	private static final int SEGMENTS = 14;
+	private static final int SEGMENTS = 18;
+	private static final int DROP_LIFE = 16;
+	/** 액체에 작용하는 중력(틱당 가속도). 바닐라 낙하 가속도보다 조금 약하다. */
+	private static final double G = 0.045;
 	private static final ResourceLocation WHITE = new ResourceLocation("minecraft", "textures/misc/white.png");
 	private static final List<Ribbon> LIVE = new ArrayList<>();
+	private static final List<Drop> DROPS = new ArrayList<>();
 
 	private final Vec3 origin;
 	private final Vec3 dir;
@@ -42,6 +54,8 @@ public final class Ribbon {
 	private final long born;
 	/** 벽까지 닿는 거리. 이보다 길게 그리지 않는다. */
 	private final double reach;
+
+	private record Drop(Vec3 origin, Vec3 vel, long born) {}
 
 	private Ribbon(Vec3 origin, Vec3 dir, double speed, float power, long born, double reach) {
 		this.origin = origin;
@@ -52,9 +66,29 @@ public final class Ribbon {
 		this.reach = reach;
 	}
 
-	/** 서버가 보낸 분사 한 틱분을 리본으로 등록한다. 클라이언트 메인 스레드에서만 부른다. */
+	/** 서버가 보낸 분사 한 틱분을 액체 조각으로 등록한다. 클라이언트 메인 스레드에서만 부른다. */
 	public static void spawn(Vec3 origin, Vec3 dir, double speed, float power, long born, double reach) {
 		LIVE.add(new Ribbon(origin, safeNormal(dir), speed, power, born, reach));
+	}
+
+	/**
+	 * 줄기 끝 근처에서 떨어져 나가는 물방울. 벽 앞에서 떨어질 만큼만 만들고, 벽을 넘을 것 같으면 만들지 않는다.
+	 */
+	public static void spawnDrops(Level level, Vec3 mouth, Vec3 dir, double speed, double power, long born, double reach, RandomSource r) {
+		Vec3 d = safeNormal(dir);
+		int n = 1 + (int) (3 * power);
+		for (int i = 0; i < n; i++) {
+			double s = reach * (0.55 + 0.4 * r.nextDouble());
+			if (s < 0.3)
+				continue;
+			Vec3 at = mouth.add(d.scale(s));
+			Vec3 vel = d.scale(speed * (0.6 + 0.5 * r.nextDouble()))
+				.add(r.nextGaussian() * 0.025, r.nextGaussian() * 0.025 + 0.03, r.nextGaussian() * 0.025);
+			double travel = vel.length() * DROP_LIFE;
+			if (Spray.wallReach(level, null, at, safeNormal(vel), travel) < travel)
+				continue;
+			DROPS.add(new Drop(at, vel, born));
+		}
 	}
 
 	@SubscribeEvent
@@ -64,9 +98,10 @@ public final class Ribbon {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) {
 			LIVE.clear();
+			DROPS.clear();
 			return;
 		}
-		if (LIVE.isEmpty())
+		if (LIVE.isEmpty() && DROPS.isEmpty())
 			return;
 
 		long now = mc.level.getGameTime();
@@ -92,41 +127,84 @@ public final class Ribbon {
 			double len = Math.min(r.speed * age, r.reach);
 			double fade = 1.0 - age / LIFE;
 			double width = 0.09 + r.power * 0.06;
-			// 바깥의 연한 거품 띠 → 검은 갈색 줄기 → 가운데 빛 반사 띠 순서로 겹친다
-			r.draw(vc, m, nm, cam, len, width * 2.4, age, 0.93f, 0.85f, 0.72f, (float) (0.22 * fade));
-			r.draw(vc, m, nm, cam, len, width, age, 0.07f, 0.035f, 0.02f, (float) (0.92 * fade));
-			r.draw(vc, m, nm, cam, len, width * 0.22, age, 1.0f, 0.97f, 0.92f, (float) (0.55 * fade));
+			// 바깥의 연한 거품 띠 → 검은 갈색 액체 → 흐르는 빛 반사 띠 순서로 겹친다
+			r.column(vc, m, nm, cam, len, width * 2.4, age, 0.93f, 0.85f, 0.72f, (float) (0.22 * fade), 0, SEGMENTS);
+			r.column(vc, m, nm, cam, len, width, age, 0.07f, 0.035f, 0.02f, (float) (0.92 * fade), 0, SEGMENTS);
+			int start = (int) ((age * 1.2) % SEGMENTS);
+			r.column(vc, m, nm, cam, len, width * 0.5, age, 1.0f, 0.97f, 0.92f, (float) (0.6 * fade), start, Math.min(SEGMENTS, start + 4));
 		}
+
+		drawDrops(vc, m, nm, cam, now, partial);
 
 		buffers.endBatch(type);
 		ps.popPose();
 	}
 
-	/** 중심선을 따라 카메라를 향한 띠를 그린다. 끝으로 갈수록 가늘어진다. */
-	private void draw(VertexConsumer vc, Matrix4f m, Matrix3f nm, Vec3 cam, double len, double width, double age,
-			float red, float green, float blue, float alpha) {
+	/** 위치 = 출발점 + 진행 방향 이동 + 중력에 의한 아래로 휘어짐. 두 방향으로 교차한 띠를 그린다. */
+	private void column(VertexConsumer vc, Matrix4f m, Matrix3f nm, Vec3 cam, double len, double width, double age,
+			float red, float green, float blue, float alpha, int from, int to) {
 		if (alpha <= 0.001f || len <= 0.01)
 			return;
 		Vec3[] p = new Vec3[SEGMENTS + 1];
-		Vec3[] side = new Vec3[SEGMENTS + 1];
+		Vec3[] sideA = new Vec3[SEGMENTS + 1];
+		Vec3[] sideB = new Vec3[SEGMENTS + 1];
 		for (int i = 0; i <= SEGMENTS; i++) {
 			double t = i / (double) SEGMENTS;
-			// 줄기가 살짝 출렁이고, 끝으로 갈수록 흔들림이 커진다
-			double wob = Math.sin(t * 7.0 + age * 0.6) * 0.04 * t;
-			p[i] = origin.add(dir.scale(len * t)).add(0, wob, 0);
+			double s = len * t;
+			double ticks = s / speed;
+			double sag = 0.5 * G * ticks * ticks; // 중력에 의해 아래로 휘어진다
+			// 표면이 살짝 출렁인다. 끝으로 갈수록 크게.
+			double wob = Math.sin(t * 7.0 + age * 0.6) * 0.035 * t;
+			p[i] = origin.add(dir.scale(s)).add(wob, -sag, 0);
 		}
 		for (int i = 0; i <= SEGMENTS; i++) {
 			double t = i / (double) SEGMENTS;
-			Vec3 view = p[i].subtract(cam);
-			Vec3 right = safeNormal(dir.cross(view));
-			side[i] = right.scale(width * (1.0 - 0.65 * t) * 0.5);
+			Vec3 right = safeNormal(dir.cross(p[i].subtract(cam)));
+			Vec3 up = safeNormal(dir.cross(right));
+			double w = width * (1.0 - 0.65 * t) * 0.5;
+			sideA[i] = right.scale(w);
+			sideB[i] = up.scale(w);
 		}
-		for (int i = 0; i < SEGMENTS; i++) {
+		strip(vc, m, nm, p, sideA, from, to, red, green, blue, alpha);
+		strip(vc, m, nm, p, sideB, from, to, red, green, blue, alpha);
+	}
+
+	private static void strip(VertexConsumer vc, Matrix4f m, Matrix3f nm, Vec3[] p, Vec3[] side, int from, int to,
+			float red, float green, float blue, float alpha) {
+		for (int i = from; i < to; i++) {
 			vertex(vc, m, nm, p[i].subtract(side[i]), red, green, blue, alpha);
 			vertex(vc, m, nm, p[i].add(side[i]), red, green, blue, alpha);
 			vertex(vc, m, nm, p[i + 1].add(side[i + 1]), red, green, blue, alpha);
 			vertex(vc, m, nm, p[i + 1].subtract(side[i + 1]), red, green, blue, alpha);
 		}
+	}
+
+	/** 물방울은 진행 방향으로 늘어진 줄무늬로 그린다. 바깥으로 튄 물방울이 점처럼 보이지 않게. */
+	private static void drawDrops(VertexConsumer vc, Matrix4f m, Matrix3f nm, Vec3 cam, long now, float partial) {
+		for (Iterator<Drop> it = DROPS.iterator(); it.hasNext();) {
+			Drop d = it.next();
+			double age = now - d.born + partial;
+			if (age >= DROP_LIFE) {
+				it.remove();
+				continue;
+			}
+			Vec3 pos = at(d, age);
+			Vec3 prev = at(d, Math.max(0, age - 0.9));
+			Vec3 streak = pos.subtract(prev);
+			if (streak.length() < 1e-6)
+				continue;
+			Vec3 right = safeNormal(streak.cross(pos.subtract(cam)));
+			Vec3 sideV = right.scale(0.0375);
+			float alpha = (float) (0.95 * (1.0 - age / DROP_LIFE));
+			vertex(vc, m, nm, prev.subtract(sideV), 0.07f, 0.035f, 0.02f, alpha);
+			vertex(vc, m, nm, prev.add(sideV), 0.07f, 0.035f, 0.02f, alpha);
+			vertex(vc, m, nm, pos.add(sideV), 0.07f, 0.035f, 0.02f, alpha);
+			vertex(vc, m, nm, pos.subtract(sideV), 0.07f, 0.035f, 0.02f, alpha);
+		}
+	}
+
+	private static Vec3 at(Drop d, double age) {
+		return d.origin.add(d.vel.scale(age)).add(0, -0.5 * G * age * age, 0);
 	}
 
 	private static void vertex(VertexConsumer vc, Matrix4f m, Matrix3f nm, Vec3 v, float r, float g, float b, float a) {

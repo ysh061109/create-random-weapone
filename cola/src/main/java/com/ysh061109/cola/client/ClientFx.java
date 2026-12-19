@@ -38,7 +38,7 @@ public final class ClientFx {
 	public static void jet(Network.Jet p) {
 		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null)
-			return;
+		return;
 		RandomSource r = level.random;
 		Vec3 dir = new Vec3(p.dx(), p.dy(), p.dz());
 		double power = Math.max(0.1, p.power());
@@ -46,11 +46,7 @@ public final class ClientFx {
 		Vec3 mouth = new Vec3(p.x(), p.y(), p.z());
 		double reach = Spray.wallReach(level, null, mouth, dir, 5.5 + power * 3.5); // 서버와 같은 사거리와 벽 계산
 		Ribbon.spawn(mouth, dir, speed, (float) power, level.getGameTime(), reach);
-		for (int i = 0; i < 14; i++) { // 리본 줄기 위에 흩어지는 검은 물방울
-			double along = r.nextDouble() * speed;
-			shoot(level, Registrations.STREAM.get(), p.x() + dir.x * along, p.y() + dir.y * along, p.z() + dir.z * along,
-				dir, speed * (1.0 + r.nextDouble() * 0.25), 0.004 + along * 0.06, r);
-		}
+		Ribbon.spawnDrops(level, mouth, dir, speed, power, level.getGameTime(), reach, r); // 줄기 끝에서 떨어지는 액체 방울
 		for (int i = 0; i < 12; i++) { // 줄기를 감싸는 밝은 크림색 거품 (빛을 많이 산란해 색이 연하다)
 			double along = r.nextDouble() * speed * 0.6;
 			shoot(level, Registrations.FOAM.get(), p.x() + dir.x * along, p.y() + dir.y * along, p.z() + dir.z * along,
@@ -58,8 +54,6 @@ public final class ClientFx {
 		}
 		for (int i = 0; i < 10; i++) // 갈색 빛이 도는 탄산 안개
 			shoot(level, Registrations.MIST.get(), p.x(), p.y(), p.z(), dir, speed * (0.4 + r.nextDouble() * 0.9), 0.07, r);
-		for (int i = 0; i < 4; i++) // 옆으로 튀는 검은 방울
-			shoot(level, Registrations.DROP.get(), p.x(), p.y(), p.z(), dir, speed * (0.5 + r.nextDouble() * 0.5), 0.45, r);
 	}
 
 	/** 위로 솟는 거품 기둥(던진 콜라의 폭발, 사탕을 넣을 때의 부글거림). */
