@@ -51,7 +51,7 @@ public class FlareShot extends ThrowableItemProjectile {
 				Zones.add(sl, result.getLocation(), ownerId);
 			double x = getX(), y = getY(), z = getZ();
 			sl.sendParticles(ParticleTypes.FIREWORK, x, y, z, 30, 0.3, 0.3, 0.3, 0.15);
-			sl.playSound(null, x, y, z, SoundEvents.FIREWORK_ROCKET_BLAST.value(), SoundSource.PLAYERS, 1.0F, 1.2F);
+			sl.playSound(null, x, y, z, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 1.0F, 1.2F);
 			discard();
 		}
 	}

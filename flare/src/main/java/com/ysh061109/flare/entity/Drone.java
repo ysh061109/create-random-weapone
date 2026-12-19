@@ -128,7 +128,7 @@ public class Drone extends Mob {
 		sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 1, 0, 0, 0, 0);
 		sl.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 30, 0.8, 0.5, 0.8, 0.06);
 		sl.sendParticles(ParticleTypes.SMOKE, c.x, c.y, c.z, 30, 0.8, 0.5, 0.8, 0.05);
-		sl.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.0F, 1.2F);
+		sl.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 1.0F, 1.2F);
 		for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(BLAST),
 				x -> x != this && x.isAlive() && x.position().distanceToSqr(c) <= BLAST * BLAST && (ownerId == null || !x.getUUID().equals(ownerId))))
 			e.hurt(sl.damageSources().generic(), BLAST_DAMAGE);

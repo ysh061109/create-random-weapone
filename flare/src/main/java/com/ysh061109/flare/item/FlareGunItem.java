@@ -45,7 +45,7 @@ public class FlareGunItem extends Item {
 			FlareShot shot = new FlareShot(sl, player, zone);
 			shot.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.4F, 1.0F);
 			sl.addFreshEntity(shot);
-			sl.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH.value(), SoundSource.PLAYERS, 0.9F, zone ? 0.6F : 1.3F);
+			sl.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 0.9F, zone ? 0.6F : 1.3F);
 		}
 		player.getCooldowns().addCooldown(this, zone ? ZONE_COOLDOWN : SHOT_COOLDOWN);
 		return InteractionResultHolder.sidedSuccess(gun, level.isClientSide);

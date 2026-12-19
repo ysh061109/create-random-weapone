@@ -41,7 +41,7 @@ public class DroneCallerItem extends Item {
 				sp.displayClientMessage(Component.translatable("flare.drone_busy"), true);
 				return InteractionResultHolder.fail(stack);
 			}
-			sl.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE.value(), SoundSource.PLAYERS, 0.8F, 1.6F);
+			sl.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.6F);
 			player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SLOW_TICKS, 0, false, false));
 			player.getCooldowns().addCooldown(this, COOLDOWN);
 		}
