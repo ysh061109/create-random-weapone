@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +20,8 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import org.joml.Vector3f;
+
 import com.ysh061109.flare.Registrations;
 import com.ysh061109.flare.effect.Marks;
 
@@ -33,6 +36,8 @@ public class Drone extends Mob {
 	private static final float BLAST_DAMAGE = 8.0F;
 	private static final float SHIELD_DAMAGE = 1.0F;
 	private static final Map<UUID, Drone> ACTIVE = new HashMap<>();
+	/** 위험 표시용 밝은 빨간 입자. */
+	private static final DustParticleOptions WARN = new DustParticleOptions(new Vector3f(1.0F, 0.1F, 0.05F), 1.1F);
 
 	private UUID ownerId;
 	private int age;
@@ -95,6 +100,8 @@ public class Drone extends Mob {
 		Vec3 goal;
 		if (target != null) {
 			goal = target.position().add(0, target.getBbHeight() * 0.5, 0);
+			if (level() instanceof ServerLevel sl && age % 3 == 0 && position().distanceTo(goal) < 7.0)
+				warn(sl, target);
 			if (position().distanceTo(goal) < 1.5) {
 				boom();
 				return;
@@ -126,6 +133,11 @@ public class Drone extends Mob {
 			return;
 		Vec3 c = position();
 		sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+		sl.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 3, 0.5, 0.4, 0.5, 0);
+		sl.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y, c.z, 24, 0.9, 0.6, 0.9, 0.04);
+		sl.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 36, 1.2, 0.8, 1.2, 0.5);
+		sl.sendParticles(ParticleTypes.FIREWORK, c.x, c.y, c.z, 20, 0.8, 0.6, 0.8, 0.2);
+		sl.sendParticles(WARN, c.x, c.y, c.z, 30, BLAST * 0.5, 0.3, BLAST * 0.5, 0.02);
 		sl.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 30, 0.8, 0.5, 0.8, 0.06);
 		sl.sendParticles(ParticleTypes.SMOKE, c.x, c.y, c.z, 30, 0.8, 0.5, 0.8, 0.05);
 		sl.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 1.0F, 1.2F);
@@ -133,6 +145,19 @@ public class Drone extends Mob {
 				x -> x != this && x.isAlive() && x.position().distanceToSqr(c) <= BLAST * BLAST && (ownerId == null || !x.getUUID().equals(ownerId))))
 			e.hurt(sl.damageSources().generic(), BLAST_DAMAGE);
 		retire();
+	}
+
+	/** 접근 중인 목표 위에 빨간 느낌표를 띄우고, 폭발 반경을 바닥에 붉은 링으로 보여 줍니다. */
+	private void warn(ServerLevel sl, LivingEntity target) {
+		Vec3 top = target.position().add(0, target.getBbHeight() + 0.5, 0);
+		for (int i = 0; i < 3; i++)
+			sl.sendParticles(WARN, top.x, top.y + i * 0.22, top.z, 1, 0, 0, 0, 0);
+		sl.sendParticles(WARN, top.x, top.y - 0.55, top.z, 1, 0, 0, 0, 0);
+		Vec3 base = target.position();
+		for (int i = 0; i < 20; i++) {
+			double a = i * Math.PI * 2 / 20;
+			sl.sendParticles(WARN, base.x + Math.cos(a) * BLAST, base.y + 0.05, base.z + Math.sin(a) * BLAST, 1, 0, 0, 0, 0);
+		}
 	}
 
 	private void vanish() {
