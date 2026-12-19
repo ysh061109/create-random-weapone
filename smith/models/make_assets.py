@@ -163,9 +163,9 @@ if __name__ == '__main__':
         # (크기, 위치) — 검·창은 화면 가장자리에서 안쪽으로, 도끼·망치는 잘리지 않게 위로 올렸습니다
         scale, tr = {
             'forged_sword': (0.5, [0.7, 3.4, 1.0]),
-            'forged_axe': (0.5, [0.7, 4.6, 1.0]),
+            'forged_axe': (0.45, [0.8, 7.0, 1.0]),
             'forged_spear': (0.45, [0.6, 3.2, 1.0]),
-            'forged_hammer': (0.5, [0.7, 4.8, 1.0]),
+            'forged_hammer': (0.45, [0.8, 7.0, 1.0]),
         }.get(n, (0.5, [0.8, 3.6, 1.0]))
         d['firstperson_righthand'].update({'translation': tr, 'scale': [scale] * 3})
         d['firstperson_lefthand'].update({'translation': tr, 'scale': [scale] * 3})
