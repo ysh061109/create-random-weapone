@@ -42,12 +42,12 @@ public final class ClientFx {
 		Vec3 dir = new Vec3(p.dx(), p.dy(), p.dz());
 		double power = Math.max(0.1, p.power());
 		double speed = 0.55 + power * 0.45;
-		for (int i = 0; i < 30; i++) { // 거의 검은 콜라 줄기: 입 근처는 촘촘하고 멀어질수록 조금씩 퍼진다
+		for (int i = 0; i < 70; i++) { // 거의 검은 콜라 줄기: 입 근처는 촘촘하고 멀어질수록 조금씩 퍼진다
 			double along = r.nextDouble() * speed;
 			shoot(level, Registrations.STREAM.get(), p.x() + dir.x * along, p.y() + dir.y * along, p.z() + dir.z * along,
 				dir, speed * (1.0 + r.nextDouble() * 0.25), 0.004 + along * 0.06, r);
 		}
-		for (int i = 0; i < 6; i++) { // 줄기를 감싸는 밝은 크림색 거품 (빛을 많이 산란해 색이 연하다)
+		for (int i = 0; i < 12; i++) { // 줄기를 감싸는 밝은 크림색 거품 (빛을 많이 산란해 색이 연하다)
 			double along = r.nextDouble() * speed * 0.6;
 			shoot(level, Registrations.FOAM.get(), p.x() + dir.x * along, p.y() + dir.y * along, p.z() + dir.z * along,
 				dir, speed * (0.7 + r.nextDouble() * 0.4), 0.05, r);
