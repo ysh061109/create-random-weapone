@@ -6,7 +6,7 @@
   "item.flare.drone_core": "자폭 드론",
   "entity.flare.flare_shot": "조명탄",
   "entity.flare.drone": "자폭 드론",
-  "flare.kit": "조명탄 발사기, 조명탄, 관제 호출기를 받았습니다.",
+  "flare.kit": "플레어건, 조명탄, 관제 호출기를 받았습니다.",
   "flare.no_shell": "조명탄이 없습니다.",
   "flare.drone_busy": "드론이 이미 떠 있습니다. 부서지거나 사라진 뒤에 다시 부를 수 있습니다.",
   "flare.tip.gun1": "우클릭: 조명탄을 쏩니다. 맞힌 적은 표식이 남아 빛나고 드론이 쫓습니다.",
