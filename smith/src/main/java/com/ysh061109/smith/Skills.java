@@ -174,7 +174,6 @@ public final class Skills {
 	/** 플레이어를 쓰러뜨리면 철 2개를 받습니다. */
 	@SubscribeEvent
 	public static void onDeath(LivingDeathEvent event) {
-		SmithMod.LOGGER.info("KILLDEBUG handler {} src={}", event.getEntity(), event.getSource().getEntity());
 		if (!(event.getEntity() instanceof ServerPlayer victim))
 			return;
 		if (!(event.getSource().getEntity() instanceof ServerPlayer killer) || killer == victim)

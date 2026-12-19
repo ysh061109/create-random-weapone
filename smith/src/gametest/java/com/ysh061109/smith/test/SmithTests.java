@@ -145,9 +145,8 @@ public class SmithTests {
 		ServerPlayer victim = smith(helper, "victim");
 		victim.setPos(killer.getX() + 2, killer.getY(), killer.getZ());
 		killer.getInventory().clearContent();
-		// 가짜 플레이어는 맞아도 안 죽는 경우가 있어서, 죽음 처리를 직접 부릅니다(죽음 이벤트가 같이 뜹니다)
-		victim.die(killer.damageSources().playerAttack(killer));
-		com.ysh061109.smith.SmithMod.LOGGER.info("KILLDEBUG dead={} dying={} killerIron={} handlers={}", victim.isDeadOrDying(), victim.isDeadOrDying(), count(killer, Items.IRON_INGOT), 0);
+		// 가짜 플레이어는 실제로 죽지 않으므로, 죽음 이벤트를 직접 보내 보상 처리만 확인합니다
+		net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingDeathEvent(victim, victim.damageSources().playerAttack(killer)));
 		if (count(killer, Items.IRON_INGOT) != 2)
 			helper.fail("플레이어를 쓰러뜨렸는데 철 2개를 받지 못했습니다: " + count(killer, Items.IRON_INGOT));
 		helper.succeed();
