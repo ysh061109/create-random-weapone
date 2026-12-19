@@ -160,8 +160,8 @@ if __name__ == '__main__':
     for n, p in (('forged_sword', SWORD), ('forged_axe', AXE), ('forged_spear', SPEAR), ('forged_hammer', HAMMER)):
         d = copy.deepcopy(DISPLAY_TOOL)
         # 촬영으로 맞춘 1인칭 자세: 화면 오른쪽 아래에서 알맞은 크기로 보이게 합니다
-        d['firstperson_righthand'].update({'translation': [-1.0, 3.0, 1.13], 'scale': [0.42, 0.42, 0.42]})
-        d['firstperson_lefthand'].update({'translation': [1.0, 3.0, 1.13], 'scale': [0.42, 0.42, 0.42]})
+        d['firstperson_righthand'].update({'translation': [-2.0, 8.5, 1.13], 'scale': [0.5, 0.5, 0.5]})
+        d['firstperson_lefthand'].update({'translation': [2.0, 8.5, 1.13], 'scale': [0.5, 0.5, 0.5]})
         write(n, model(diag(p), d))
     bench = model([box(a, b, m) for a, b, m in BENCH], DISPLAY_BENCH)
     bench['gui_light'] = 'side'
