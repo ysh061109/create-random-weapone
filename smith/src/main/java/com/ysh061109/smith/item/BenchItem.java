@@ -35,8 +35,12 @@ public class BenchItem extends Item {
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
-		if (level.isClientSide)
+		if (level.isClientSide) {
+			Runnable r = net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT, () -> () -> (Runnable) com.ysh061109.smith.client.Feel::bench);
+			if (r != null)
+				r.run();
 			return InteractionResultHolder.success(stack);
+		}
 		if (player.isShiftKeyDown()) {
 			cycle(stack);
 			Weapon weapon = picked(stack);

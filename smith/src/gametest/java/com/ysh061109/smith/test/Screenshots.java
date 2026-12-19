@@ -183,6 +183,11 @@ public class Screenshots {
 		});
 		shot(3, "break_a");
 		shot(10, "break_b");
+		// 타격 연출: 망치로 휘두를 때 손의 움직임
+		server(2, player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registrations.WEAPONS.get(Weapon.HAMMER).get())));
+		step(1, () -> com.ysh061109.smith.client.Feel.attack(Weapon.HAMMER, true));
+		shot(3, "swing_a");
+		shot(4, "swing_b");
 		step(40, () -> {
 			Minecraft mc = Minecraft.getInstance();
 			Screenshot.grab(mc.gameDirectory, "done.png", mc.getMainRenderTarget(), c -> {});

@@ -10,7 +10,13 @@ import com.ysh061109.smith.Weapon;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -74,8 +80,18 @@ public class ForgedWeapon extends Item {
 
 	@Override
 	public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-		if (attacker instanceof Player player)
+		if (attacker instanceof Player player) {
 			wear(player, stack);
+			// 맞힌 순간의 소리와 불꽃: 무기마다 소리 높이와 무게를 다르게 합니다
+			if (player.level() instanceof ServerLevel level) {
+				boolean heavy = weapon == Weapon.HAMMER || weapon == Weapon.AXE;
+				level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.6), target.getZ(), heavy ? 12 : 8, 0.25, 0.3, 0.25, 0.3);
+				if (weapon == Weapon.HAMMER)
+					level.sendParticles(ParticleTypes.POOF, target.getX(), target.getY(0.5), target.getZ(), 4, 0.3, 0.2, 0.3, 0.02);
+				float pitch = switch (weapon) { case HAMMER -> 0.7f; case AXE -> 0.9f; case SWORD -> 1.2f; case SPEAR -> 1.4f; };
+				level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, heavy ? 1.0f : 0.8f, pitch);
+			}
+		}
 		return true;
 	}
 
@@ -84,7 +100,12 @@ public class ForgedWeapon extends Item {
 		ItemStack stack = player.getItemInHand(hand);
 		if (player.getCooldowns().isOnCooldown(this))
 			return InteractionResultHolder.fail(stack);
-		if (!level.isClientSide && player instanceof ServerPlayer sp) {
+		if (level.isClientSide) {
+			// 클라이언트: 스킬 동작 연출만 (판정은 서버)
+			Runnable r = DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> (Runnable) () -> com.ysh061109.smith.client.Feel.skill(weapon));
+			if (r != null)
+				r.run();
+		} else if (player instanceof ServerPlayer sp) {
 			Skills.cast(sp, weapon);
 			wear(player, stack);
 		}
