@@ -188,14 +188,14 @@ def drone_elems():
     d += cyl(8, 8, 0.6, 10.5, 11.2, 'ember')
     return d
 
-HAND = {'translation': [0.7, 3.0, 1.0], 'scale': [0.42, 0.42, 0.42]}
+HAND = {'translation': [0.9, 2.6, 1.0], 'scale': [0.33, 0.33, 0.33]}
 
 def display_tool():
     return {
         'thirdperson_righthand': {'rotation': [0, -90, 55], 'translation': [0, 4, 0.5], 'scale': [0.85, 0.85, 0.85]},
         'thirdperson_lefthand': {'rotation': [0, 90, -55], 'translation': [0, 4, 0.5], 'scale': [0.85, 0.85, 0.85]},
         'firstperson_righthand': {'rotation': [0, -90, 25], **HAND},
-        'firstperson_lefthand': {'rotation': [0, 90, -25], 'translation': [-0.7, 3.0, 1.0], 'scale': [0.42, 0.42, 0.42]},
+        'firstperson_lefthand': {'rotation': [0, 90, -25], 'translation': [-0.9, 2.6, 1.0], 'scale': [0.33, 0.33, 0.33]},
         'gui': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
         'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]},
         'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
