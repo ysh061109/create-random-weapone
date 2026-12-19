@@ -145,7 +145,8 @@ public class SmithTests {
 		ServerPlayer victim = smith(helper, "victim");
 		victim.setPos(killer.getX() + 2, killer.getY(), killer.getZ());
 		killer.getInventory().clearContent();
-		victim.hurt(killer.damageSources().playerAttack(killer), 1000f);
+		boolean hurt = victim.hurt(killer.damageSources().playerAttack(killer), 1000f);
+		com.ysh061109.smith.SmithMod.LOGGER.info("KILLDEBUG hurt={} alive={} health={} src={}", hurt, victim.isAlive(), victim.getHealth(), victim.damageSources().playerAttack(killer).getEntity());
 		if (count(killer, Items.IRON_INGOT) != 2)
 			helper.fail("플레이어를 쓰러뜨렸는데 철 2개를 받지 못했습니다: " + count(killer, Items.IRON_INGOT));
 		helper.succeed();
