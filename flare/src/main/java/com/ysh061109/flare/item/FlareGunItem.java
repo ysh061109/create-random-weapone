@@ -19,7 +19,7 @@ import com.ysh061109.flare.Registrations;
 import com.ysh061109.flare.entity.FlareShot;
 
 /**
- * 조명탄 발사기. 살상력은 없고, 맞힌 적에게 표식만 남깁니다.
+ * 플레어건. 살상력은 없고, 맞힌 적에게 표식만 남깁니다.
  * 우클릭은 빠르게 한 발, 웅크리고 우클릭은 조명 지대를 만듭니다(재장전이 길어요).
  */
 public class FlareGunItem extends Item {

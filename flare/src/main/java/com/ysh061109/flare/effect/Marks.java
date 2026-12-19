@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -13,6 +14,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+
+import org.joml.Vector3f;
 
 /**
  * 조명탄이 맞힌 표식. 표식이 남은 적은 발광 효과로 모두에게 밝게 보이고, 주기적으로 소리와 불꽃이 나서
@@ -23,6 +26,8 @@ public final class Marks {
 	public static final int TICKS = 15 * 20;
 	private static final int GLOW_TICKS = 40;
 	private static final List<Mark> MARKS = new ArrayList<>();
+	/** 락온 고리의 붉은 점. */
+	private static final DustParticleOptions LOCK = new DustParticleOptions(new Vector3f(1.0F, 0.15F, 0.1F), 0.9F);
 
 	private static final class Mark {
 		final LivingEntity target;
@@ -81,11 +86,25 @@ public final class Marks {
 				continue;
 			}
 			glow(m.target);
+			if (now % 2 == 0)
+				lockRing(m.level, m.target, now);
 			if (now % 20 == 0) {
 				m.level.sendParticles(ParticleTypes.END_ROD, m.target.getX(), m.target.getY() + m.target.getBbHeight() * 0.5, m.target.getZ(), 6, 0.3, 0.3, 0.3, 0.02);
 				m.level.playSound(null, m.target.getX(), m.target.getY(), m.target.getZ(), SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 0.7F, 1.6F);
 			}
 		}
+	}
+
+	/** 표식 대상의 몸을 도는 붉은 락온 고리. 한 바퀴에 점 여섯 개와 꼭대기의 불꽃 한 점. */
+	private static void lockRing(ServerLevel level, LivingEntity t, long now) {
+		double cx = t.getX(), cy = t.getY() + t.getBbHeight() * 0.55, cz = t.getZ();
+		double r = Math.max(0.45, t.getBbWidth() * 0.9);
+		double phase = now * 0.35;
+		for (int i = 0; i < 6; i++) {
+			double a = phase + i * Math.PI / 3;
+			level.sendParticles(LOCK, cx + Math.cos(a) * r, cy, cz + Math.sin(a) * r, 1, 0, 0, 0, 0);
+		}
+		level.sendParticles(ParticleTypes.CRIT, cx, cy + r, cz, 1, 0, 0, 0, 0);
 	}
 
 	private static void glow(LivingEntity target) {
