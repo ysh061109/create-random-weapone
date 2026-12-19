@@ -31,6 +31,16 @@ public enum Weapon {
 		this.cost = List.of(cost);
 	}
 
+	/** 우클릭 스킬의 이름 키: 검 돌진 베기, 도끼 출혈 베기, 창 관통 찌르기, 망치 내려찍기. */
+	public String skill() {
+		return switch (this) {
+			case SWORD -> "lunge";
+			case AXE -> "bleed";
+			case SPEAR -> "pierce";
+			case HAMMER -> "slam";
+		};
+	}
+
 	public static Weapon byIndex(int index) {
 		Weapon[] all = values();
 		return all[Math.floorMod(index, all.length)];

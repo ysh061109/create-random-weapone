@@ -138,4 +138,28 @@ public class SmithTests {
 			helper.fail("철 검보다 강하지 않습니다: 피해 " + (before - cow.getHealth()));
 		helper.succeed();
 	}
+
+	@GameTest(template = "empty", batch = "smith7")
+	public static void killingAPlayerGivesIron(GameTestHelper helper) {
+		ServerPlayer killer = smith(helper, "killer");
+		ServerPlayer victim = smith(helper, "victim");
+		victim.setPos(killer.getX() + 2, killer.getY(), killer.getZ());
+		killer.getInventory().clearContent();
+		victim.hurt(killer.damageSources().playerAttack(killer), 1000f);
+		if (count(killer, Items.IRON_INGOT) != 2)
+			helper.fail("플레이어를 쓰러뜨렸는데 철 2개를 받지 못했습니다: " + count(killer, Items.IRON_INGOT));
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty", batch = "smith8")
+	public static void hammerSlamHitsWhatIsAhead(GameTestHelper helper) {
+		ServerPlayer player = smith(helper, "slam");
+		Cow cow = helper.spawn(EntityType.COW, new Vec3(1.5, 2, 4.0));
+		cow.setNoAi(true);
+		float before = cow.getHealth();
+		com.ysh061109.smith.Skills.cast(player, Weapon.HAMMER);
+		if (cow.getHealth() >= before)
+			helper.fail("내려찍기가 앞의 소를 맞히지 못했습니다");
+		helper.succeed();
+	}
 }

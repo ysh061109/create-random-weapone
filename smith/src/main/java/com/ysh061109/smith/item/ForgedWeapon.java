@@ -5,10 +5,14 @@ import java.util.List;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import com.ysh061109.smith.Forge;
+import com.ysh061109.smith.Skills;
 import com.ysh061109.smith.Weapon;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -21,7 +25,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 
-/** 벼려낸 무기: 공격력은 높고 내구도는 아주 낮습니다. 부서지는 순간 재료를 돌려줍니다. */
+/** 벼려낸 무기: 공격력은 철 검과 다이아 검 사이, 내구도는 아주 낮습니다. 우클릭으로 무기마다 다른 스킬을 씁니다. */
 public class ForgedWeapon extends Item {
 	private final Weapon weapon;
 	private Multimap<Attribute, AttributeModifier> modifiers; // 속성 등록이 끝난 뒤 처음 쓸 때 만듭니다
@@ -56,17 +60,35 @@ public class ForgedWeapon extends Item {
 		return super.getDefaultAttributeModifiers(slot);
 	}
 
-	@Override
-	public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-		if (!(attacker instanceof Player player) || player.getAbilities().instabuild)
-			return true;
+	/** 한 번 쓸 때마다 내구도가 1 닳고, 마지막 내구도를 쓰면 부서지며 재료의 절반을 돌려줍니다. */
+	public void wear(Player player, ItemStack stack) {
+		if (player.getAbilities().instabuild)
+			return;
 		if (stack.getDamageValue() + 1 >= stack.getMaxDamage()) {
 			Forge.refund(player, weapon);
 			stack.shrink(1);
 		} else {
 			stack.setDamageValue(stack.getDamageValue() + 1);
 		}
+	}
+
+	@Override
+	public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+		if (attacker instanceof Player player)
+			wear(player, stack);
 		return true;
+	}
+
+	@Override
+	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+		ItemStack stack = player.getItemInHand(hand);
+		if (player.getCooldowns().isOnCooldown(this))
+			return InteractionResultHolder.fail(stack);
+		if (!level.isClientSide && player instanceof ServerPlayer sp) {
+			Skills.cast(sp, weapon);
+			wear(player, stack);
+		}
+		return InteractionResultHolder.consume(stack);
 	}
 
 	@Override
@@ -76,7 +98,8 @@ public class ForgedWeapon extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-		tooltip.add(Component.translatable("smith.tip.weapon1", String.format("%.2f", weapon.damage).replaceAll("0+$", "").replaceAll("\\.$", ""), weapon.durability).withStyle(ChatFormatting.RED));
+		tooltip.add(Component.translatable("smith.tip.weapon1", String.valueOf(weapon.damage), weapon.durability).withStyle(ChatFormatting.RED));
+		tooltip.add(Component.translatable("smith.tip.skill", Component.translatable("smith.skill." + weapon.skill()), Component.translatable("smith.skill." + weapon.skill() + ".desc")).withStyle(ChatFormatting.GOLD));
 		tooltip.add(Component.translatable("smith.tip.weapon2").withStyle(ChatFormatting.GRAY));
 	}
 }

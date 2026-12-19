@@ -20,5 +20,15 @@
   "smith.tip.bench2": "웅크리고 우클릭: 만들 무기를 바꿉니다.",
   "smith.tip.bench3": "고른 무기: %s",
   "smith.tip.weapon1": "공격력 %s, 내구도 %s",
-  "smith.tip.weapon2": "부서지면 들어간 재료의 절반을 돌려받습니다."
+  "smith.tip.weapon2": "부서지면 들어간 재료의 절반을 돌려받습니다.",
+  "smith.skill.lunge": "Lunge Slash",
+  "smith.skill.lunge.desc": "Dash forward and hit enemies in front hard.",
+  "smith.skill.bleed": "Bleeding Sweep",
+  "smith.skill.bleed.desc": "Sweep around you; hit enemies bleed three times.",
+  "smith.skill.pierce": "Piercing Thrust",
+  "smith.skill.pierce.desc": "Stab every enemy along a 6-block line.",
+  "smith.skill.slam": "Ground Slam",
+  "smith.skill.slam.desc": "Slam the ground 3 blocks ahead, hitting and launching nearby enemies.",
+  "smith.tip.skill": "Right-click skill: %s - %s",
+  "smith.kill": "You defeated %s and gained 2 iron!"
 }

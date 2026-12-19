@@ -20,5 +20,15 @@
   "smith.tip.bench2": "웅크리고 우클릭: 만들 무기를 바꿉니다.",
   "smith.tip.bench3": "고른 무기: %s",
   "smith.tip.weapon1": "공격력 %s, 내구도 %s",
-  "smith.tip.weapon2": "부서지면 들어간 재료의 절반을 돌려받습니다."
+  "smith.tip.weapon2": "부서지면 들어간 재료의 절반을 돌려받습니다.",
+  "smith.skill.lunge": "돌진 베기",
+  "smith.skill.lunge.desc": "앞으로 튀어 나가며 앞쪽의 적을 크게 벱니다.",
+  "smith.skill.bleed": "출혈 베기",
+  "smith.skill.bleed.desc": "주변을 넓게 베고, 맞은 적에게 3번에 걸쳐 출혈을 남깁니다.",
+  "smith.skill.pierce": "관통 찌르기",
+  "smith.skill.pierce.desc": "앞으로 6칸 선 위의 모든 적을 찌릅니다.",
+  "smith.skill.slam": "내려찍기",
+  "smith.skill.slam.desc": "3칸 앞을 내리쳐 주변의 적을 때리고 띄웁니다.",
+  "smith.tip.skill": "우클릭 스킬: %s - %s",
+  "smith.kill": "%s을(를) 쓰러뜨려 철 2개를 얻었습니다!"
 }
