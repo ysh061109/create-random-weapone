@@ -42,7 +42,8 @@ public final class ClientFx {
 		Vec3 dir = new Vec3(p.dx(), p.dy(), p.dz());
 		double power = Math.max(0.1, p.power());
 		double speed = 0.55 + power * 0.45;
-		for (int i = 0; i < 70; i++) { // 거의 검은 콜라 줄기: 입 근처는 촘촘하고 멀어질수록 조금씩 퍼진다
+		Ribbon.spawn(new Vec3(p.x(), p.y(), p.z()), dir, speed, (float) power, level.getGameTime());
+		for (int i = 0; i < 14; i++) { // 리본 줄기 위에 흩어지는 검은 물방울
 			double along = r.nextDouble() * speed;
 			shoot(level, Registrations.STREAM.get(), p.x() + dir.x * along, p.y() + dir.y * along, p.z() + dir.z * along,
 				dir, speed * (1.0 + r.nextDouble() * 0.25), 0.004 + along * 0.06, r);
