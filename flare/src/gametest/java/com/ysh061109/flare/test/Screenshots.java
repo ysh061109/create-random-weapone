@@ -100,14 +100,23 @@ public class Screenshots {
 		});
 		shot(12, "mark_glow");
 		// 드론을 불러 주인 앞에 띄운다(방패 자세)
+		// 표식이 없을 때: 드론은 주인 앞에서 방패가 된다(소는 치워서 쫓지 않게 함)
 		server(2, player -> {
 			player.setYRot(0);
 			player.setXRot(0);
+			player.serverLevel().getEntitiesOfClass(Cow.class, player.getBoundingBox().inflate(12)).forEach(net.minecraft.world.entity.Entity::discard);
 			Drone.summon(player);
 		});
-		shot(10, "drone_shield");
-		// 드론이 표식을 쫓는 중
-		shot(20, "drone_chase");
+		shot(14, "drone_shield");
+		// 새 표식이 생기면 드론이 그쪽으로 날아간다
+		server(2, player -> {
+			var cow = net.minecraft.world.entity.EntityType.COW.create(player.serverLevel());
+			cow.setPos(player.getX(), player.getY(), player.getZ() + 7);
+			cow.setNoAi(true);
+			player.serverLevel().addFreshEntity(cow);
+			Marks.mark(cow, player.getUUID(), player.serverLevel());
+		});
+		shot(8, "drone_chase");
 		// 인벤토리 속 모습
 		server(5, player -> {
 			player.getInventory().clearContent();

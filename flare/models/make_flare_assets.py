@@ -107,8 +107,8 @@ def display_tool():
     return {
         'thirdperson_righthand': dict(THIRD),
         'thirdperson_lefthand': {'rotation': [0, 90, -55], 'translation': [0, 4, 0.5], 'scale': [0.85, 0.85, 0.85]},
-        'firstperson_righthand': {'rotation': [0, -90, 25], **HAND},
-        'firstperson_lefthand': {'rotation': [0, 90, -25], 'translation': [-0.8, 3.4, 1.0], 'scale': [0.5, 0.5, 0.5]},
+        'firstperson_righthand': {'rotation': [0, -90, 25], 'translation': [0.7, 3.0, 1.0], 'scale': [0.42, 0.42, 0.42]},
+        'firstperson_lefthand': {'rotation': [0, 90, -25], 'translation': [-0.7, 3.0, 1.0], 'scale': [0.42, 0.42, 0.42]},
         'gui': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
         'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]},
         'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
@@ -118,8 +118,8 @@ def display_small(scale=0.6):
     return {
         'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 3, 1], 'scale': [scale, scale, scale]},
         'thirdperson_lefthand': {'rotation': [0, 0, 0], 'translation': [0, 3, 1], 'scale': [scale, scale, scale]},
-        'firstperson_righthand': {'rotation': [0, -90, 25], 'translation': [0.8, 3.4, 1.0], 'scale': [0.5, 0.5, 0.5]},
-        'firstperson_lefthand': {'rotation': [0, 90, -25], 'translation': [-0.8, 3.4, 1.0], 'scale': [0.5, 0.5, 0.5]},
+        'firstperson_righthand': {'rotation': [0, -90, 25], 'translation': [0.9, 2.6, 1.0], 'scale': [0.3, 0.3, 0.3]},
+        'firstperson_lefthand': {'rotation': [0, 90, -25], 'translation': [-0.9, 2.6, 1.0], 'scale': [0.3, 0.3, 0.3]},
         'gui': {'rotation': [30, 225, 0], 'translation': [0, 0, 0], 'scale': [scale + 0.2, scale + 0.2, scale + 0.2]},
         'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [scale, scale, scale]},
         'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [0.8, 0.8, 0.8]},
