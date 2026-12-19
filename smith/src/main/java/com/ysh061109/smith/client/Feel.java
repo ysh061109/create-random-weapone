@@ -72,6 +72,15 @@ public final class Feel {
 		fovKick = 0.1f;
 	}
 
+	/** 서버 쪽 코드에서 클라이언트 연출을 안전하게 부르기 위한 작업 묶음. */
+	public static Runnable skillTask(Weapon w) {
+		return () -> skill(w);
+	}
+
+	public static Runnable benchTask() {
+		return Feel::bench;
+	}
+
 	/** 제작대 두드리기. */
 	public static void bench() {
 		play(Kind.BENCH, 16);

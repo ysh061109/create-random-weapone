@@ -102,7 +102,7 @@ public class ForgedWeapon extends Item {
 			return InteractionResultHolder.fail(stack);
 		if (level.isClientSide) {
 			// 클라이언트: 스킬 동작 연출만 (판정은 서버)
-			Runnable r = DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> (Runnable) () -> com.ysh061109.smith.client.Feel.skill(weapon));
+			Runnable r = DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.ysh061109.smith.client.Feel.skillTask(weapon));
 			if (r != null)
 				r.run();
 		} else if (player instanceof ServerPlayer sp) {

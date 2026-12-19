@@ -36,7 +36,7 @@ public class BenchItem extends Item {
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
 		if (level.isClientSide) {
-			Runnable r = net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT, () -> () -> (Runnable) com.ysh061109.smith.client.Feel::bench);
+			Runnable r = net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT, () -> () -> com.ysh061109.smith.client.Feel.benchTask());
 			if (r != null)
 				r.run();
 			return InteractionResultHolder.success(stack);
