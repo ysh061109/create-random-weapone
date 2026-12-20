@@ -27,6 +27,9 @@ public final class Registrations {
 	public static final RegistryObject<Item> FLARE_SHELL = ITEMS.register("flare_shell", () -> new Item(new Item.Properties().stacksTo(64)));
 	public static final RegistryObject<Item> DRONE_CALLER = ITEMS.register("drone_caller", () -> new DroneCallerItem(new Item.Properties().stacksTo(1)));
 	/** 드론의 겉모습(던져진 물체처럼 그립니다). 아이템 자체는 창고에 넣지 않습니다. */
+	/** 드론 렌더러가 몸체와 프로펠러를 따로 그리기 위한 모델용 아이템(창고에는 넣지 않음). */
+	public static final RegistryObject<Item> DRONE_BODY = ITEMS.register("drone_body", () -> new Item(new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<Item> DRONE_PROP = ITEMS.register("drone_prop", () -> new Item(new Item.Properties().stacksTo(1)));
 	public static final RegistryObject<Item> DRONE_CORE = ITEMS.register("drone_core", () -> new Item(new Item.Properties().stacksTo(1)));
 
 	public static final RegistryObject<EntityType<FlareShot>> FLARE_SHOT = ENTITIES.register("flare_shot",

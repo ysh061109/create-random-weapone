@@ -53,4 +53,15 @@ public class DroneCallerItem extends Item {
 		tooltip.add(Component.translatable("flare.tip.caller1"));
 		tooltip.add(Component.translatable("flare.tip.caller2"));
 	}
+
+	@Override
+	public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+		consumer.accept(new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
+			@Override
+			public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(net.minecraft.world.entity.LivingEntity entity,
+				net.minecraft.world.InteractionHand hand, ItemStack stack) {
+				return com.ysh061109.flare.client.Poses.CALLER;
+			}
+		});
+	}
 }

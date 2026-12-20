@@ -194,7 +194,15 @@ def remote_elems():
     return r
 
 # ---------- 자폭 드론 (쿼드콥터) ----------
-def drone_elems():
+def prop_elems():
+    """프로펠러 한 개(가운데가 회전축). 렌더러가 모터 위치마다 이 모델을 돌려서 그린다."""
+    p = []
+    p += box((5.7, 7.5, 7.78), (10.3, 7.72, 8.22), 'bright')           # 날개 두 장
+    p += box((7.78, 7.52, 5.7), (8.22, 7.7, 10.3), 'steel')            # 십자 날개 (프로펠러 보호용 보강)
+    p += cyl(8, 8, 0.5, 7.3, 7.9, 'dark')                              # 허브
+    return p
+
+def drone_elems(props=True, body=True):
     """쿼드콥터(X자 프레임): 가운데 허브, 대각선 팔 4개, 팔 끝마다 모터와 프로펠러, 밑에 착륙 다리."""
     d = []
     d += bevel((5.0, 4.0, 5.0), (11.0, 7.0, 11.0), 'dark', 0.6)        # 중앙 허브 몸통
@@ -210,7 +218,8 @@ def drone_elems():
         mx, mz = 8 + sx * 2.7, 8 + sz * 2.7                            # 팔의 가운데
         d += box((mx - 3.82, 6.2, mz - 0.4), (mx + 3.82, 6.9, mz + 0.4), 'dark', (ang, 'y', [mx, 6.55, mz]))   # 대각선 팔
         d += cyl(cx, cz, 0.9, 6.0, 7.0, 'steel')                       # 모터
-        d += box((cx - 2.3, 7.5, cz - 0.22), (cx + 2.3, 7.72, cz + 0.22), 'bright', (ang, 'y', [cx, 7.6, cz]))  # 프로펠러
+        if props:
+            d += box((cx - 2.3, 7.5, cz - 0.22), (cx + 2.3, 7.72, cz + 0.22), 'bright', (ang, 'y', [cx, 7.6, cz]))  # 프로펠러
         d += box((cx - 0.9, 3.6, cz - 0.9), (cx + 0.9, 6.0, cz + 0.9), 'dark')                                  # 아래 다리 굵은 부분
         d += box((cx - 0.5, 1.2, cz - 0.5), (cx + 0.5, 3.6, cz + 0.5), 'dark')                                  # 다리 발
         d += box((cx - 1.1, 0.8, cz - 1.1), (cx + 1.1, 1.2, cz + 1.1), 'rubber')                                # 발판
@@ -226,8 +235,8 @@ HAND = {'translation': [0.9, 2.6, 1.0], 'scale': [0.33, 0.33, 0.33]}
 
 def display_tool():
     return {
-        'thirdperson_righthand': {'rotation': [0, -90, 55], 'translation': [0, 4, 0.5], 'scale': [0.85, 0.85, 0.85]},
-        'thirdperson_lefthand': {'rotation': [0, 90, -55], 'translation': [0, 4, 0.5], 'scale': [0.85, 0.85, 0.85]},
+        'thirdperson_righthand': {'rotation': [0, 180, 0], 'translation': [3.4, 3.4, 0], 'scale': [0.75, 0.75, 0.75]},
+        'thirdperson_lefthand': {'rotation': [0, -180, 0], 'translation': [-3.4, 3.4, 0], 'scale': [0.75, 0.75, 0.75]},
         'firstperson_righthand': {'rotation': [0, -90, 25], **HAND},
         'firstperson_lefthand': {'rotation': [0, 90, -25], 'translation': [-0.9, 2.6, 1.0], 'scale': [0.33, 0.33, 0.33]},
         'gui': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
@@ -272,3 +281,5 @@ if __name__ == '__main__':
     write('flare_shell', model(shell_elems(), display_small(0.7)))
     write('drone_caller', model(remote_elems(), display_small(0.7)))
     write('drone_core', model(drone_elems(), display_drone()))
+    write('drone_body', model(drone_elems(props=False), display_drone()))
+    write('drone_prop', model(prop_elems(), display_drone()))
