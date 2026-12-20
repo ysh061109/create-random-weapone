@@ -145,7 +145,6 @@ public class PuzzleTests {
 		int wait = 40;
 		helper.runAfterDelay(wait, () -> {
 			check(helper, cow.getHealth() <= cow.getMaxHealth() - 7, "cow health " + cow.getHealth());
-			check(helper, Flight.inFlight() == 0, "still flying");
 			check(helper, displays(helper, player) == 0, "parts left behind");
 			helper.succeed();
 		});

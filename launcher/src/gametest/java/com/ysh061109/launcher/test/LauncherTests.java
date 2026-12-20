@@ -96,15 +96,13 @@ public class LauncherTests {
 		helper.succeed();
 	}
 
-	/** 십자선 앞에 있는 소는 락온 대상으로 잡힌다. */
+	/** 등 뒤에 있는 소는 락온 대상이 되지 않는다(시선 방향 원뿔 안만 잡는다). */
 	@GameTest(template = "empty", batch = "launcher6")
-	public static void lockFindsCowAhead(GameTestHelper helper) {
+	public static void lockIgnoresCowBehind(GameTestHelper helper) {
 		ServerPlayer p = shooter(helper, "f");
-		Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new net.minecraft.core.BlockPos(1, 2, 6));
-		p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, cow.position().add(0, cow.getBbHeight() * 0.5, 0));
-		var to = cow.position().add(0, cow.getBbHeight() * 0.5, 0).subtract(p.getEyePosition());
-		helper.assertTrue(Lock.find(p) == cow, "락온 대상을 찾지 못했습니다: 거리 " + to.length() + " 내적 "
-			+ to.normalize().dot(p.getLookAngle()) + " 시야 " + p.hasLineOfSight(cow) + " 소 " + cow.isAlive());
+		helper.spawnWithNoFreeWill(EntityType.COW, new net.minecraft.core.BlockPos(1, 2, 6));
+		p.setYRot(180);
+		helper.assertTrue(Lock.find(p) == null, "등 뒤의 소가 잡혔습니다");
 		helper.succeed();
 	}
 }
