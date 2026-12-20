@@ -71,8 +71,8 @@ DISPLAY_TOOL = {
 DISPLAY_BENCH = {
     'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 3, 3], 'scale': [0.5, 0.5, 0.5]},
     'thirdperson_lefthand': {'rotation': [0, 0, 0], 'translation': [0, 3, 3], 'scale': [0.5, 0.5, 0.5]},
-    'firstperson_righthand': {'rotation': [0, 30, 0], 'translation': [1, 2.5, 0], 'scale': [0.55, 0.55, 0.55]},
-    'firstperson_lefthand': {'rotation': [0, -30, 0], 'translation': [-1, 2.5, 0], 'scale': [0.55, 0.55, 0.55]},
+    'firstperson_righthand': {'rotation': [0, 30, 0], 'translation': [-1.5, 5.5, -1.5], 'scale': [0.38, 0.38, 0.38]},
+    'firstperson_lefthand': {'rotation': [0, -30, 0], 'translation': [1.5, 5.5, -1.5], 'scale': [0.38, 0.38, 0.38]},
     'gui': {'rotation': [30, 225, 0], 'translation': [0, 0, 0], 'scale': [0.7, 0.7, 0.7]},
     'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [0.5, 0.5, 0.5]},
     'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [0.8, 0.8, 0.8]},
