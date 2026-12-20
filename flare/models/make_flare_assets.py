@@ -220,9 +220,9 @@ def drone_elems(props=True, body=True):
         d += cyl(cx, cz, 0.9, 6.0, 7.0, 'steel')                       # 모터
         if props:
             d += box((cx - 2.3, 7.5, cz - 0.22), (cx + 2.3, 7.72, cz + 0.22), 'bright', (ang, 'y', [cx, 7.6, cz]))  # 프로펠러
-        d += box((cx - 0.9, 3.6, cz - 0.9), (cx + 0.9, 6.0, cz + 0.9), 'dark')                                  # 아래 다리 굵은 부분
-        d += box((cx - 0.5, 1.2, cz - 0.5), (cx + 0.5, 3.6, cz + 0.5), 'dark')                                  # 다리 발
-        d += box((cx - 1.1, 0.8, cz - 1.1), (cx + 1.1, 1.2, cz + 1.1), 'rubber')                                # 발판
+        d += box((cx - 0.5, 3.6, cz - 0.5), (cx + 0.5, 6.0, cz + 0.5), 'dark')                                  # 아래 다리 굵은 부분
+        d += box((cx - 0.3, 1.2, cz - 0.3), (cx + 0.3, 3.6, cz + 0.3), 'dark')                                  # 다리 발
+        d += box((cx - 0.9, 0.8, cz - 0.9), (cx + 0.9, 1.2, cz + 0.9), 'rubber')                                # 발판
     d += box((1.2, 6.4, 7.0), (1.8, 6.9, 9.0), 'ember')                # 앞 LED(화면 쪽 = -z)
     d += box((14.2, 6.4, 7.0), (14.8, 6.9, 9.0), 'ember')
     d += box((7.0, 6.4, 14.2), (9.0, 6.9, 14.8), 'blue')               # 뒤 LED
@@ -235,8 +235,8 @@ HAND = {'translation': [0.9, 2.6, 1.0], 'scale': [0.33, 0.33, 0.33]}
 
 def display_tool():
     return {
-        'thirdperson_righthand': {'rotation': [0, 180, 0], 'translation': [3.4, 3.4, 0], 'scale': [0.75, 0.75, 0.75]},
-        'thirdperson_lefthand': {'rotation': [0, -180, 0], 'translation': [-3.4, 3.4, 0], 'scale': [0.75, 0.75, 0.75]},
+        'thirdperson_righthand': {'rotation': [0, -90, 0], 'translation': [0, 3.4, -3.45], 'scale': [0.75, 0.75, 0.75]},
+        'thirdperson_lefthand': {'rotation': [0, 90, 0], 'translation': [0, 3.4, -3.45], 'scale': [0.75, 0.75, 0.75]},
         'firstperson_righthand': {'rotation': [0, -90, 25], **HAND},
         'firstperson_lefthand': {'rotation': [0, 90, -25], 'translation': [-0.9, 2.6, 1.0], 'scale': [0.33, 0.33, 0.33]},
         'gui': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
