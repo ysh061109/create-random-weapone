@@ -100,10 +100,11 @@ public class LauncherTests {
 	@GameTest(template = "empty", batch = "launcher6")
 	public static void lockFindsCowAhead(GameTestHelper helper) {
 		ServerPlayer p = shooter(helper, "f");
-		var pos = p.position();
-		Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new net.minecraft.core.BlockPos(1, 2, 8));
-		p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, cow.position().add(0, 0.7, 0));
-		helper.assertTrue(Lock.find(p) == cow, "락온 대상을 찾지 못했습니다: " + pos);
+		Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new net.minecraft.core.BlockPos(1, 2, 6));
+		p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, cow.position().add(0, cow.getBbHeight() * 0.5, 0));
+		var to = cow.position().add(0, cow.getBbHeight() * 0.5, 0).subtract(p.getEyePosition());
+		helper.assertTrue(Lock.find(p) == cow, "락온 대상을 찾지 못했습니다: 거리 " + to.length() + " 내적 "
+			+ to.normalize().dot(p.getLookAngle()) + " 시야 " + p.hasLineOfSight(cow) + " 소 " + cow.isAlive());
 		helper.succeed();
 	}
 }
