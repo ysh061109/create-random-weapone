@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -15,6 +16,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+
+import org.joml.Vector3f;
 
 /** 무기를 벼리는 일과, 부서진 무기의 재료를 돌려주는 일. */
 public final class Forge {
@@ -88,14 +91,30 @@ public final class Forge {
 			player.drop(stack, false);
 	}
 
+	/** 달궈진 쇠(노랑~주황)에서 튀는 불똥. 단조 온도는 주황~노랑이 이상적이라 그 색을 쓴다. */
+	private static final DustParticleOptions HOT = new DustParticleOptions(new Vector3f(1.0F, 0.78F, 0.25F), 0.8F);
+	private static final DustParticleOptions ORANGE = new DustParticleOptions(new Vector3f(1.0F, 0.45F, 0.1F), 0.7F);
+	private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(0.75F, 0.12F, 0.05F), 0.6F);
+
+	/** 벼리는 순서: 망치질(불똥, 모루 울림) -> 식어 가며 색이 노랑에서 붉게 -> 담금질(물 지글거림, 증기). */
 	private static void effects(Player player) {
 		player.swing(InteractionHand.MAIN_HAND, true);
 		if (!(player.level() instanceof ServerLevel level))
 			return;
+		Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.9)).add(0, -0.45, 0);
+		// 모루 울림: 높고 맑은 소리 + 묵직한 쇳소리
 		level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.5f, 1.5f);
+		level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.35f, 1.8f);
 		level.playSound(null, player.blockPosition(), SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 0.8f, 1.0f);
-		Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.9));
-		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y - 0.45, at.z, 18, 0.2, 0.1, 0.2, 0.3);
-		level.sendParticles(ParticleTypes.LAVA, at.x, at.y - 0.45, at.z, 3, 0.15, 0.05, 0.15, 0.0);
+		// 불똥: 가장 뜨거운 노랑이 가운데서 튀고, 바깥으로 갈수록 주황, 붉게 식음
+		level.sendParticles(HOT, at.x, at.y, at.z, 14, 0.08, 0.05, 0.08, 0.25);
+		level.sendParticles(ORANGE, at.x, at.y, at.z, 16, 0.18, 0.1, 0.18, 0.2);
+		level.sendParticles(RED, at.x, at.y + 0.1, at.z, 8, 0.3, 0.15, 0.3, 0.1);
+		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 10, 0.2, 0.1, 0.2, 0.3);
+		level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 3, 0.15, 0.05, 0.15, 0.0);
+		// 담금질: 물에 넣을 때 나는 지글거림과 하얀 증기
+		level.playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.45f, 1.3f);
+		level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.15, at.z, 8, 0.15, 0.1, 0.15, 0.03);
+		level.sendParticles(ParticleTypes.SMOKE, at.x, at.y + 0.1, at.z, 6, 0.12, 0.05, 0.12, 0.02);
 	}
 }
