@@ -1,0 +1,19 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="launcher"
+version="${version}"
+displayName="미사일 런처"
+authors="ysh061109"
+description='''
+어깨에 걸친 미사일 런처로 적을 조준해 락온하고 유도 미사일을 쏘는 직업. 락온이 끝나면 미사일이 적을 쫓고, 락온 없이 쏘면 빠른 직선 미사일이 날아갑니다.
+'''
+
+[[dependencies.launcher]]
+modId="forge"
+mandatory=true
+versionRange="[47.1,)"
+ordering="NONE"
+side="BOTH"

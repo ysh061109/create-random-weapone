@@ -1,0 +1,15 @@
+{
+  "itemGroup.launcher": "미사일 런처",
+  "item.launcher.missile_launcher": "미사일 런처",
+  "item.launcher.missile": "유도 미사일",
+  "entity.launcher.missile_shot": "미사일",
+  "launcher.kit": "미사일 런처와 미사일을 받았습니다. 적을 십자선에 1초 두면 락온되고, 우클릭으로 쏩니다.",
+  "launcher.no_missile": "미사일이 없습니다.",
+  "launcher.lock.progress": "락온 중... %s%%",
+  "launcher.lock.done": "락온 완료 - 발사!",
+  "launcher.tip1": "적을 십자선에 1초 두면 락온되고, 우클릭하면 유도 미사일이 쫓아갑니다.",
+  "launcher.tip2": "웅크리거나 락온 없이 쏘면 더 빠른 직선 미사일이 나갑니다. 재장전 3초.",
+  "launcher.tip3": "폭발은 블록을 부수지 않고, 반경 4.5칸의 생물에게 피해를 줍니다.",
+  "item.launcher.nuke_missile": "핵미사일",
+  "launcher.tip4": "다른 손에 핵미사일을 들고 쏘면 핵미사일이 발사됩니다. 블록은 부수지 않지만 반경 24칸이 초토화됩니다."
+}
