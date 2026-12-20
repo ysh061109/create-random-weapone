@@ -9,7 +9,7 @@ public class Config {
 	public static final ForgeConfigSpec.BooleanValue DIFFICULTY_RAMP, SNAP_AND_WHEEL;
 	public static final ForgeConfigSpec.IntValue TOLERANCE_SMALL, TOLERANCE_MEDIUM, TOLERANCE_LARGE;
 	public static final ForgeConfigSpec.IntValue PUZZLE_MODE, WEIGHT_PIPES, WEIGHT_DEMOLISH, WEIGHT_SPEED, FLIGHT_SCALE_PERCENT;
-	public static final ForgeConfigSpec.IntValue CHARGE_CAP, RELEASE_DELAY_TICKS;
+	public static final ForgeConfigSpec.IntValue CHARGE_CAP;
 
 	/** Which puzzle the skill brings up. */
 	public enum Mode {
@@ -55,8 +55,6 @@ public class Config {
 		TOLERANCE_LARGE = builder.defineInRange("toleranceLarge", 0, 0, 64);
 		CHARGE_CAP = builder.comment("How many solved puzzles can be banked at once (0 = unlimited) / 저장할 수 있는 최대 개수 (0이면 무제한)")
 			.defineInRange("chargeCap", 0, 0, 999);
-		RELEASE_DELAY_TICKS = builder.comment("Delay before a banked attack launches, in ticks (20 = 1 second), so it can be seen and dodged / 저장한 걸 방출할 때 터지기까지 지연(틱, 20틱 = 1초), 보고 피할 수 있게")
-			.defineInRange("releaseDelayTicks", 15, 0, 200);
 		SPEC = builder.build();
 	}
 }

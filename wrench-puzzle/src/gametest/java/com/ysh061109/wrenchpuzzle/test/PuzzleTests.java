@@ -142,7 +142,7 @@ public class PuzzleTests {
 		check(helper, cow.getHealth() == cow.getMaxHealth(), "the cow took damage before release");
 		check(helper, Puzzles.releaseBanked(player), "the banked attack did not release");
 		check(helper, Puzzles.charges(player) == 0, "the charge was not consumed");
-		int wait = Config.RELEASE_DELAY_TICKS.get() + 10;
+		int wait = 10;
 		helper.runAfterDelay(wait, () -> {
 			check(helper, cow.getHealth() <= cow.getMaxHealth() - 7, "cow health " + cow.getHealth());
 			check(helper, Flight.inFlight() == 0, "still flying");
@@ -171,7 +171,7 @@ public class PuzzleTests {
 		var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 2, 6));
 		check(helper, Puzzles.releaseBanked(player), "did not begin a release");
 		check(helper, Puzzles.charges(player) == 1, "charge not popped on release");
-		int wait = Config.RELEASE_DELAY_TICKS.get() + 10;
+		int wait = 10;
 		helper.runAfterDelay(wait, () -> {
 			check(helper, cow.getHealth() < cow.getMaxHealth(), "first release did not fire");
 			check(helper, Puzzles.releaseBanked(player), "did not release the last charge");
@@ -179,7 +179,7 @@ public class PuzzleTests {
 			check(helper, !Puzzles.releaseBanked(player), "released with nothing left");
 			// the first hit knocks the cow out of the second shot's straight line, so this only checks that
 			// the second charge launches at all, the same way demolishNeedsTheSneakingWrench does
-			helper.runAfterDelay(Config.RELEASE_DELAY_TICKS.get() + 1, () -> {
+			helper.runAfterDelay(1, () -> {
 				check(helper, Flight.inFlight() > 0, "second release did not launch");
 				helper.succeed();
 			});
@@ -206,7 +206,7 @@ public class PuzzleTests {
 		check(helper, Puzzles.releaseBanked(player), "did not release");
 		// checked right as it launches, not long after: with no target it flies until it hits the test's own
 		// boundary and is gone again within a couple of ticks, so a later check could easily miss the window
-		helper.runAfterDelay(Config.RELEASE_DELAY_TICKS.get() + 1, () -> {
+		helper.runAfterDelay(1, () -> {
 			check(helper, Flight.inFlight() > 0, "not launched");
 			helper.succeed();
 		});

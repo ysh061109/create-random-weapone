@@ -89,8 +89,6 @@
   "wrenchpuzzle.releasing": "Releasing the banked attack...",
   "wrenchpuzzle.config.charge_cap": "Storage capacity",
   "wrenchpuzzle.config.charge_cap.desc": "The most attacks that can be banked at once. 0 means unlimited.",
-  "wrenchpuzzle.config.release_delay": "Release delay",
-  "wrenchpuzzle.config.release_delay.desc": "How long a banked attack takes to actually launch after you right-click to release it, so it can be seen and dodged.",
   "wrenchpuzzle.menu.title": "Store or launch",
   "wrenchpuzzle.menu.store": "Store",
   "wrenchpuzzle.menu.release": "Launch",

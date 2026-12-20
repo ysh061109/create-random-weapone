@@ -261,12 +261,14 @@ public final class Puzzles {
 		return true;
 	}
 
-	/** The attack winds up for a moment, loud enough to dodge, then fires. */
+	/** A banked attack fires the very moment it is released, with no wind-up delay. */
 	private static void windUp(Player player, StoredCharge charge) {
-		PENDING.put(player.getUUID(), new Pending(player, charge, Config.RELEASE_DELAY_TICKS.get()));
 		play(player, Sounds.CHARGE.get(), 1f);
 		particles(player, Particles.SPARK.get(), 14, 0.3);
 		say(player, Component.translatable("wrenchpuzzle.releasing"));
+		Vec3 origin = player.getEyePosition();
+		Vec3 direction = Vec3.directionFromRotation(player.getXRot(), player.getYRot());
+		Flight.launch(player, charge.damage(), charge.parts(), origin, direction);
 		sendCharges(player);
 	}
 
@@ -317,7 +319,7 @@ public final class Puzzles {
 			return;
 		Pending pending = PENDING.get(player.getUUID());
 		Network.sendTo(serverPlayer, new ChargesPacket(charges(player), Config.CHARGE_CAP.get(),
-			pending == null ? 0 : Math.max(0, pending.ticksLeft), Config.RELEASE_DELAY_TICKS.get()));
+			pending == null ? 0 : Math.max(0, pending.ticksLeft), 0));
 	}
 
 	public static void fail(Player player) {
