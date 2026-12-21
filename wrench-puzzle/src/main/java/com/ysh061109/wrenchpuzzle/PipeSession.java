@@ -49,14 +49,14 @@ public final class PipeSession extends Session {
 		end = ghost(plane.at(u(pipes.size), v(pipes.endRow)), "create:cogwheel", new Vector3f(),
 			plane.rotation(0).rotateZ((float) Math.PI / 2), cube(cell * 0.85f));
 		end.glow(END);
-		readout = track(Ghost.label(level, plane.at(u(-1), v(pipes.startRow)).add(0, cell * 0.85, 0), readoutJson(0, false), 1.6f));
+		readout = track(Ghost.label(level, plane.at(u(-1), v(pipes.startRow)).add(0, cell * 0.8, 0), readoutJson(0, false), 0.9f));
 		light();
 	}
 
 	private String readoutJson(int shown, boolean locked) {
-		String arrow = direction == 0 ? "\u21bb" : "\u21ba";
+		String arrow = direction == 0 ? "시계방향" : "반시계방향";
 		String color = locked ? "#40FF60" : "#FFD030";
-		return "{\"text\":\"" + shown + " RPM " + arrow + (locked ? " \\u2713" : "") + "\",\"color\":\"" + color + "\",\"bold\":true}";
+		return "{\"text\":\"" + shown + " RPM " + arrow + (locked ? " OK" : "") + "\",\"color\":\"" + color + "\",\"bold\":true}";
 	}
 
 	@Override
