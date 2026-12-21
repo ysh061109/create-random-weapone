@@ -70,6 +70,7 @@ public class Screenshots {
 			player.setYRot(0);
 			player.setXRot(0);
 			player.getCooldowns().removeCooldown(Registrations.LAUNCHER.get());
+			player.getInventory().add(new ItemStack(Registrations.MISSILE.get(), 4));
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registrations.LAUNCHER.get()));
 			player.setItemInHand(InteractionHand.OFF_HAND, nuke ? new ItemStack(Registrations.NUKE.get()) : ItemStack.EMPTY);
 			player.getMainHandItem().use(player.serverLevel(), player, InteractionHand.MAIN_HAND);

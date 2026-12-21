@@ -167,13 +167,13 @@ def missile_elems(scale=1.0, nuke=False):
     return e
 
 def display_launcher():
-    sc = 0.6
-    hand = {'rotation': [0, -90, 25], 'translation': [-1.0, 3.0, 5.5], 'scale': [0.42, 0.42, 0.42]}
+    sc = 0.9
+    hand = {'rotation': [0, -90, 8], 'translation': [0.5, 2.0, 1.0], 'scale': [0.3, 0.3, 0.3]}
     return {
-        'thirdperson_righthand': {'rotation': [0, -90, 0], 'translation': [0, 1.8, 0.6], 'scale': [sc] * 3},
-        'thirdperson_lefthand': {'rotation': [0, 90, 0], 'translation': [0, 1.8, 0.6], 'scale': [sc] * 3},
+        'thirdperson_righthand': {'rotation': [0, -90, 0], 'translation': [0, 2.7, 0.9], 'scale': [sc] * 3},
+        'thirdperson_lefthand': {'rotation': [0, 90, 0], 'translation': [0, 2.7, 0.9], 'scale': [sc] * 3},
         'firstperson_righthand': hand,
-        'firstperson_lefthand': {'rotation': [0, 90, -25], 'translation': [1.0, 3.0, 5.5], 'scale': [0.42] * 3},
+        'firstperson_lefthand': {'rotation': [0, 90, -8], 'translation': [-0.5, 2.0, 1.0], 'scale': [0.3] * 3},
         'gui': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
         'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5] * 3},
         'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
