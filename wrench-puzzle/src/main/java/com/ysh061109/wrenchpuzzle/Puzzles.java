@@ -40,7 +40,6 @@ import net.minecraftforge.fml.common.Mod;
 public final class Puzzles {
 	private static final String SIZE_KEY = "WrenchPuzzleSize";
 	private static final Map<UUID, Session> SESSIONS = new HashMap<>();
-	private static final Map<UUID, Long> COOLDOWN_UNTIL = new HashMap<>();
 	/** A solved puzzle waiting for the player to choose: store it, or release it now. One at a time. */
 	/** Solved puzzles, banked instead of fired at once, oldest first. */
 	private static final Map<UUID, Deque<StoredCharge>> CHARGES = new HashMap<>();
@@ -48,7 +47,7 @@ public final class Puzzles {
 	private static final Map<UUID, Pending> PENDING = new HashMap<>();
 
 	/** A solved puzzle's contraption, kept for release whenever the player wants it. */
-	private record StoredCharge(double damage, List<Part> parts) {}
+	private record StoredCharge(double damage, List<Part> parts, PuzzleType type, int rpm) {}
 
 	private static final class Pending {
 		final Player player;
@@ -109,13 +108,12 @@ public final class Puzzles {
 		return Size.values()[Math.min(Size.LARGE.ordinal(), base.ordinal() + Math.min(2, streak / 2))];
 	}
 
+	/** There is no cooldown any more: a new puzzle can start right away. */
 	public static long cooldownTicks(Player player) {
-		return Math.max(0, COOLDOWN_UNTIL.getOrDefault(player.getUUID(), 0L) - player.level().getGameTime());
+		return 0;
 	}
 
-	public static void resetCooldown(Player player) {
-		COOLDOWN_UNTIL.remove(player.getUUID());
-	}
+	public static void resetCooldown(Player player) {}
 
 	/** The skill: a random puzzle appears in front of the player. */
 	public static boolean start(Player player) {
@@ -155,11 +153,6 @@ public final class Puzzles {
 	public static boolean start(Player player, PuzzleType type, Size size) {
 		if (SESSIONS.containsKey(player.getUUID()) || !isWrench(player.getMainHandItem()))
 			return false;
-		long wait = cooldownTicks(player);
-		if (wait > 0) {
-			say(player, Component.translatable("wrenchpuzzle.cooldown", (wait + 19) / 20).withStyle(ChatFormatting.RED));
-			return false;
-		}
 		if (!hasMaterials(player)) {
 			say(player, Component.translatable("wrenchpuzzle.materials").withStyle(ChatFormatting.RED));
 			return false;
@@ -220,24 +213,32 @@ public final class Puzzles {
 	private static void succeed(Session session) {
 		Player player = session.player;
 		List<Part> contraption = session.contraption();
-		STREAKS.merge(player.getUUID(), 1, Integer::sum);
+		int streak = STREAKS.merge(player.getUUID(), 1, Integer::sum);
 		end(session, StatePacket.SUCCESS, Config.COOLDOWN_SECONDS.get());
 		play(player, Sounds.SUCCESS.get(), 1f);
 		particles(player, Particles.SPARK.get(), 22, 0.25);
-		bank(player, session.size.damage(), contraption); // a solved puzzle is kept at once, to release from the menu
+		double bonus = streakBonus(streak);
+		bank(player, session.size.damage() * (1 + bonus), contraption, session.type(), session.effectRpm(), bonus);
+	}
+
+	/** A very small damage bonus that grows with every puzzle solved in a row: 4% each, up to 20%. */
+	public static double streakBonus(int streak) {
+		return Math.min(0.20, 0.04 * Math.max(0, streak - 1));
 	}
 
 	/** Solving a puzzle no longer fires at once: it is banked, to release with a later right-click. */
-	private static void bank(Player player, double damage, List<Part> contraption) {
+	private static void bank(Player player, double damage, List<Part> contraption, PuzzleType type, int rpm, double bonus) {
 		UUID id = player.getUUID();
 		Deque<StoredCharge> deque = CHARGES.computeIfAbsent(id, k -> new ArrayDeque<>());
 		int cap = Config.CHARGE_CAP.get();
 		if (cap > 0 && deque.size() >= cap)
 			deque.pollFirst(); // the oldest makes room for the new one
-		deque.addLast(new StoredCharge(damage, contraption));
+		deque.addLast(new StoredCharge(damage, contraption, type, rpm));
 		play(player, Sounds.BANK.get(), 1f);
-		say(player, Component.translatable("wrenchpuzzle.banked", deque.size(),
-			cap > 0 ? String.valueOf(cap) : Component.translatable("wrenchpuzzle.unlimited")));
+		Component capText = cap > 0 ? Component.literal(String.valueOf(cap)) : Component.translatable("wrenchpuzzle.unlimited");
+		say(player, bonus > 0
+			? Component.translatable("wrenchpuzzle.banked_bonus", deque.size(), capText, Math.round(bonus * 100))
+			: Component.translatable("wrenchpuzzle.banked", deque.size(), capText));
 		sendCharges(player);
 	}
 
@@ -268,7 +269,7 @@ public final class Puzzles {
 		say(player, Component.translatable("wrenchpuzzle.releasing"));
 		Vec3 origin = player.getEyePosition();
 		Vec3 direction = Vec3.directionFromRotation(player.getXRot(), player.getYRot());
-		Flight.launch(player, charge.damage(), charge.parts(), origin, direction);
+		Flight.launch(player, charge.damage(), charge.parts(), origin, direction, charge.type(), charge.rpm());
 		sendCharges(player);
 	}
 
@@ -306,7 +307,7 @@ public final class Puzzles {
 				it.remove();
 				Vec3 origin = player.getEyePosition();
 				Vec3 direction = Vec3.directionFromRotation(player.getXRot(), player.getYRot());
-				Flight.launch(player, pending.charge.damage(), pending.charge.parts(), origin, direction);
+				Flight.launch(player, pending.charge.damage(), pending.charge.parts(), origin, direction, pending.charge.type(), pending.charge.rpm());
 			} else if (pending.ticksLeft % 3 == 0) {
 				particles(player, Particles.SPARK.get(), 2, 0.15); // visible while it winds up, so it can be dodged
 			}
@@ -335,7 +336,6 @@ public final class Puzzles {
 	private static void end(Session session, int phase, int cooldownSeconds) {
 		SESSIONS.remove(session.player.getUUID());
 		session.close();
-		COOLDOWN_UNTIL.put(session.player.getUUID(), session.level.getGameTime() + cooldownSeconds * 20L);
 		send(session, phase);
 	}
 
@@ -453,6 +453,7 @@ public final class Puzzles {
 	public static void onServerTick(TickEvent.ServerTickEvent event) {
 		if (event.phase == TickEvent.Phase.END) {
 			Flight.tickAll();
+			Aftermath.tickAll();
 			tickAllPending();
 			VirtualSolids.blockEntities(event.getServer());
 		}
@@ -469,11 +470,11 @@ public final class Puzzles {
 	public static void onStopping(ServerStoppingEvent event) {
 		SESSIONS.values().forEach(Session::close);
 		SESSIONS.clear();
-		COOLDOWN_UNTIL.clear();
 		STREAKS.clear();
 		CHARGES.clear();
 		PENDING.clear();
 		Flight.clear();
+		Aftermath.clear();
 		VirtualSolids.clear();
 	}
 }

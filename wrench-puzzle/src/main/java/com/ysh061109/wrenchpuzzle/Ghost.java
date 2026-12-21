@@ -71,6 +71,32 @@ public final class Ghost {
 		return ghost;
 	}
 
+	/** A floating text that always faces the viewer, e.g. the RPM above the creative motor. */
+	public static Ghost label(ServerLevel level, Vec3 pos, String json, float scale) {
+		Display entity = new Display.TextDisplay(EntityType.TEXT_DISPLAY, level);
+		entity.setPos(pos);
+		entity.getPersistentData().putBoolean(TAG, true);
+		Ghost ghost = new Ghost(entity, false);
+		ghost.edit(tag -> {
+			tag.putString("text", json);
+			tag.putString("billboard", "center");
+			tag.putInt("background", 0xC0101014);
+			tag.putInt("line_width", 400);
+			CompoundTag light = new CompoundTag();
+			light.putInt("sky", 15);
+			light.putInt("block", 15);
+			tag.put("brightness", light);
+			tag.put("transformation", transformation(new Vector3f(), new Quaternionf(), new Vector3f(scale, scale, scale), false));
+		});
+		level.addFreshEntity(entity);
+		return ghost;
+	}
+
+	/** Changes the text of a label made with {@link #label}. */
+	public void setText(String json) {
+		edit(tag -> tag.putString("text", json));
+	}
+
 	/** {@code create:gearbox[axis=z]} as a block state tag. */
 	private static CompoundTag blockState(String text) {
 		CompoundTag state = new CompoundTag();

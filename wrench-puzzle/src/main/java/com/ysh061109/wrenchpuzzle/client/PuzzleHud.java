@@ -31,6 +31,7 @@ public final class PuzzleHud {
 	private static StatePacket state;
 	private static int timeLeft, shownFor, cooldown, cooldownTotal;
 	private static boolean pressed;
+	private static int holdTicks;
 	private static int bankedCount, bankedCap, pendingTicksLeft, pendingTotalTicks;
 
 	public static void updateCharges(ChargesPacket packet) {
@@ -94,6 +95,14 @@ public final class PuzzleHud {
 		}
 		if (pressed && !mc.options.keyUse.isDown())
 			pressed = false;
+		// Shift + right-click held on the demolition: keep smashing, like holding the wrench in Create
+		if (running() && state.type() == PuzzleType.DEMOLISH.ordinal() && mc.player != null && mc.screen == null
+			&& mc.options.keyUse.isDown() && mc.player.isShiftKeyDown()) {
+			if (++holdTicks % 3 == 0)
+				Network.sendToServer(new Network.Click(mc.player.getYRot(), mc.player.getXRot(), true));
+		} else {
+			holdTicks = 0;
+		}
 	}
 
 	@SubscribeEvent
@@ -159,10 +168,6 @@ public final class PuzzleHud {
 		g.fill(cx - 104, 59, cx + 104, 63, 0xFF303038);
 		g.fill(cx - 104, 59, cx - 104 + Math.round(208 * left), 63, left > 0.3f ? 0xFF40D060 : 0xFFFF4040);
 
-		if (type == PuzzleType.PIPES && (state.grabbed() & 2) != 0) {
-			g.drawCenteredString(font, Component.translatable("wrenchpuzzle.pipes.setup", state.target(), direction(state.direction())), cx,
-				height - 70, 0xFFFFD030);
-		}
 		if (type == PuzzleType.SPEED) {
 			g.drawCenteredString(font, Component.translatable("wrenchpuzzle.speed.target", state.target(),
 				direction(state.direction()), state.round() + 1, state.rounds()), cx, height - 70, 0xFFFFFFFF);

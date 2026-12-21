@@ -1,6 +1,6 @@
 {
   "wrenchpuzzle.pipes": "Power Link",
-  "wrenchpuzzle.pipes.how": "Set the creative motor's RPM, then link it to the cogwheel",
+  "wrenchpuzzle.pipes.how": "모터 RPM은 자동으로 맞춰집니다. 동력을 톱니까지 이으세요",
   "wrenchpuzzle.demolish": "Dismantle",
   "wrenchpuzzle.demolish.how": "Sneak + right click every machine",
   "wrenchpuzzle.speed": "Match the speed",
@@ -96,5 +96,13 @@
   "wrenchpuzzle.menu.info_ready": "Attack ready",
   "wrenchpuzzle.menu.info_none": "No attack ready",
   "wrenchpuzzle.menu.stored": "%s stored",
-  "wrenchpuzzle.ready": "Ready: right-click to store or launch"
+  "wrenchpuzzle.ready": "Ready: right-click to store or launch",
+  "wrenchpuzzle.banked_bonus": "공격 저장됨 (%1$s/%2$s) · 연속 성공 피해 +%3$s%%",
+  "wrenchpuzzle.hit.stun": "감전! 잠깐 기절했습니다!",
+  "wrenchpuzzle.hit.stun.owner": "적중! 상대를 기절시켰습니다",
+  "wrenchpuzzle.hit.armor": "방어구 파손! %s초 동안 방어력이 크게 줄었습니다!",
+  "wrenchpuzzle.hit.armor.owner": "적중! 상대의 방어력을 깎고 날려 보냈습니다",
+  "wrenchpuzzle.hit.speed": "회전 속도 %s RPM! 이동 속도 -%s%%",
+  "wrenchpuzzle.hit.speed.owner": "적중! %s RPM으로 상대 이동 속도를 %s%% 줄였습니다",
+  "wrenchpuzzle.miss.speed": "빗나감! 내 회전 속도 %s RPM만큼 이동 속도 +%s%%"
 }

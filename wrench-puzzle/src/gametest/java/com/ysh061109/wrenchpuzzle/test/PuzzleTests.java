@@ -86,36 +86,66 @@ public class PuzzleTests {
 	}
 
 	@GameTest(template = "empty", batch = "motor")
-	public static void theMotorComesFirstAndTheClockWaits(GameTestHelper helper) {
+	public static void theMotorSetsItselfAndTheClockWaits(GameTestHelper helper) {
 		Player player = engineer(helper);
 		check(helper, Puzzles.start(player, PuzzleType.PIPES, Size.MEDIUM), "did not start");
 		PipeSession session = (PipeSession) Puzzles.session(player);
-		check(helper, session.waiting() && session.target() == 64, "should wait for 64 RPM, got " + session.target());
+		check(helper, session.waiting(), "should start in the motor's set-up");
 		int left = session.ticksLeft;
+		int[] before = session.pipes.turns.clone();
+		Aim.click(player, 0, 0, false); // nothing can be turned while the motor sets its speed
+		check(helper, Arrays.equals(before, session.pipes.turns), "a cell turned while waiting");
+		for (int i = 0; i < 8; i++)
+			Puzzles.tick(player);
+		check(helper, session.waiting() && session.ticksLeft == left, "the clock ran while the motor was not set");
 		for (int i = 0; i < 20; i++)
 			Puzzles.tick(player);
-		check(helper, session.ticksLeft == left, "the clock ran while the motor was not set");
-		int[] before = session.pipes.turns.clone();
-		Aim.click(player, 0, 0, false); // the middle of the grid is not the motor
-		check(helper, Arrays.equals(before, session.pipes.turns) && !session.grabbed(), "a cell turned or grabbed");
-		double u = (-1 - (session.pipes.size - 1) / 2.0) * session.cell;
-		double v = ((session.pipes.size - 1) / 2.0 - session.pipes.startRow) * session.cell;
-		Aim.click(player, u, v, false);
-		check(helper, session.grabbed(), "the motor was not grabbed");
-		Puzzles.release(player, 63); // off by one: exact is the default
-		check(helper, session.waiting() && !session.grabbed() && Puzzles.session(player) != null, "wrong speed accepted");
-		Aim.click(player, u, v, false); // the right speed in the wrong direction is wrong too
-		Puzzles.release(player, 64, 1 - session.direction());
-		check(helper, session.waiting() && !session.grabbed(), "wrong direction accepted");
-		Aim.click(player, u, v, false); // and again: failing costs nothing
-		Puzzles.release(player, 64);
-		check(helper, !session.waiting(), "the right speed did not start the puzzle");
-		Aim.click(player, u, v, false); // once set, the motor cannot be set again
-		check(helper, !session.grabbed(), "the motor was grabbed twice");
+		check(helper, !session.waiting(), "the motor did not set itself");
 		for (int i = 0; i < 20; i++)
 			Puzzles.tick(player);
 		check(helper, session.ticksLeft < left, "the clock did not start");
 		Puzzles.fail(player);
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void streakAddsASmallBonus(GameTestHelper helper) {
+		check(helper, Puzzles.streakBonus(1) == 0, "first win has a bonus");
+		check(helper, Math.abs(Puzzles.streakBonus(2) - 0.04) < 1e-9, "second win bonus");
+		check(helper, Math.abs(Puzzles.streakBonus(50) - 0.20) < 1e-9, "bonus not capped");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty", batch = "effects")
+	public static void everyPuzzleHasItsOwnAftermath(GameTestHelper helper) {
+		Player owner = engineer(helper);
+		Player target = helper.makeMockSurvivalPlayer();
+		var forward = new net.minecraft.world.phys.Vec3(0, 0, 1);
+		com.ysh061109.wrenchpuzzle.Aftermath.hit(owner, target, PuzzleType.PIPES, 0, forward);
+		check(helper, target.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "no stun");
+		com.ysh061109.wrenchpuzzle.Aftermath.hit(owner, target, PuzzleType.DEMOLISH, 0, forward);
+		check(helper, target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).getModifiers().size() == 1,
+			"armor not broken");
+		double speed = target.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		com.ysh061109.wrenchpuzzle.Aftermath.hit(owner, target, PuzzleType.SPEED, 128, forward);
+		check(helper, target.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) < speed, "not slowed");
+		double mine = owner.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		com.ysh061109.wrenchpuzzle.Aftermath.missed(owner, PuzzleType.SPEED, 128);
+		check(helper, owner.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > mine, "no speed boost on a miss");
+		double pipes = owner.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		com.ysh061109.wrenchpuzzle.Aftermath.missed(owner, PuzzleType.PIPES, 0);
+		check(helper, owner.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) == pipes, "a pipes miss changed speed");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty", batch = "effects")
+	public static void holdingTheClickClearsTheBoard(GameTestHelper helper) {
+		Player player = engineer(helper);
+		check(helper, Puzzles.start(player, PuzzleType.DEMOLISH, Size.SMALL), "did not start");
+		DemolishSession session = (DemolishSession) Puzzles.session(player);
+		for (int i = 0; i < Size.SMALL.machines; i++)
+			Aim.click(player, 5, 5, true); // aimed at nothing: the nearest machine still goes
+		check(helper, Puzzles.session(player) == null, "holding did not clear the board");
 		helper.succeed();
 	}
 
@@ -136,8 +166,9 @@ public class PuzzleTests {
 				check(helper, session.pipes.turns[cell] == (before + 1) % 4, "the click missed cell " + cell);
 			}
 		check(helper, Puzzles.session(player) == null, "not solved");
-		check(helper, Puzzles.cooldownTicks(player) > 0, "no cooldown");
-		check(helper, !Puzzles.start(player), "started during the cooldown");
+		check(helper, Puzzles.cooldownTicks(player) == 0, "there is still a cooldown");
+		check(helper, Puzzles.start(player), "could not start again right away");
+		Puzzles.fail(player);
 		check(helper, Puzzles.charges(player) == 1, "the solve was not banked");
 		check(helper, cow.getHealth() == cow.getMaxHealth(), "the cow took damage before release");
 		check(helper, Puzzles.releaseBanked(player), "the banked attack did not release");
@@ -294,7 +325,7 @@ public class PuzzleTests {
 			Puzzles.tick(player);
 		check(helper, Puzzles.session(player) == null, "still running");
 		check(helper, displays(helper, player) == 0, "parts left behind");
-		check(helper, Puzzles.cooldownTicks(player) > 0, "no cooldown");
+		check(helper, Puzzles.cooldownTicks(player) == 0, "there is still a cooldown");
 		helper.succeed();
 	}
 

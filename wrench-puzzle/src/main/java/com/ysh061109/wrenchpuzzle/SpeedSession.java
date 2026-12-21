@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 public final class SpeedSession extends Session {
 	private static final float SIZE = 0.6f, COG = 0.5f, REACH = 0.45f;
 
-	private int done;
+	private int done, bestRpm;
 	private int target, direction;
 	/** Game time at which the controller was grabbed, or -1. */
 	private long grabbed = -1;
@@ -82,6 +82,7 @@ public final class SpeedSession extends Session {
 			return true;
 		if (row == direction && Math.abs(Math.min(rpm, MAX_RPM) - target) <= size.tolerance()) {
 			done++;
+			bestRpm = Math.max(bestRpm, target);
 			sound(Sounds.HIT_OK.get(), 0.9f + 0.12f * done);
 			Particles.burst(level, Particles.SPARK.get(), plane.center(), 10, 0.2, 0.2);
 			if (done < size.targets)
@@ -91,6 +92,11 @@ public final class SpeedSession extends Session {
 			Particles.burst(level, Particles.SMOKE.get(), plane.center(), 5, 0.2, 0.02);
 		}
 		return true;
+	}
+
+	@Override
+	public int effectRpm() {
+		return bestRpm;
 	}
 
 	@Override

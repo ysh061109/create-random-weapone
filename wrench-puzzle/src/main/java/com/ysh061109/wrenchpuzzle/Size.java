@@ -4,8 +4,8 @@ package com.ysh061109.wrenchpuzzle;
 public enum Size {
 	//   grid, pipe s, machines, demolish s, targets, tolerance (RPM), unused, speed s
 	SMALL(3, 15, 4, 6, 1, 6, 0, 14),
-	MEDIUM(4, 25, 7, 9, 2, 4, 0, 20),
-	LARGE(5, 40, 10, 12, 3, 2, 0, 26);
+	MEDIUM(3, 20, 7, 9, 1, 4, 0, 16),
+	LARGE(4, 30, 10, 12, 2, 2, 0, 22);
 
 	public final int grid, pipeSeconds, machines, demolishSeconds, targets, tolerance, rate, speedSeconds;
 

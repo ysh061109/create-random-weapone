@@ -84,6 +84,16 @@ public abstract class Session {
 		return 0;
 	}
 
+	/** The RPM the finished attack carries (only the speed puzzle has one). */
+	public int effectRpm() {
+		return 0;
+	}
+
+	protected Ghost track(Ghost ghost) {
+		ghosts.add(ghost);
+		return ghost;
+	}
+
 	protected Ghost ghost(Vec3 pos, String item, Vector3f offset, Quaternionf rotation, Vector3f scale) {
 		Ghost ghost = Ghost.spawn(level, pos, item, offset, rotation, scale);
 		ghosts.add(ghost);

@@ -17,8 +17,12 @@ public final class PipeSession extends Session {
 	public final float cell;
 	private final Ghost[][] pieces;
 	private final Ghost end, motor;
+	/** The RPM readout that floats above the creative motor and sets itself. */
+	private final Ghost readout;
+	private int autoTicks;
+	private static final int AUTO_TICKS = 16;
 	/** The creative motor has to be set to the size's speed before the clock starts. */
-	private boolean waiting = true, grabbed;
+	private boolean waiting = true;
 	private int rpm;
 	/** 0 clockwise, 1 counter-clockwise. */
 	private final int direction;
@@ -45,7 +49,14 @@ public final class PipeSession extends Session {
 		end = ghost(plane.at(u(pipes.size), v(pipes.endRow)), "create:cogwheel", new Vector3f(),
 			plane.rotation(0).rotateZ((float) Math.PI / 2), cube(cell * 0.85f));
 		end.glow(END);
+		readout = track(Ghost.label(level, plane.at(u(-1), v(pipes.startRow)).add(0, cell * 0.85, 0), readoutJson(0, false), 1.6f));
 		light();
+	}
+
+	private String readoutJson(int shown, boolean locked) {
+		String arrow = direction == 0 ? "\u21bb" : "\u21ba";
+		String color = locked ? "#40FF60" : "#FFD030";
+		return "{\"text\":\"" + shown + " RPM " + arrow + (locked ? " \\u2713" : "") + "\",\"color\":\"" + color + "\",\"bold\":true}";
 	}
 
 	@Override
@@ -122,40 +133,13 @@ public final class PipeSession extends Session {
 
 	@Override
 	public boolean click(double u, double v, boolean sneaking) {
-		if (waiting) { // right-click the creative motor to open its speed panel
-			if (Math.hypot(u - u(-1), v - v(pipes.startRow)) > cell * 0.75)
-				return false;
-			grabbed = true;
-			sound(Sounds.GRAB.get(), 1f);
-			return true;
-		}
+		if (waiting) // the motor sets its own speed first
+			return false;
 		int column = (int) Math.floor(u / cell + pipes.size / 2.0);
 		int row = (int) Math.floor(pipes.size / 2.0 - v / cell);
 		if (column < 0 || row < 0 || column >= pipes.size || row >= pipes.size)
 			return false;
 		turnCell(row * pipes.size + column);
-		return true;
-	}
-
-	/** The speed picked on the motor's panel; a negative value means the player backed out. */
-	@Override
-	public boolean release(int picked, int row) {
-		if (!waiting || !grabbed)
-			return false;
-		grabbed = false;
-		if (picked < 0)
-			return true;
-		if (row == direction && Math.abs(Math.min(picked, SpeedSession.MAX_RPM) - size.motorRpm()) <= size.tolerance()) {
-			waiting = false; // the clock starts, and what is connected turns at this speed
-			rpm = size.motorRpm();
-			sound(Sounds.HIT_OK.get(), 1.1f);
-			Particles.burst(level, Particles.SPARK.get(), plane.at(u(-1), v(pipes.startRow)), 12, 0.2, 0.2);
-			for (int i = 0; i < pieces.length; i++)
-				redraw(i);
-		} else { // wrong speed: try again, nothing is lost
-			sound(Sounds.HIT_BAD.get(), 1f);
-			Particles.burst(level, Particles.SMOKE.get(), plane.at(u(-1), v(pipes.startRow)), 5, 0.2, 0.02);
-		}
 		return true;
 	}
 
@@ -170,18 +154,29 @@ public final class PipeSession extends Session {
 	}
 
 	@Override
-	public boolean grabbed() {
-		return grabbed;
-	}
-
-	@Override
 	public int target() {
 		return waiting ? size.motorRpm() : 0;
 	}
 
 	@Override
 	public void tick() {
-		if (waiting || ticksLeft % 2 != 0)
+		if (waiting) { // the readout counts up to the motor's speed by itself, then the clock starts
+			autoTicks++;
+			int target = size.motorRpm();
+			int shown = Math.min(target, Math.round(target * autoTicks / (float) AUTO_TICKS));
+			readout.setText(readoutJson(shown, false));
+			if (autoTicks >= AUTO_TICKS) {
+				waiting = false;
+				rpm = target;
+				readout.setText(readoutJson(rpm, true));
+				sound(Sounds.HIT_OK.get(), 1.1f);
+				Particles.burst(level, Particles.SPARK.get(), plane.at(u(-1), v(pipes.startRow)), 12, 0.2, 0.2);
+				for (int i = 0; i < pieces.length; i++)
+					redraw(i);
+			}
+			return;
+		}
+		if (ticksLeft % 2 != 0)
 			return;
 		spin += (direction == 0 ? 1 : -1) * rpm * 0.6f * (float) Math.PI / 180f; // degrees per two ticks at this many revolutions per minute
 		List<Integer> powered = pipes.powered();

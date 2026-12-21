@@ -28,9 +28,9 @@ public class Config {
 	static {
 		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 		COOLDOWN_SECONDS = builder.comment("Cooldown after an attack, seconds / 공격 후 쿨타임(초)")
-			.defineInRange("cooldownSeconds", 20, 0, 3600);
+			.defineInRange("cooldownSeconds", 0, 0, 3600);
 		FAIL_COOLDOWN_SECONDS = builder.comment("Cooldown after a failed puzzle, seconds / 실패 후 쿨타임(초)")
-			.defineInRange("failCooldownSeconds", 8, 0, 3600);
+			.defineInRange("failCooldownSeconds", 0, 0, 3600);
 		HITS_TO_DISTURB = builder.comment("Hits by other players that mess up the puzzle / 퍼즐이 흐트러지는 피격 횟수")
 			.defineInRange("hitsToDisturb", 3, 1, 100);
 		DAMAGE_SMALL = builder.comment("Damage by puzzle size (2 = one heart) / 크기별 피해량")

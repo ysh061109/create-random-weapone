@@ -64,18 +64,31 @@ public final class DemolishSession extends Session {
 	public boolean click(double u, double v, boolean sneaking) {
 		if (!sneaking)
 			return false;
+		// Like Create's dismantling: the machine under the cursor goes first; holding the key keeps going and
+		// takes the nearest one left, so holding Shift + right-click clears the whole board.
+		Machine pick = null;
+		double best = Double.MAX_VALUE;
 		for (Machine machine : machines) {
-			if (!machine.standing() || Math.abs(u - machine.u) > REACH || Math.abs(v - machine.v) > REACH)
+			if (!machine.standing())
 				continue;
-			Vec3 at = plane.at(machine.u, machine.v);
-			Particles.burst(level, Particles.SMOKE.get(), at, 4, 0.1, 0.03);
-			Particles.burst(level, Particles.SPARK.get(), at, 10, 0.08, 0.2);
-			discard(machine.ghost);
-			machine.ghost = null;
-			sound(Sounds.SMASH.get(), 0.9f + player.getRandom().nextFloat() * 0.25f);
-			return true;
+			double d = Math.hypot(u - machine.u, v - machine.v);
+			boolean aimed = Math.abs(u - machine.u) <= REACH && Math.abs(v - machine.v) <= REACH;
+			if (aimed)
+				d -= 100;
+			if (d < best) {
+				best = d;
+				pick = machine;
+			}
 		}
-		return false;
+		if (pick == null)
+			return false;
+		Vec3 at = plane.at(pick.u, pick.v);
+		Particles.burst(level, Particles.SMOKE.get(), at, 4, 0.1, 0.03);
+		Particles.burst(level, Particles.SPARK.get(), at, 10, 0.08, 0.2);
+		discard(pick.ghost);
+		pick.ghost = null;
+		sound(Sounds.SMASH.get(), 0.9f + player.getRandom().nextFloat() * 0.25f);
+		return true;
 	}
 
 	@Override

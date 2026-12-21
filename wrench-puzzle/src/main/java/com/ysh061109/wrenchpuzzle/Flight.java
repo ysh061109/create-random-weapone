@@ -19,19 +19,25 @@ import net.minecraft.world.phys.Vec3;
 
 /** The finished contraption on its way: straight ahead, spinning, until it hits something. */
 public final class Flight {
-	private static final double SPEED = 1.1, RANGE = 32;
+	private static final double SPEED = 1.1, RANGE = 32, HOMING_RANGE = 20, HOMING = 0.09;
 	private static final List<Flight> FLIGHTS = new ArrayList<>();
 
 	private final Player owner;
 	private final ServerLevel level;
 	private final double damage;
-	private final Vec3 origin, direction;
+	private final Vec3 origin;
+	private Vec3 direction, pos;
+	private final PuzzleType type;
+	private final int rpm;
 	private final List<Part> parts;
 	private final List<Ghost> ghosts = new ArrayList<>();
 	private double travelled;
 	private int age;
 
-	private Flight(Player owner, double damage, List<Part> parts, Vec3 origin, Vec3 direction) {
+	private Flight(Player owner, double damage, List<Part> parts, Vec3 origin, Vec3 direction, PuzzleType type, int rpm) {
+		this.type = type;
+		this.rpm = rpm;
+		this.pos = origin;
 		this.owner = owner;
 		this.level = (ServerLevel) owner.level();
 		this.damage = damage;
@@ -49,7 +55,11 @@ public final class Flight {
 
 	/** The parts start where they were built and keep their size; they go {@code direction}, whatever the player does. */
 	public static void launch(Player owner, double damage, List<Part> parts, Vec3 origin, Vec3 direction) {
-		FLIGHTS.add(new Flight(owner, damage, parts, origin, direction));
+		launch(owner, damage, parts, origin, direction, PuzzleType.PIPES, 0);
+	}
+
+	public static void launch(Player owner, double damage, List<Part> parts, Vec3 origin, Vec3 direction, PuzzleType type, int rpm) {
+		FLIGHTS.add(new Flight(owner, damage, parts, origin, direction, type, rpm));
 		owner.level().playSound(null, owner.blockPosition(), Sounds.LAUNCH.get(), SoundSource.PLAYERS, 1.2f, 1f);
 	}
 
@@ -75,8 +85,9 @@ public final class Flight {
 	private boolean tick() {
 		if (++age < 3) // let the clients receive it before it moves
 			return true;
-		Vec3 from = origin.add(direction.scale(travelled));
-		Vec3 to = origin.add(direction.scale(travelled + SPEED));
+		steer();
+		Vec3 from = pos;
+		Vec3 to = pos.add(direction.scale(SPEED));
 		HitResult block = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null));
 		if (block.getType() != HitResult.Type.MISS)
 			to = block.getLocation();
@@ -93,18 +104,21 @@ public final class Flight {
 			target.hurt(level.damageSources().playerAttack(owner), (float) damage);
 			target.knockback(1.2, -direction.x, -direction.z);
 			burst(target.getBoundingBox().getCenter());
+			Aftermath.hit(owner, target, type, rpm, direction);
 			return false;
 		}
 		if (age % 4 == 0)
 			level.playSound(null, from.x, from.y, from.z, Sounds.WHOOSH.get(), SoundSource.PLAYERS, 0.5f, 0.9f + (age % 8) * 0.02f);
 		travelled += SPEED;
+		pos = end;
 		if (block.getType() != HitResult.Type.MISS || travelled >= RANGE) {
 			burst(end);
+			Aftermath.missed(owner, type, rpm);
 			return false;
 		}
 
 		// the entities stay put; the models glide along
-		Vector3f shift = direction.scale(travelled).toVector3f();
+		Vector3f shift = pos.subtract(origin).toVector3f();
 		Quaternionf spin = new Quaternionf().rotateAxis(age * 0.7f, direction.toVector3f());
 		for (int i = 0; i < ghosts.size(); i++) {
 			Part part = parts.get(i);
@@ -114,6 +128,28 @@ public final class Flight {
 		Particles.burst(level, Particles.SPARK.get(), to, 3, 0.25, 0.02);
 		Particles.burst(level, Particles.SMOKE.get(), from, 1, 0.1, 0.01);
 		return true;
+	}
+
+	/** A gentle pull toward the living thing closest to the line of flight: it nudges, it does not chase. */
+	private void steer() {
+		LivingEntity best = null;
+		double bestDot = 0.9; // about 25 degrees either side
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos, pos).inflate(HOMING_RANGE),
+			e -> e != owner && e.isAlive() && !e.isSpectator())) {
+			Vec3 to = e.getBoundingBox().getCenter().subtract(pos);
+			double len = to.length();
+			if (len < 1.0 || len > HOMING_RANGE)
+				continue;
+			double dot = to.scale(1.0 / len).dot(direction);
+			if (dot > bestDot) {
+				bestDot = dot;
+				best = e;
+			}
+		}
+		if (best == null)
+			return;
+		Vec3 want = best.getBoundingBox().getCenter().subtract(pos).normalize();
+		direction = direction.scale(1 - HOMING).add(want.scale(HOMING)).normalize();
 	}
 
 	private void burst(Vec3 at) {
