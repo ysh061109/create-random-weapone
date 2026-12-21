@@ -277,14 +277,20 @@ public final class Puzzles {
 	}
 
 	public static void openMenu(ServerPlayer player) {
-		Network.sendTo(player, new MenuPacket(charges(player), Config.CHARGE_CAP.get()));
+		int flags = (hasMaterials(player) ? MenuPacket.HAS_PARTS : 0) | (ToolSkills.hasDrill(player) ? MenuPacket.HAS_DRILL : 0)
+			| (ToolSkills.hasSaw(player) ? MenuPacket.HAS_SAW : 0);
+		Network.sendTo(player, new MenuPacket(charges(player), Config.CHARGE_CAP.get(), flags));
 	}
 
 	/** The player's pick in the menu: store starts a puzzle (its solution is kept), release fires the oldest kept attack. */
 	public static void menuAction(Player player, int action) {
 		switch (action) {
 			case MenuPacket.STORE -> start(player);
-			case MenuPacket.RELEASE -> releaseBanked(player);
+			case MenuPacket.RELEASE -> {
+				if (hasMaterials(player))
+					releaseBanked(player);
+			}
+			case MenuPacket.DRILL, MenuPacket.BULLDOZE, MenuPacket.SAW -> ToolSkills.use(player, action);
 			default -> { }
 		}
 	}
@@ -405,7 +411,7 @@ public final class Puzzles {
 			|| player.pick(player.isCreative() ? 5 : 4.5, 1f, false).getType() != HitResult.Type.MISS)
 			return;
 		// without a gearbox and a shaft (and nothing banked) the wrench is just Create's wrench: no message, no menu
-		if (!hasMaterials(player) && charges(player) == 0 && session(player) == null)
+		if (!hasMaterials(player) && !ToolSkills.hasDrill(player) && !ToolSkills.hasSaw(player) && session(player) == null)
 			return;
 		if (player.isShiftKeyDown()) {
 			Size next = size(player).next();
@@ -455,6 +461,7 @@ public final class Puzzles {
 		if (event.phase == TickEvent.Phase.END) {
 			Flight.tickAll();
 			Aftermath.tickAll();
+			ToolSkills.tickAll();
 			tickAllPending();
 			VirtualSolids.blockEntities(event.getServer());
 		}
@@ -476,6 +483,7 @@ public final class Puzzles {
 		PENDING.clear();
 		Flight.clear();
 		Aftermath.clear();
+		ToolSkills.clear();
 		VirtualSolids.clear();
 	}
 }

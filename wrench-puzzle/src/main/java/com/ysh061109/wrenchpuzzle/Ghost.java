@@ -65,6 +65,7 @@ public final class Ghost {
 			light.putInt("sky", 15);
 			light.putInt("block", 15);
 			tag.put("brightness", light);
+			tag.putFloat("view_range", 4.0f); // seen from far away too, by everyone, not only the player who solves it
 			tag.put("transformation", transformation(offset, rotation, scale, block));
 		});
 		level.addFreshEntity(entity);

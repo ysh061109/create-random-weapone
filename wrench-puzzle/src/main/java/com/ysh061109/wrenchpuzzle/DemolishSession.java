@@ -58,6 +58,7 @@ public final class DemolishSession extends Session {
 	private void build(Machine machine) {
 		machine.ghost = ghost(plane.at(machine.u, machine.v), machine.item, new Vector3f(),
 			plane.rotation(0).rotateY(0.6f), cube(SIZE));
+		machine.ghost.glow(0xFFA030);
 	}
 
 	@Override

@@ -70,12 +70,23 @@ public final class YaclScreen {
 			.option(slider("streak_max", 20, 0, 200, "%s%%", Config.STREAK_BONUS_MAX::get, Config.STREAK_BONUS_MAX::set))
 			.option(slider("homing", 9, 0, 30, "%s%%", Config.HOMING_PERCENT::get, Config.HOMING_PERCENT::set))
 			.build();
+		ConfigCategory tools = ConfigCategory.createBuilder()
+			.name(text("category.tools"))
+			.option(slider("tool_cooldown", 6, 0, 120, "%s초", Config.TOOL_COOLDOWN_SECONDS::get, Config.TOOL_COOLDOWN_SECONDS::set))
+			.option(slider("drill_damage", 14, 0, 60, "%s", Config.DRILL_DAMAGE::get, Config.DRILL_DAMAGE::set))
+			.option(slider("saw_damage", 3, 0, 30, "%s", Config.SAW_DAMAGE::get, Config.SAW_DAMAGE::set))
+			.option(slider("bulldoze_damage", 8, 0, 60, "%s", Config.BULLDOZE_DAMAGE::get, Config.BULLDOZE_DAMAGE::set))
+			.option(slider("bulldoze_length", 12, 1, 48, "%s칸", Config.BULLDOZE_LENGTH::get, Config.BULLDOZE_LENGTH::set))
+			.option(toggle("bulldoze_blocks", true, Config.BULLDOZE_BLOCKS::get, Config.BULLDOZE_BLOCKS::set))
+			.option(slider("bulldoze_hardness", 5, 0, 100, "%s", Config.BULLDOZE_HARDNESS::get, Config.BULLDOZE_HARDNESS::set))
+			.build();
 		return YetAnotherConfigLib.createBuilder()
 			.title(text("title"))
 			.category(rules)
 			.category(puzzles)
 			.category(damage)
 			.category(effects)
+			.category(tools)
 			.save(() -> Config.SPEC.save())
 			.build()
 			.generateScreen(parent);
