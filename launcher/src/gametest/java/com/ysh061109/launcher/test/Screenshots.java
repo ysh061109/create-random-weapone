@@ -68,7 +68,7 @@ public class Screenshots {
 	private static void fire(boolean nuke) {
 		server(2, player -> {
 			player.setYRot(0);
-			player.setXRot(0);
+			player.setXRot(nuke ? 4 : 0);
 			player.getCooldowns().removeCooldown(Registrations.LAUNCHER.get());
 			player.getInventory().add(new ItemStack(Registrations.MISSILE.get(), 4));
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registrations.LAUNCHER.get()));
@@ -115,15 +115,16 @@ public class Screenshots {
 		// 핵미사일
 		server(30, player -> {
 			player.serverLevel().getEntitiesOfClass(Cow.class, player.getBoundingBox().inflate(60)).forEach(net.minecraft.world.entity.Entity::discard);
-			player.setXRot(-8);
+			player.setXRot(4);
 		});
 		step(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		fire(true);
 		shot(6, "nuke_flight");
-		shot(40, "nuke_flight2");
-		shot(30, "nuke_blast");
-		shot(30, "nuke_stem");
-		shot(30, "nuke_cloud");
+		shot(12, "nuke_flight2");
+		shot(14, "nuke_blast");
+		shot(14, "nuke_blast2");
+		shot(22, "nuke_stem");
+		shot(26, "nuke_cloud");
 		step(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
 		server(5, player -> {
 			player.getInventory().clearContent();
