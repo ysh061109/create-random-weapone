@@ -126,6 +126,7 @@ public class PuzzleTests {
 		com.ysh061109.wrenchpuzzle.Aftermath.hit(owner, target, PuzzleType.DEMOLISH, 0, forward);
 		check(helper, target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).getModifiers().size() == 1,
 			"armor not broken");
+		target = helper.makeMockSurvivalPlayer(); // the stun already holds the first one at zero speed
 		double speed = target.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
 		com.ysh061109.wrenchpuzzle.Aftermath.hit(owner, target, PuzzleType.SPEED, 128, forward);
 		check(helper, target.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) < speed, "not slowed");
