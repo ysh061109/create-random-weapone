@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The finished contraption on its way: straight ahead, spinning, until it hits something. */
 public final class Flight {
-	private static final double SPEED = 1.1, RANGE = 32, HOMING_RANGE = 20, HOMING = 0.09;
+	private static final double SPEED = 1.1, RANGE = 32, HOMING_RANGE = 20;
 	private static final List<Flight> FLIGHTS = new ArrayList<>();
 
 	private final Player owner;
@@ -146,10 +146,11 @@ public final class Flight {
 				best = e;
 			}
 		}
-		if (best == null)
+		double homing = Config.HOMING_PERCENT.get() / 100.0;
+		if (best == null || homing <= 0)
 			return;
 		Vec3 want = best.getBoundingBox().getCenter().subtract(pos).normalize();
-		direction = direction.scale(1 - HOMING).add(want.scale(HOMING)).normalize();
+		direction = direction.scale(1 - homing).add(want.scale(homing)).normalize();
 	}
 
 	private void burst(Vec3 at) {

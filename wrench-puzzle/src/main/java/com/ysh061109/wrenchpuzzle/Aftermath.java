@@ -25,7 +25,6 @@ import net.minecraft.world.phys.Vec3;
  * when the shot misses). Everything is announced to the victim so it cannot be missed.
  */
 public final class Aftermath {
-	public static final int STUN_TICKS = 30, ARMOR_TICKS = 160, SPEED_TICKS = 160;
 	private static final UUID ARMOR = UUID.fromString("5d1c7a52-0a4c-4f0c-8e55-5e0d2a1c0001");
 	private static final UUID SLOW = UUID.fromString("5d1c7a52-0a4c-4f0c-8e55-5e0d2a1c0002");
 	private static final UUID RUSH = UUID.fromString("5d1c7a52-0a4c-4f0c-8e55-5e0d2a1c0003");
@@ -39,9 +38,10 @@ public final class Aftermath {
 
 	private Aftermath() {}
 
-	/** How strong a speed change is for this RPM: 6% at the lowest up to 60% at 256 RPM. */
+	/** How strong a speed change is for this RPM: scales up to the configured maximum at 256 RPM. */
 	public static double speedFraction(int rpm) {
-		return Math.min(0.6, Math.max(0.05, rpm / 256.0 * 0.6));
+		double max = Config.SPEED_MAX_PERCENT.get() / 100.0;
+		return Math.min(max, Math.max(max / 12, rpm / 256.0 * max));
 	}
 
 	/** The contraption hit something living. */
@@ -57,21 +57,21 @@ public final class Aftermath {
 				notify(owner, Component.translatable("wrenchpuzzle.hit.stun.owner").withStyle(ChatFormatting.YELLOW));
 			}
 			case DEMOLISH -> {
-				timed(target, Attributes.ARMOR, ARMOR, new AttributeModifier(ARMOR, "wrenchpuzzle_armor_break", -12.0,
-					AttributeModifier.Operation.ADDITION), ARMOR_TICKS);
-				target.knockback(1.6, -direction.x, -direction.z);
+				timed(target, Attributes.ARMOR, ARMOR, new AttributeModifier(ARMOR, "wrenchpuzzle_armor_break", -(double) Config.ARMOR_BREAK.get(),
+					AttributeModifier.Operation.ADDITION), Config.ARMOR_SECONDS.get() * 20);
+				target.knockback(Config.ARMOR_KNOCKBACK.get() / 10.0, -direction.x, -direction.z);
 				target.setDeltaMovement(target.getDeltaMovement().add(0, 0.45, 0));
 				target.hurtMarked = true;
 				Particles.burst(level, Particles.WARN.get(), at, 1, 0, 0);
 				Particles.burst(level, Particles.SMOKE.get(), at, 24, 0.5, 0.08);
 				Particles.burst(level, Particles.SPARK.get(), at, 30, 0.4, 0.4);
-				notify(target, Component.translatable("wrenchpuzzle.hit.armor", ARMOR_TICKS / 20).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+				notify(target, Component.translatable("wrenchpuzzle.hit.armor", Config.ARMOR_SECONDS.get()).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
 				notify(owner, Component.translatable("wrenchpuzzle.hit.armor.owner").withStyle(ChatFormatting.RED));
 			}
 			case SPEED -> {
 				int pct = (int) Math.round(speedFraction(rpm) * 100);
 				timed(target, Attributes.MOVEMENT_SPEED, SLOW, new AttributeModifier(SLOW, "wrenchpuzzle_slow", -speedFraction(rpm),
-					AttributeModifier.Operation.MULTIPLY_TOTAL), SPEED_TICKS);
+					AttributeModifier.Operation.MULTIPLY_TOTAL), Config.SPEED_SECONDS.get() * 20);
 				Particles.burst(level, Particles.SMOKE.get(), at, 20, 0.5, 0.03);
 				Particles.burst(level, Particles.SPARK.get(), at, 16, 0.4, 0.15);
 				notify(target, Component.translatable("wrenchpuzzle.hit.speed", rpm, pct).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
@@ -87,7 +87,7 @@ public final class Aftermath {
 			return;
 		int pct = (int) Math.round(speedFraction(rpm) * 100);
 		timed(owner, Attributes.MOVEMENT_SPEED, RUSH, new AttributeModifier(RUSH, "wrenchpuzzle_rush", speedFraction(rpm),
-			AttributeModifier.Operation.MULTIPLY_TOTAL), SPEED_TICKS);
+			AttributeModifier.Operation.MULTIPLY_TOTAL), Config.SPEED_SECONDS.get() * 20);
 		notify(owner, Component.translatable("wrenchpuzzle.miss.speed", rpm, pct).withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
 		if (owner.level() instanceof ServerLevel level)
 			Particles.burst(level, Particles.SPARK.get(), owner.position().add(0, 1.0, 0), 20, 0.4, 0.2);
@@ -99,14 +99,16 @@ public final class Aftermath {
 	}
 
 	private static void stun(LivingEntity target) {
-		target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, STUN_TICKS, 6, false, false, true));
-		target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, STUN_TICKS, 4, false, false, false));
+		if (Config.STUN_TICKS.get() <= 0)
+			return;
+		target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Config.STUN_TICKS.get(), 6, false, false, true));
+		target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, Config.STUN_TICKS.get(), 4, false, false, false));
 		target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
 		target.hurtMarked = true;
 		if (target instanceof Player player)
 			player.stopUsingItem();
 		STUNS.removeIf(s -> s.entity == target);
-		STUNS.add(new Stun(target, new int[] {STUN_TICKS}));
+		STUNS.add(new Stun(target, new int[] {Config.STUN_TICKS.get()}));
 	}
 
 	private static void timed(LivingEntity target, Attribute attribute, UUID id, AttributeModifier modifier, int ticks) {

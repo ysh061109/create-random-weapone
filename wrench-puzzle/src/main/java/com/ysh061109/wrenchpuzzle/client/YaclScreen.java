@@ -58,11 +58,24 @@ public final class YaclScreen {
 			.option(slider("damage_large", 20, 0, 40, "%s", () -> (int) Math.round(Config.DAMAGE_LARGE.get()),
 				value -> Config.DAMAGE_LARGE.set(value.doubleValue())))
 			.build();
+		ConfigCategory effects = ConfigCategory.createBuilder()
+			.name(text("category.effects"))
+			.option(slider("stun_ticks", 30, 0, 200, "%s틱", Config.STUN_TICKS::get, Config.STUN_TICKS::set))
+			.option(slider("armor_break", 12, 0, 30, "%s", Config.ARMOR_BREAK::get, Config.ARMOR_BREAK::set))
+			.option(slider("armor_seconds", 8, 0, 60, "%s초", Config.ARMOR_SECONDS::get, Config.ARMOR_SECONDS::set))
+			.option(slider("armor_knockback", 16, 0, 60, "%s", Config.ARMOR_KNOCKBACK::get, Config.ARMOR_KNOCKBACK::set))
+			.option(slider("speed_max", 60, 0, 95, "%s%%", Config.SPEED_MAX_PERCENT::get, Config.SPEED_MAX_PERCENT::set))
+			.option(slider("speed_seconds", 8, 0, 60, "%s초", Config.SPEED_SECONDS::get, Config.SPEED_SECONDS::set))
+			.option(slider("streak_bonus", 4, 0, 50, "%s%%", Config.STREAK_BONUS_PERCENT::get, Config.STREAK_BONUS_PERCENT::set))
+			.option(slider("streak_max", 20, 0, 200, "%s%%", Config.STREAK_BONUS_MAX::get, Config.STREAK_BONUS_MAX::set))
+			.option(slider("homing", 9, 0, 30, "%s%%", Config.HOMING_PERCENT::get, Config.HOMING_PERCENT::set))
+			.build();
 		return YetAnotherConfigLib.createBuilder()
 			.title(text("title"))
 			.category(rules)
 			.category(puzzles)
 			.category(damage)
+			.category(effects)
 			.save(() -> Config.SPEC.save())
 			.build()
 			.generateScreen(parent);

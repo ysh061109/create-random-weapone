@@ -10,6 +10,8 @@ public class Config {
 	public static final ForgeConfigSpec.IntValue TOLERANCE_SMALL, TOLERANCE_MEDIUM, TOLERANCE_LARGE;
 	public static final ForgeConfigSpec.IntValue PUZZLE_MODE, WEIGHT_PIPES, WEIGHT_DEMOLISH, WEIGHT_SPEED, FLIGHT_SCALE_PERCENT;
 	public static final ForgeConfigSpec.IntValue CHARGE_CAP;
+	public static final ForgeConfigSpec.IntValue STUN_TICKS, ARMOR_BREAK, ARMOR_SECONDS, ARMOR_KNOCKBACK, SPEED_MAX_PERCENT,
+		SPEED_SECONDS, STREAK_BONUS_PERCENT, STREAK_BONUS_MAX, HOMING_PERCENT;
 
 	/** Which puzzle the skill brings up. */
 	public enum Mode {
@@ -55,6 +57,24 @@ public class Config {
 		TOLERANCE_LARGE = builder.defineInRange("toleranceLarge", 0, 0, 64);
 		CHARGE_CAP = builder.comment("How many solved puzzles can be banked at once (0 = unlimited) / 저장할 수 있는 최대 개수 (0이면 무제한)")
 			.defineInRange("chargeCap", 0, 0, 999);
+		STUN_TICKS = builder.comment("Stun time of the power puzzle, ticks (20 = 1 s) / 동력 잇기 기절 시간(틱)")
+			.defineInRange("stunTicks", 30, 0, 200);
+		ARMOR_BREAK = builder.comment("Armor points removed by the demolition hit / 기계 해체 적중 시 깎는 방어력")
+			.defineInRange("armorBreak", 12, 0, 30);
+		ARMOR_SECONDS = builder.comment("How long the armor stays broken, seconds / 방어력 감소 지속(초)")
+			.defineInRange("armorSeconds", 8, 0, 60);
+		ARMOR_KNOCKBACK = builder.comment("Extra knockback of the demolition hit, in tenths / 기계 해체 추가 넉백(1/10 단위)")
+			.defineInRange("armorKnockback", 16, 0, 60);
+		SPEED_MAX_PERCENT = builder.comment("Speed change at 256 RPM, percent; lower RPM scales down / 256 RPM일 때 이동 속도 변화(%)")
+			.defineInRange("speedMaxPercent", 60, 0, 95);
+		SPEED_SECONDS = builder.comment("How long the speed change lasts, seconds / 속도 변화 지속(초)")
+			.defineInRange("speedSeconds", 8, 0, 60);
+		STREAK_BONUS_PERCENT = builder.comment("Damage bonus per win in a row, percent / 연속 성공 1회당 피해 보너스(%)")
+			.defineInRange("streakBonusPercent", 4, 0, 50);
+		STREAK_BONUS_MAX = builder.comment("Highest streak damage bonus, percent / 연속 성공 피해 보너스 최대(%)")
+			.defineInRange("streakBonusMax", 20, 0, 200);
+		HOMING_PERCENT = builder.comment("How hard the flying contraption turns toward a target each tick, percent (0 = off) / 날아가는 장치의 유도 세기(%, 0이면 끔)")
+			.defineInRange("homingPercent", 9, 0, 30);
 		SPEC = builder.build();
 	}
 }

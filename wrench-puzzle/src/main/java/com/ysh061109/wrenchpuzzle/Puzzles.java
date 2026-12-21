@@ -153,10 +153,8 @@ public final class Puzzles {
 	public static boolean start(Player player, PuzzleType type, Size size) {
 		if (SESSIONS.containsKey(player.getUUID()) || !isWrench(player.getMainHandItem()))
 			return false;
-		if (!hasMaterials(player)) {
-			say(player, Component.translatable("wrenchpuzzle.materials").withStyle(ChatFormatting.RED));
+		if (!hasMaterials(player))
 			return false;
-		}
 		// 2.4 blocks ahead, closer if there is a wall
 		Plane flat = Plane.facing(Vec3.ZERO, player.getYRot());
 		Vec3 eye = player.getEyePosition().add(0, -0.1, 0);
@@ -221,9 +219,9 @@ public final class Puzzles {
 		bank(player, session.size.damage() * (1 + bonus), contraption, session.type(), session.effectRpm(), bonus);
 	}
 
-	/** A very small damage bonus that grows with every puzzle solved in a row: 4% each, up to 20%. */
+	/** A small damage bonus that grows with every puzzle solved in a row (4% each, up to 20% by default). */
 	public static double streakBonus(int streak) {
-		return Math.min(0.20, 0.04 * Math.max(0, streak - 1));
+		return Math.min(Config.STREAK_BONUS_MAX.get() / 100.0, Config.STREAK_BONUS_PERCENT.get() / 100.0 * Math.max(0, streak - 1));
 	}
 
 	/** Solving a puzzle no longer fires at once: it is banked, to release with a later right-click. */
@@ -405,6 +403,9 @@ public final class Puzzles {
 		if (player.level().isClientSide || event.getHand() != InteractionHand.MAIN_HAND
 			|| !isWrench(event.getItemStack()) || player.isSpectator()
 			|| player.pick(player.isCreative() ? 5 : 4.5, 1f, false).getType() != HitResult.Type.MISS)
+			return;
+		// without a gearbox and a shaft (and nothing banked) the wrench is just Create's wrench: no message, no menu
+		if (!hasMaterials(player) && charges(player) == 0 && session(player) == null)
 			return;
 		if (player.isShiftKeyDown()) {
 			Size next = size(player).next();
