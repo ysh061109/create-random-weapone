@@ -1,0 +1,19 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="driller"
+version="${version}"
+displayName="드릴 기사"
+authors="ysh061109"
+description='''
+전동 드릴과 원형 톱으로 싸우는 직업. 드릴로 적을 갈아 밀어내고, 드릴 세 개로 앞길을 평지로 밀어 버리고, 톱날 둘을 몸 둘레에 돌려 베어 냅니다.
+'''
+
+[[dependencies.driller]]
+modId="forge"
+mandatory=true
+versionRange="[47.1,)"
+ordering="NONE"
+side="BOTH"

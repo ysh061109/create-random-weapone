@@ -14,9 +14,9 @@ import net.minecraftforge.network.NetworkEvent;
  */
 public record MenuPacket(int stored, int cap, int flags) {
 	/** The menu's two picks (store = solve a puzzle and keep the attack, release = fire a kept one), as sent back in {@link Network.MenuAction}. */
-	public static final int STORE = 0, RELEASE = 1, DRILL = 2, BULLDOZE = 3, SAW = 4;
-	/** What the menu may offer: the gearbox and shaft for puzzles, a drill, a saw. */
-	public static final int HAS_PARTS = 1, HAS_DRILL = 2, HAS_SAW = 4;
+	public static final int STORE = 0, RELEASE = 1;
+	/** What the menu may offer: the puzzles need a gearbox and a shaft. */
+	public static final int HAS_PARTS = 1;
 
 	public void encode(FriendlyByteBuf buffer) {
 		buffer.writeVarInt(stored);

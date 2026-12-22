@@ -1,7 +1,6 @@
 package com.ysh061109.wrenchpuzzle.client;
 
 import com.simibubi.create.foundation.gui.AllIcons;
-import com.ysh061109.wrenchpuzzle.Ghost;
 import com.ysh061109.wrenchpuzzle.net.MenuPacket;
 import com.ysh061109.wrenchpuzzle.net.Network;
 
@@ -21,7 +20,7 @@ public final class ChargeMenuScreen extends Screen {
 	private record Option(Component label, AllIcons icon, net.minecraft.world.item.ItemStack item, int action, boolean enabled) {}
 
 	private final int stored, cap;
-	/** One row of buttons per entry: the puzzle pair, then the drill and saw skills. */
+	/** One row of buttons per entry: the puzzle pair. */
 	private final java.util.List<java.util.List<Option>> rows = new java.util.ArrayList<>();
 	private final int panelH;
 
@@ -33,15 +32,6 @@ public final class ChargeMenuScreen extends Screen {
 			rows.add(java.util.List.of(
 				new Option(Component.translatable("wrenchpuzzle.menu.store"), AllIcons.I_CONFIG_SAVE, null, MenuPacket.STORE, true),
 				new Option(Component.translatable("wrenchpuzzle.menu.release"), AllIcons.I_SEND_ONLY, null, MenuPacket.RELEASE, stored > 0)));
-		java.util.List<Option> tools = new java.util.ArrayList<>();
-		if ((flags & MenuPacket.HAS_DRILL) != 0) {
-			tools.add(new Option(Component.translatable("wrenchpuzzle.menu.drill"), null, Ghost.item("create:mechanical_drill"), MenuPacket.DRILL, true));
-			tools.add(new Option(Component.translatable("wrenchpuzzle.menu.bulldoze"), null, Ghost.item("create:mechanical_drill"), MenuPacket.BULLDOZE, true));
-		}
-		if ((flags & MenuPacket.HAS_SAW) != 0)
-			tools.add(new Option(Component.translatable("wrenchpuzzle.menu.saw"), null, Ghost.item("create:mechanical_saw"), MenuPacket.SAW, true));
-		if (!tools.isEmpty())
-			rows.add(tools);
 		this.panelH = 40 + rows.size() * (BTN_H + GAP);
 	}
 
@@ -58,7 +48,7 @@ public final class ChargeMenuScreen extends Screen {
 	}
 
 	private int btnW(int row) {
-		return rows.get(row).size() >= 3 ? 62 : 90;
+		return 90;
 	}
 
 	private int buttonX(int row, int i) {

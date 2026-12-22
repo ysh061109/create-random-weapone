@@ -10,9 +10,6 @@ public class Config {
 	public static final ForgeConfigSpec.IntValue TOLERANCE_SMALL, TOLERANCE_MEDIUM, TOLERANCE_LARGE;
 	public static final ForgeConfigSpec.IntValue PUZZLE_MODE, WEIGHT_PIPES, WEIGHT_DEMOLISH, WEIGHT_SPEED, FLIGHT_SCALE_PERCENT;
 	public static final ForgeConfigSpec.IntValue CHARGE_CAP;
-	public static final ForgeConfigSpec.IntValue TOOL_COOLDOWN_SECONDS, DRILL_DAMAGE, SAW_DAMAGE, BULLDOZE_DAMAGE, BULLDOZE_LENGTH,
-		BULLDOZE_HARDNESS;
-	public static final ForgeConfigSpec.BooleanValue BULLDOZE_BLOCKS;
 	public static final ForgeConfigSpec.IntValue STUN_TICKS, ARMOR_BREAK, ARMOR_SECONDS, ARMOR_KNOCKBACK, SPEED_MAX_PERCENT,
 		SPEED_SECONDS, STREAK_BONUS_PERCENT, STREAK_BONUS_MAX, HOMING_PERCENT;
 
@@ -78,20 +75,6 @@ public class Config {
 			.defineInRange("streakBonusMax", 20, 0, 200);
 		HOMING_PERCENT = builder.comment("How hard the flying contraption turns toward a target each tick, percent (0 = off) / 날아가는 장치의 유도 세기(%, 0이면 끔)")
 			.defineInRange("homingPercent", 9, 0, 30);
-		TOOL_COOLDOWN_SECONDS = builder.comment("Cooldown of the drill and saw skills, seconds / 드릴·톱 스킬 쿨타임(초)")
-			.defineInRange("toolCooldownSeconds", 6, 0, 600);
-		DRILL_DAMAGE = builder.comment("Total damage of the drill thrust if everything lands (2 = one heart) / 드릴 찌르기 총 피해")
-			.defineInRange("drillDamage", 14, 0, 200);
-		SAW_DAMAGE = builder.comment("Damage of every saw hit (2 = one heart) / 톱날 한 번당 피해")
-			.defineInRange("sawDamage", 3, 0, 100);
-		BULLDOZE_DAMAGE = builder.comment("Damage of the drill bulldozer to each thing it runs over / 드릴 불도저 피해")
-			.defineInRange("bulldozeDamage", 8, 0, 200);
-		BULLDOZE_LENGTH = builder.comment("How many blocks the drill bulldozer rolls forward / 드릴 불도저가 나아가는 칸 수")
-			.defineInRange("bulldozeLength", 12, 1, 48);
-		BULLDOZE_BLOCKS = builder.comment("Whether the drill bulldozer breaks blocks (no drops) / 드릴 불도저가 블록을 부술지 여부(드롭 없음)")
-			.define("bulldozeBlocks", true);
-		BULLDOZE_HARDNESS = builder.comment("Hardest block the bulldozer breaks: stone is 1.5, obsidian 50 / 불도저가 부수는 블록의 최대 경도(돌 1.5, 흑요석 50)")
-			.defineInRange("bulldozeHardness", 5, 0, 100);
 		SPEC = builder.build();
 	}
 }

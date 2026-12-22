@@ -20,7 +20,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-	private static final String VERSION = "7"; // 7: the menu also offers the drill and saw skills
+	private static final String VERSION = "8"; // 8: the drill and saw skills moved out into their own mod
 	private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
 		new ResourceLocation(WrenchPuzzle.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
