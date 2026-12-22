@@ -405,6 +405,9 @@ public class PuzzleTests {
 		Player player = engineer(helper);
 		com.ysh061109.wrenchpuzzle.ToolSkills.resetCooldown(player);
 		giveTools(player);
+		for (int x = 0; x < 6; x++)
+			for (int z = 0; z < 8; z++)
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE); // the empty template has no floor
 		var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(3, 2, 1));
 		check(helper, com.ysh061109.wrenchpuzzle.ToolSkills.use(player, com.ysh061109.wrenchpuzzle.net.MenuPacket.SAW), "did not start");
 		helper.runAfterDelay(60, () -> {
@@ -419,6 +422,9 @@ public class PuzzleTests {
 		com.ysh061109.wrenchpuzzle.ToolSkills.resetCooldown(player);
 		giveTools(player);
 		BlockPos wall = new BlockPos(1, 2, 4), chest = new BlockPos(1, 2, 5), floor = new BlockPos(1, 1, 4);
+		for (int x = 0; x < 6; x++)
+			for (int z = 0; z < 8; z++)
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE); // the empty template has no floor
 		helper.setBlock(wall, Blocks.STONE);
 		helper.setBlock(chest, Blocks.CHEST);
 		check(helper, com.ysh061109.wrenchpuzzle.ToolSkills.use(player, com.ysh061109.wrenchpuzzle.net.MenuPacket.BULLDOZE), "did not start");
