@@ -32,7 +32,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** CI 전용: 스킬 창과 다섯 스킬의 가상 장치를 찍습니다. */
+/** CI 전용: HUD와 다섯 스킬의 가상 장치를 찍습니다. */
 @Mod.EventBusSubscriber(modid = DrillerMod.ID, value = Dist.CLIENT)
 public class Screenshots {
 	private static final boolean ENABLED = Boolean.getBoolean("driller.screenshots");
@@ -78,11 +78,18 @@ public class Screenshots {
 		server(2, player -> player.serverLevel().getEntitiesOfClass(Cow.class, player.getBoundingBox().inflate(60)).forEach(net.minecraft.world.entity.Entity::discard));
 	}
 
+	private static void hold(String id) {
+		server(2, player -> player.setItemInHand(InteractionHand.MAIN_HAND, Ghost.item(id)));
+	}
+
 	private static void use(Skill skill) {
 		server(2, player -> {
 			player.setYRot(0);
-			player.setXRot(0);
-			player.setItemInHand(InteractionHand.MAIN_HAND, Ghost.item(Tools.WRENCH));
+			if (skill != Skill.FLOOR)
+				player.setXRot(0);
+			player.setItemInHand(InteractionHand.MAIN_HAND, Ghost.item(skill.held));
+			if (!Tools.carries(player, Tools.WRENCH) || !Tools.carries(player, Tools.SAW))
+				Kit.give(player);
 			Skills.use(player, skill);
 		});
 	}
@@ -119,9 +126,12 @@ public class Screenshots {
 			Kit.give(player);
 			player.getInventory().selected = 0;
 		});
-		server(20, player -> com.ysh061109.driller.net.Network.openMenu(player, Tools.HAS_DRILL | Tools.HAS_SAW));
-		shot(20, "menu");
-		step(2, () -> Minecraft.getInstance().setScreen(null));
+		// 손에 든 것마다의 HUD
+		server(10, player -> player.getInventory().selected = 0);
+		hold(Tools.DRILL);
+		shot(20, "hud_drill");
+		hold(Tools.SAW);
+		shot(10, "hud_saw");
 		// 1인칭
 		cows(3, 7);
 		use(Skill.FLATTEN);
@@ -131,7 +141,7 @@ public class Screenshots {
 		sideCamera();
 		server(40, player -> {
 			var level = player.serverLevel();
-			for (int dx = -1; dx <= 1; dx++)
+			for (int dx = -2; dx <= 2; dx++)
 				for (int dy = 0; dy < 3; dy++)
 					for (int dz = 7; dz <= 9; dz++)
 						level.setBlockAndUpdate(player.blockPosition().offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
@@ -144,17 +154,17 @@ public class Screenshots {
 		shot(10, "flatten4");
 		server(20, player -> {});
 		cows(2, 4);
-		use(Skill.STAB);
-		shot(5, "stab1");
-		shot(7, "stab2");
-		shot(8, "stab3");
+		use(Skill.DASH);
+		shot(5, "dash1");
+		shot(7, "dash2");
+		shot(8, "dash3");
 		clearCows();
 		server(30, player -> {});
 		cows(2, 3);
-		use(Skill.BEARING);
-		shot(10, "bearing1");
-		shot(7, "bearing2");
-		shot(20, "bearing3");
+		use(Skill.SPIN);
+		shot(10, "spin1");
+		shot(7, "spin2");
+		shot(20, "spin3");
 		clearCows();
 		server(40, player -> {
 			var level = player.serverLevel();
@@ -169,12 +179,13 @@ public class Screenshots {
 								.setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
 		});
 		shot(10, "tree");
-		use(Skill.FELL);
-		shot(5, "fell1");
-		shot(8, "fell2");
-		shot(14, "fell3");
+		use(Skill.WAVE);
+		shot(5, "wave1");
+		shot(8, "wave2");
+		shot(14, "wave3");
 		server(30, player -> {});
-		cows(3, 3);
+		cows(3, 8);
+		server(2, player -> player.setXRot(11.5f));
 		use(Skill.FLOOR);
 		shot(12, "floor1");
 		shot(15, "floor2");

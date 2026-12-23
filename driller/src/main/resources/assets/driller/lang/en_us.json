@@ -1,12 +1,15 @@
 {
-  "driller.menu.title": "드릴과 톱",
-  "driller.skill.flatten": "피스톤 평탄화",
-  "driller.skill.stab": "드릴 찌르기",
-  "driller.skill.bearing": "회전 톱",
-  "driller.skill.fell": "벌목 톱",
+  "driller.skill.flatten": "평탄화",
+  "driller.skill.dash": "드릴 돌진",
+  "driller.skill.wave": "벌목 톱",
+  "driller.skill.spin": "회전 톱",
   "driller.skill.floor": "톱날 바닥",
+  "driller.hud.use": "우클릭 %s",
+  "driller.hud.sneak": "웅크+우클릭 %s",
+  "driller.hud.ready": "준비",
+  "driller.hud.wait": "%s초",
   "driller.cooldown": "%s 대기 %s초",
-  "driller.kit": "렌치, 기계식 드릴, 기계식 톱을 받았습니다. 렌치를 들고 허공에 우클릭하면 스킬 창이 열립니다.",
+  "driller.kit": "렌치, 기계식 드릴, 기계식 톱을 받았습니다. 드릴·톱·렌치를 들고 우클릭하면 바로 발동합니다.",
   "item.driller.drill_head": "드릴 머리",
   "item.driller.saw_blade": "톱날"
 }

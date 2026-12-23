@@ -13,7 +13,7 @@ public class DrillerMod {
 	public DrillerMod() {
 		var bus = FMLJavaModLoadingContext.get().getModEventBus();
 		Registrations.register(bus);
-		ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, DrillerConfig.SPEC, "driller-common.toml");
+		ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, DrillerConfig.SPEC, "driller-pvp.toml");
 		MinecraftForge.EVENT_BUS.register(Kit.class);
 		MinecraftForge.EVENT_BUS.register(Tools.class);
 		MinecraftForge.EVENT_BUS.register(Skills.class);

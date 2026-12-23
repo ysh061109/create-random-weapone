@@ -39,22 +39,43 @@ public class DrillerTests {
 		player.getInventory().clearContent();
 		Kit.give(player);
 		player.getInventory().selected = 0;
-		player.setItemInHand(InteractionHand.MAIN_HAND, Ghost.item(Tools.WRENCH));
+		player.setShiftKeyDown(false);
 		return player;
+	}
+
+	private static void hold(ServerPlayer player, String id) {
+		player.setItemInHand(InteractionHand.MAIN_HAND, Ghost.item(id));
+		if (!Tools.carries(player, Tools.WRENCH))
+			player.getInventory().setItem(8, Ghost.item(Tools.WRENCH));
+	}
+
+	/** 실제 우클릭 이벤트를 거쳐 발동합니다. */
+	private static void click(ServerPlayer player, String id, boolean sneak) {
+		hold(player, id);
+		player.setShiftKeyDown(sneak);
+		net.minecraftforge.common.ForgeHooks.onItemRightClick(player, InteractionHand.MAIN_HAND);
+		player.setShiftKeyDown(false);
+	}
+
+	private static void hurtSoon(GameTestHelper helper, Cow cow, int ticks) {
+		helper.runAfterDelay(ticks, () -> {
+			helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "소가 다치지 않았습니다");
+			helper.succeed();
+		});
 	}
 
 	@GameTest(template = "empty", batch = "driller1", timeoutTicks = 100)
 	public static void pistonFlattensTheGround(GameTestHelper helper) {
 		ServerPlayer player = worker(helper, "flat");
 		for (int y = 2; y <= 4; y++)
-			for (int x = 2; x <= 4; x++)
+			for (int x = 1; x <= 5; x++)
 				helper.setBlock(new BlockPos(x, y, 6), Blocks.STONE);
 		helper.setBlock(new BlockPos(3, 2, 9), Blocks.CHEST);
 		Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(2, 2, 8));
-		helper.assertTrue(Skills.use(player, Skill.FLATTEN), "시작하지 않았습니다");
+		click(player, Tools.DRILL, true);
 		helper.runAfterDelay(50, () -> {
 			for (int y = 2; y <= 4; y++)
-				for (int x = 2; x <= 4; x++)
+				for (int x = 1; x <= 5; x++)
 					helper.assertBlock(new BlockPos(x, y, 6), b -> b == Blocks.AIR, "벽이 남아 있습니다");
 			helper.assertBlock(new BlockPos(3, 1, 6), b -> b == Blocks.STONE, "바닥까지 부서졌습니다");
 			helper.assertBlock(new BlockPos(3, 2, 9), b -> b == Blocks.CHEST, "상자가 부서졌습니다");
@@ -64,65 +85,62 @@ public class DrillerTests {
 	}
 
 	@GameTest(template = "empty", batch = "driller2", timeoutTicks = 80)
-	public static void drillStabHurts(GameTestHelper helper) {
-		ServerPlayer player = worker(helper, "stab");
+	public static void drillDashHits(GameTestHelper helper) {
+		ServerPlayer player = worker(helper, "dash");
 		Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(3, 2, 4));
-		helper.assertTrue(Skills.use(player, Skill.STAB), "시작하지 않았습니다");
-		helper.runAfterDelay(35, () -> {
-			helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "소가 다치지 않았습니다");
-			helper.succeed();
-		});
+		click(player, Tools.DRILL, false);
+		hurtSoon(helper, cow, 20);
 	}
 
 	@GameTest(template = "empty", batch = "driller3", timeoutTicks = 100)
-	public static void bearingSawCutsAround(GameTestHelper helper) {
-		ServerPlayer player = worker(helper, "bearing");
-		Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(5, 2, 1));
-		helper.assertTrue(Skills.use(player, Skill.BEARING), "시작하지 않았습니다");
-		helper.runAfterDelay(70, () -> {
-			helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "소가 베이지 않았습니다");
-			helper.succeed();
-		});
+	public static void spinningSawCutsFourBlocksAway(GameTestHelper helper) {
+		ServerPlayer player = worker(helper, "spin");
+		Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(7, 2, 1));
+		click(player, Tools.SAW, true);
+		hurtSoon(helper, cow, 40);
 	}
 
 	@GameTest(template = "empty", batch = "driller4", timeoutTicks = 100)
-	public static void fellingSawTakesTheWholeTree(GameTestHelper helper) {
-		ServerPlayer player = worker(helper, "fell");
+	public static void sawWaveTakesTheWholeTreeAndHits(GameTestHelper helper) {
+		ServerPlayer player = worker(helper, "wave");
 		for (int y = 2; y <= 8; y++)
 			helper.setBlock(new BlockPos(3, y, 7), Blocks.OAK_LOG);
-		helper.assertTrue(Skills.use(player, Skill.FELL), "시작하지 않았습니다");
+		Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(4, 2, 12));
+		click(player, Tools.SAW, false);
 		helper.runAfterDelay(40, () -> {
 			for (int y = 2; y <= 8; y++)
 				helper.assertBlock(new BlockPos(3, y, 7), b -> b == Blocks.AIR, "나무가 남아 있습니다: " + y);
+			helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "소가 다치지 않았습니다");
 			helper.succeed();
 		});
 	}
 
 	@GameTest(template = "empty", batch = "driller5", timeoutTicks = 100)
-	public static void floorSawsCutWhoStandsOnThem(GameTestHelper helper) {
+	public static void floorSawsAppearWhereAimed(GameTestHelper helper) {
 		ServerPlayer player = worker(helper, "floor");
-		Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(3, 2, 4));
-		helper.assertTrue(Skills.use(player, Skill.FLOOR), "시작하지 않았습니다");
-		helper.runAfterDelay(30, () -> {
-			helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "소가 다치지 않았습니다");
-			helper.succeed();
-		});
+		Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(3, 2, 9));
+		hold(player, Tools.WRENCH);
+		player.getInventory().setItem(7, Ghost.item(Tools.SAW));
+		player.setXRot(11.5f); // 8칸 앞 바닥
+		net.minecraftforge.common.ForgeHooks.onItemRightClick(player, InteractionHand.MAIN_HAND);
+		hurtSoon(helper, cow, 30);
 	}
 
-	/** 렌치를 들고 도구를 지녀야 하며, 쓰고 나면 대기시간이 있다. */
+	/** 렌치를 지녀야 하고, 드릴·톱이 설치되지 않으며, 쓰고 나면 대기시간이 있다. */
 	@GameTest(template = "empty", batch = "driller6")
-	public static void needsWrenchAndToolAndHasCooldown(GameTestHelper helper) {
+	public static void needsWrenchAndHasCooldown(GameTestHelper helper) {
 		ServerPlayer player = worker(helper, "need");
-		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-		helper.assertTrue(Tools.flags(player) == 0, "렌치 없이 메뉴가 열립니다");
 		player.getInventory().clearContent();
-		player.setItemInHand(InteractionHand.MAIN_HAND, Ghost.item(Tools.WRENCH));
-		helper.assertTrue(Tools.flags(player) == 0, "드릴·톱 없이 메뉴가 열립니다");
-		player.getInventory().setItem(5, Ghost.item(Tools.SAW));
-		helper.assertTrue(Tools.flags(player) == Tools.HAS_SAW, "톱을 알아보지 못합니다");
-		helper.assertTrue(!Skills.use(player, Skill.STAB), "드릴 없이 드릴 스킬이 나갑니다");
-		helper.assertTrue(Skills.use(player, Skill.BEARING), "톱 스킬이 나가지 않습니다");
-		helper.assertTrue(!Skills.use(player, Skill.BEARING), "대기시간이 없습니다");
+		player.setItemInHand(InteractionHand.MAIN_HAND, Ghost.item(Tools.SAW));
+		helper.assertTrue(Tools.skillFor(player) == null, "렌치 없이 발동합니다");
+		player.getInventory().setItem(5, Ghost.item(Tools.WRENCH));
+		helper.assertTrue(Tools.skillFor(player) == Skill.WAVE, "벌목 톱이 아닙니다");
+		player.setShiftKeyDown(true);
+		helper.assertTrue(Tools.skillFor(player) == Skill.SPIN, "회전 톱이 아닙니다");
+		helper.assertTrue(!Skills.use(player, Skill.DASH), "드릴을 들지 않고 돌진이 나갑니다");
+		helper.assertTrue(Skills.use(player, Skill.SPIN), "톱 스킬이 나가지 않습니다");
+		helper.assertTrue(!Skills.use(player, Skill.SPIN), "대기시간이 없습니다");
+		player.setShiftKeyDown(false);
 		helper.succeed();
 	}
 }

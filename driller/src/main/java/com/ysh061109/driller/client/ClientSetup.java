@@ -3,6 +3,7 @@ package com.ysh061109.driller.client;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -20,6 +21,11 @@ public final class ClientSetup {
 		event.registerSpriteSet(Registrations.SPARK.get(), set -> new Provider(set, FxParticle.Kind.SPARK));
 		event.registerSpriteSet(Registrations.SMOKE.get(), set -> new Provider(set, FxParticle.Kind.SMOKE));
 		event.registerSpriteSet(Registrations.DUST.get(), set -> new Provider(set, FxParticle.Kind.DUST));
+	}
+
+	@SubscribeEvent
+	public static void overlays(RegisterGuiOverlaysEvent event) {
+		event.registerAboveAll("skills", (gui, graphics, partialTick, width, height) -> Hud.render(graphics, width, height));
 	}
 
 	private record Provider(SpriteSet sprites, FxParticle.Kind kind) implements ParticleProvider<SimpleParticleType> {

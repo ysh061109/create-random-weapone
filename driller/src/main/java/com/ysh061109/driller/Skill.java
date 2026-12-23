@@ -1,16 +1,20 @@
 package com.ysh061109.driller;
 
-/** 메뉴의 스킬들. 순서가 네트워크로 보내는 번호입니다. */
+/** 스킬 다섯. 손에 든 것과 웅크림이 스킬을 고릅니다. 순서가 네트워크로 보내는 번호입니다. */
 public enum Skill {
-	FLATTEN(true, 10), STAB(true, 5), BEARING(false, 8), FELL(false, 9), FLOOR(false, 12);
+	FLATTEN(Tools.DRILL, true, 14, 14), DASH(Tools.DRILL, false, 6, 10), WAVE(Tools.SAW, false, 7, 10),
+	SPIN(Tools.SAW, true, 14, 3), FLOOR(Tools.WRENCH, false, 16, 3);
 
-	/** true면 기계식 드릴, false면 기계식 톱이 있어야 합니다. */
-	public final boolean drill;
-	public final int defaultCooldown;
+	/** 손에 들어야 하는 아이템. */
+	public final String held;
+	public final boolean sneak;
+	public final int defaultCooldown, defaultDamage;
 
-	Skill(boolean drill, int cooldown) {
-		this.drill = drill;
+	Skill(String held, boolean sneak, int cooldown, int damage) {
+		this.held = held;
+		this.sneak = sneak;
 		this.defaultCooldown = cooldown;
+		this.defaultDamage = damage;
 	}
 
 	public String key() {
