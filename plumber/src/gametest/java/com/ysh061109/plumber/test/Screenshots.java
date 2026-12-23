@@ -88,8 +88,7 @@ public class Screenshots {
 			if (skill != Skill.TURRET)
 				player.setXRot(skill == Skill.LEAP ? 0 : 6);
 			player.setItemInHand(InteractionHand.MAIN_HAND, Ghost.item(skill.held));
-			if (!Tools.carries(player, Tools.WRENCH))
-				Kit.give(player);
+			Skills.resetCooldowns();
 			Skills.use(player, skill);
 		});
 	}
@@ -123,6 +122,7 @@ public class Screenshots {
 			player.setYRot(0);
 			player.setXRot(0);
 			player.getInventory().clearContent();
+			player.getInventory().setItem(8, Ghost.item(Tools.WRENCH)); // 손의 칸을 바꿔 들어도 렌치는 남게
 			Kit.give(player);
 			player.getInventory().selected = 0;
 		});
@@ -154,6 +154,7 @@ public class Screenshots {
 		shot(4, "tank1");
 		shot(4, "tank2");
 		shot(3, "tank3");
+		shot(3, "tank4");
 		clearCows();
 		server(30, player -> {});
 		cows(2, 11);

@@ -109,6 +109,11 @@ public final class Skills {
 		READY.clear();
 	}
 
+	/** 대기시간을 지웁니다(화면 촬영용). */
+	public static void resetCooldowns() {
+		READY.clear();
+	}
+
 	/** 돌고 있는 장치를 모두 치웁니다(서버 종료, 시험). */
 	public static void stopAll() {
 		ACTIVE.forEach(r -> r.ghosts.forEach(Ghost::remove));
@@ -329,7 +334,7 @@ public final class Skills {
 			place(tank, back(), aim(flat(owner)), 0.55f);
 			double part = length / PARTS;
 			for (int i = 0; i < PARTS; i++) { // 토막이 살짝 겹쳐 한 줄기로 보입니다
-				double thick = 0.16 + 0.015 * i + 0.04 * Math.sin(age * 1.7 - i);
+				double thick = 0.24 + 0.025 * i + 0.04 * Math.sin(age * 1.7 - i);
 				place(stream[i], tip.add(look.scale((i + 0.5) * part)), q, size(thick, thick, part * 1.08), 1);
 			}
 			for (int i = 0; i < 4; i++)
