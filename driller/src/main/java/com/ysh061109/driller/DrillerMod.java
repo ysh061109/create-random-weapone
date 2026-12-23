@@ -15,7 +15,8 @@ public class DrillerMod {
 		Registrations.register(bus);
 		ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, DrillerConfig.SPEC, "driller-common.toml");
 		MinecraftForge.EVENT_BUS.register(Kit.class);
+		MinecraftForge.EVENT_BUS.register(Tools.class);
 		MinecraftForge.EVENT_BUS.register(Skills.class);
-		MinecraftForge.EVENT_BUS.register(Ghost.class);
+		com.ysh061109.driller.net.Network.register();
 	}
 }

@@ -1,6 +1,6 @@
-"""드릴 기사 모드의 텍스처(64x64 아틀라스), 상자 모델, 파티클 텍스처를 만듭니다. 바닐라 텍스처/모델은 쓰지 않습니다.
+"""드릴 기사 모드의 톱날 모델(64x64 아틀라스)과 파티클 텍스처를 만듭니다. 바닐라 텍스처/모델은 쓰지 않습니다.
 모델은 요소(상자) 110개 이하로 두어 렉을 막습니다. 실행: python3 make_assets.py > log (파이프로 자르지 마세요)
-드릴은 z축을 따라 놓이며 비트 끝이 z=0(북쪽)입니다. 톱날 원판은 z축이 법선입니다."""
+톱날 원판은 z축이 법선입니다."""
 import json, math, os, random
 from PIL import Image
 
@@ -85,52 +85,6 @@ def xcyl(x0, x1, cy, cz, side, mat):
             + box([x0, cy - h, cz - h], [x1, cy + h, cz + h], mat, (45, 'x', [(x0 + x1) / 2, cy, cz])))
 
 
-def drill_elems():
-    e = []
-    # 드릴 비트: 심 + 나선날(얇은 판을 조금씩 돌려 쌓음) + 뾰족한 끝
-    e += zcyl(0.0, 0.5, 0.5, 'grey')
-    e += zcyl(0.5, 1.1, 0.9, 'grey')
-    e += zcyl(1.1, 6.4, 1.3, 'grey')
-    angles = [-45, -22.5, 0, 22.5, 45, -45, -22.5, 0, 22.5, 45]
-    for i, a in enumerate(angles):
-        z = 1.2 + i * 0.52
-        e += box([8 - 1.4, 8 - 0.35, z], [8 + 1.4, 8 + 0.35, z + 0.5], 'blade' if i % 2 == 0 else 'steel',
-                 (a, 'z', [8, 8, z + 0.25]))
-    # 척과 조임 링
-    e += zcyl(6.4, 7.8, 3.2, 'dark')
-    e += zcyl(7.0, 7.4, 3.7, 'steel')
-    e += zcyl(7.8, 8.8, 4.6, 'steel')
-    e += zcyl(8.1, 8.4, 4.9, 'dark')
-    # 몸통
-    e += zcyl(8.8, 14.2, 5.8, 'orange')
-    e += zcyl(10.4, 11.0, 6.1, 'coal')
-    e += zcyl(12.2, 12.8, 6.1, 'coal')
-    e += box([5.4, 7.2, 9.2], [5.8, 8.8, 10.2], 'dark')      # 왼쪽 통풍구
-    e += box([10.2, 7.2, 9.2], [10.6, 8.8, 10.2], 'dark')    # 오른쪽 통풍구
-    e += box([7.2, 10.8, 9.0], [8.8, 11.1, 12.6], 'yellow')  # 윗줄 노란 띠
-    # 뒤 덮개
-    e += zcyl(14.2, 15.6, 5.0, 'dark')
-    e += zcyl(15.6, 16.0, 3.4, 'coal')
-    # LED 조명
-    e += box([7.4, 10.8, 8.2], [8.6, 11.3, 8.8], 'glass')
-    e += box([7.7, 10.9, 7.8], [8.3, 11.2, 8.2], 'glow')
-    # 권총 손잡이(조금 뒤로 기울임)와 방아쇠
-    e += box([7.0, 1.6, 11.0], [9.0, 5.8, 13.4], 'rubber', (22.5, 'x', [8, 5.8, 12.2]))
-    for y in (2.6, 3.6, 4.6):
-        e += box([6.9, y, 11.0], [9.1, y + 0.3, 13.5], 'coal', (22.5, 'x', [8, 5.8, 12.2]))
-    e += box([7.4, 4.6, 9.4], [8.6, 5.8, 10.6], 'dark')
-    e += box([7.55, 3.9, 9.9], [8.45, 5.4, 10.5], 'red')
-    # 배터리
-    e += box([5.8, 0.4, 10.6], [10.2, 2.0, 15.2], 'dark', (22.5, 'x', [8, 2.0, 12.9]))
-    e += box([6.0, 0.9, 10.0], [10.0, 1.5, 10.5], 'green', (22.5, 'x', [8, 2.0, 12.9]))
-    e += box([5.8, 1.9, 10.6], [10.2, 2.1, 15.2], 'yellow', (22.5, 'x', [8, 2.0, 12.9]))
-    # 보조 손잡이
-    e += box([3.6, 7.5, 9.4], [5.4, 8.5, 10.6], 'dark')
-    e += box([1.4, 7.3, 9.3], [3.6, 8.7, 10.7], 'rubber')
-    e += box([1.0, 7.1, 9.1], [1.5, 8.9, 10.9], 'steel')
-    return e
-
-
 def blade_disc(cx, cy, r, z0, z1, axis):
     """톱날 원판: 얇은 직사각형 4장을 22.5도씩 돌려 겹친 16각 원판. axis는 원판의 법선입니다."""
     e = []
@@ -163,60 +117,6 @@ def saw_blade_elems():
         px, py = 8 + math.cos(t) * 3.4, 8 + math.sin(t) * 3.4
         e += box([px - 0.5, py - 0.5, 7.4], [px + 0.5, py + 0.5, 8.6], 'dark')
     return e
-
-
-def saw_elems():
-    """손에 드는 원형 톱. 앞이 -z, 날은 오른쪽(+x)에 서 있습니다."""
-    e = []
-    # 바닥판
-    e += box([3.0, 0.8, 1.6], [13.4, 1.6, 14.4], 'grey')
-    e += box([3.0, 0.8, 1.6], [13.4, 1.0, 2.2], 'steel')
-    # 톱날(바닥판 아래로 조금 나옴): 원판 법선이 x
-    e += blade_disc(4.6, 6.9, 4.4, 11.4, 11.9, 'x')
-    e += xcyl(11.2, 12.2, 4.6, 6.9, 1.6, 'dark')
-    e += xcyl(11.0, 12.4, 4.6, 6.9, 0.7, 'brass')
-    # 날 덮개
-    e += box([10.6, 4.0, 3.0], [12.8, 9.6, 12.8], 'orange2')
-    e += box([10.6, 4.0, 3.0], [12.8, 9.6, 12.8], 'orange2', (22.5, 'x', [11.7, 6.8, 7.9]))
-    e += box([10.4, 9.0, 4.4], [12.8, 9.8, 11.4], 'orange')
-    e += box([10.4, 4.0, 2.4], [10.8, 7.0, 3.4], 'steel')
-    # 모터 하우징(날 왼쪽)
-    e += xcyl(4.2, 10.6, 8.2, 8.0, 6.0, 'orange')
-    e += xcyl(2.6, 4.2, 8.2, 8.0, 5.4, 'dark')
-    e += xcyl(2.0, 2.6, 8.2, 8.0, 3.6, 'coal')
-    e += xcyl(6.2, 6.8, 8.2, 8.0, 6.3, 'coal')
-    e += xcyl(8.2, 8.8, 8.2, 8.0, 6.3, 'coal')
-    # 윗손잡이(고리 모양)
-    e += box([5.6, 11.0, 4.4], [8.6, 12.2, 11.2], 'rubber')
-    e += box([5.6, 10.6, 9.6], [8.6, 12.2, 11.4], 'rubber')
-    e += box([5.6, 10.6, 3.2], [8.6, 12.4, 5.0], 'rubber')
-    e += box([5.4, 11.8, 3.0], [8.8, 12.6, 11.6], 'coal')
-    e += box([6.2, 10.2, 7.6], [7.8, 11.0, 9.0], 'dark')
-    e += box([6.5, 9.6, 8.0], [7.5, 11.0, 8.8], 'red')           # 방아쇠
-    # 앞 손잡이와 뒤 배터리
-    e += box([5.8, 8.8, 2.0], [8.4, 10.8, 3.4], 'rubber')
-    e += box([5.8, 8.6, 1.4], [8.4, 9.2, 3.4], 'dark')
-    e += box([4.6, 5.0, 12.2], [9.8, 9.2, 15.4], 'dark')
-    e += box([5.2, 5.4, 15.4], [9.2, 6.0, 15.6], 'green')
-    e += box([4.6, 8.8, 12.2], [9.8, 9.4, 15.4], 'yellow')
-    # 깊이 조절 손잡이와 안전 덮개 표시
-    e += box([2.4, 4.0, 5.0], [3.2, 7.0, 6.0], 'steel')
-    e += box([2.0, 6.4, 5.0], [3.2, 7.2, 6.0], 'red')
-    e += box([10.4, 9.4, 11.4], [12.6, 9.8, 12.2], 'yellow')
-    return e
-
-
-def display_tool(scale_tp=0.9, scale_fp=0.42, rot=(0, 0, 0), gui=(30, 135, 0), gui_scale=0.9, fp_tr=(-0.6, 4.2, 0.4)):
-    r = list(rot)
-    return {
-        'thirdperson_righthand': {'rotation': r, 'translation': [0, 2.7, 0.9], 'scale': [scale_tp] * 3},
-        'thirdperson_lefthand': {'rotation': r, 'translation': [0, 2.7, 0.9], 'scale': [scale_tp] * 3},
-        'firstperson_righthand': {'rotation': [0, 0, 6], 'translation': list(fp_tr), 'scale': [scale_fp] * 3},
-        'firstperson_lefthand': {'rotation': [0, 0, -6], 'translation': [-fp_tr[0], fp_tr[1], fp_tr[2]], 'scale': [scale_fp] * 3},
-        'gui': {'rotation': list(gui), 'translation': [0, 0, 0], 'scale': [gui_scale] * 3},
-        'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.55] * 3},
-        'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
-    }
 
 
 def model(elements, display):
@@ -294,12 +194,10 @@ if __name__ == '__main__':
     os.makedirs(PART, exist_ok=True)
     os.makedirs(os.path.join(ROOT, 'particles'), exist_ok=True)
     atlas()
-    write('power_drill', model(drill_elems(), display_tool(rot=(0, 0, 0), gui=(25, 140, 0), gui_scale=0.85)))
-    write('circular_saw', model(saw_elems(), display_tool(rot=(0, 0, 0), gui=(25, 140, 0), gui_scale=0.85)))
-    disp = display_tool(scale_tp=0.6, scale_fp=0.4, gui=(10, 30, 0), gui_scale=1.0)
-    for k in ('thirdperson_righthand', 'thirdperson_lefthand'):
-        disp[k]['rotation'] = [0, 90, 0]
-    write('saw_blade', model(saw_blade_elems(), disp))
+    write('saw_blade', model(saw_blade_elems(), {'gui': {'rotation': [10, 30, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]}}))
+    # Create의 드릴 머리만 따로 그리기 위한 아이템(돌아가는 머리)
+    with open(os.path.join(ROOT, 'models', 'item', 'drill_head.json'), 'w') as f:
+        json.dump({'parent': 'create:block/mechanical_drill/head'}, f)
     for i in range(3):
         blob(f'smoke_{i}', (96, 92, 90), (34, 32, 32), noise=0.35, seed=10 + i)
         chip(f'dust_{i}', 40 + i)

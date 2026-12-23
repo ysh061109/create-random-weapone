@@ -8,7 +8,7 @@ version="${version}"
 displayName="드릴 기사"
 authors="ysh061109"
 description='''
-전동 드릴과 원형 톱으로 싸우는 직업. 드릴로 적을 갈아 밀어내고, 드릴 세 개로 앞길을 평지로 밀어 버리고, 톱날 둘을 몸 둘레에 돌려 베어 냅니다.
+렌치를 들고 인벤토리에 Create의 기계식 드릴이나 톱이 있으면, 우클릭 메뉴에서 피스톤 평탄화, 드릴 찌르기, 베어링 회전톱, 벌목 톱, 톱날 바닥을 쓰는 직업. 기계는 모두 가상 블록으로 나타납니다.
 '''
 
 [[dependencies.driller]]
@@ -16,4 +16,11 @@ modId="forge"
 mandatory=true
 versionRange="[47.1,)"
 ordering="NONE"
+side="BOTH"
+
+[[dependencies.driller]]
+modId="create"
+mandatory=true
+versionRange="[6.0.0,6.1.0)"
+ordering="AFTER"
 side="BOTH"

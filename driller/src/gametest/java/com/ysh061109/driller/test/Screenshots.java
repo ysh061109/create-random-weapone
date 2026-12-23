@@ -7,7 +7,10 @@ import java.util.function.Consumer;
 
 import com.ysh061109.driller.DrillerMod;
 import com.ysh061109.driller.Kit;
-import com.ysh061109.driller.Registrations;
+import com.ysh061109.driller.Ghost;
+import com.ysh061109.driller.Skill;
+import com.ysh061109.driller.Skills;
+import com.ysh061109.driller.Tools;
 
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -18,7 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.animal.Cow;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -30,7 +32,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** CI 전용: 드릴과 톱의 모습(1·3인칭, 인벤토리), 드릴 찌르기, 드릴 불도저, 회전 톱날을 찍습니다. */
+/** CI 전용: 스킬 창과 다섯 스킬의 가상 장치를 찍습니다. */
 @Mod.EventBusSubscriber(modid = DrillerMod.ID, value = Dist.CLIENT)
 public class Screenshots {
 	private static final boolean ENABLED = Boolean.getBoolean("driller.screenshots");
@@ -60,10 +62,6 @@ public class Screenshots {
 		});
 	}
 
-	private static void hold(net.minecraft.world.item.Item item) {
-		server(25, player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item)));
-	}
-
 	private static void cows(int count, double ahead) {
 		server(2, player -> {
 			for (int i = 0; i < count; i++) {
@@ -80,15 +78,12 @@ public class Screenshots {
 		server(2, player -> player.serverLevel().getEntitiesOfClass(Cow.class, player.getBoundingBox().inflate(60)).forEach(net.minecraft.world.entity.Entity::discard));
 	}
 
-	private static void use(net.minecraft.world.item.Item item, boolean sneak) {
+	private static void use(Skill skill) {
 		server(2, player -> {
-			player.getCooldowns().removeCooldown(item);
 			player.setYRot(0);
 			player.setXRot(0);
-			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
-			player.setShiftKeyDown(sneak);
-			player.getMainHandItem().use(player.serverLevel(), player, InteractionHand.MAIN_HAND);
-			player.setShiftKeyDown(false);
+			player.setItemInHand(InteractionHand.MAIN_HAND, Ghost.item(Tools.WRENCH));
+			Skills.use(player, skill);
 		});
 	}
 
@@ -96,8 +91,8 @@ public class Screenshots {
 	private static void sideCamera() {
 		step(1, () -> {
 			Minecraft mc = Minecraft.getInstance();
-			var stand = new net.minecraft.world.entity.decoration.ArmorStand(mc.level, mc.player.getX() - 7.5,
-				mc.player.getY() + 0.6, mc.player.getZ() + 4.0);
+			var stand = new net.minecraft.world.entity.decoration.ArmorStand(mc.level, mc.player.getX() - 9.0,
+				mc.player.getY() + 0.6, mc.player.getZ() + 5.0);
 			stand.setYRot(-90);
 			stand.yRotO = -90;
 			stand.yHeadRot = stand.yHeadRotO = -90;
@@ -121,55 +116,70 @@ public class Screenshots {
 			player.setYRot(0);
 			player.setXRot(0);
 			player.getInventory().clearContent();
+			Kit.give(player);
+			player.getInventory().selected = 0;
 		});
-		hold(Registrations.DRILL.get());
-		shot(16, "fp_drill");
-		hold(Registrations.SAW.get());
-		shot(16, "fp_saw");
-		hold(Registrations.BLADE.get());
-		shot(16, "fp_blade");
-		step(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-		hold(Registrations.DRILL.get());
-		shot(8, "tp_drill");
-		hold(Registrations.SAW.get());
-		shot(8, "tp_saw");
-		sideCamera();
-		// 드릴 찌르기
-		cows(3, 4);
-		use(Registrations.DRILL.get(), false);
-		shot(5, "stab1");
-		shot(6, "stab2");
-		shot(10, "stab3");
+		server(20, player -> com.ysh061109.driller.net.Network.openMenu(player, Tools.HAS_DRILL | Tools.HAS_SAW));
+		shot(20, "menu");
+		step(2, () -> Minecraft.getInstance().setScreen(null));
+		// 1인칭
+		cows(3, 7);
+		use(Skill.FLATTEN);
+		shot(10, "fp_flatten");
 		clearCows();
-		// 드릴 불도저 (블록 벽을 앞에 세운다)
-		server(30, player -> {
+		// 옆에서
+		sideCamera();
+		server(40, player -> {
 			var level = player.serverLevel();
-			for (int dx = -2; dx <= 2; dx++)
+			for (int dx = -1; dx <= 1; dx++)
 				for (int dy = 0; dy < 3; dy++)
-					for (int dz = 7; dz <= 8; dz++)
+					for (int dz = 7; dz <= 9; dz++)
 						level.setBlockAndUpdate(player.blockPosition().offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
 		});
-		cows(2, 5);
-		use(Registrations.DRILL.get(), true);
-		shot(8, "bulldoze1");
-		shot(10, "bulldoze2");
-		shot(10, "bulldoze3");
-		shot(16, "bulldoze4");
+		server(12 * 20, player -> {});
+		use(Skill.FLATTEN);
+		shot(5, "flatten1");
+		shot(8, "flatten2");
+		shot(8, "flatten3");
+		shot(10, "flatten4");
+		server(20, player -> {});
+		cows(2, 4);
+		use(Skill.STAB);
+		shot(5, "stab1");
+		shot(7, "stab2");
+		shot(8, "stab3");
 		clearCows();
-		// 회전 톱날
-		cows(4, 2);
-		use(Registrations.SAW.get(), false);
-		shot(6, "saw1");
-		shot(7, "saw2");
-		shot(9, "saw3");
-		playerCamera();
+		server(30, player -> {});
+		cows(2, 3);
+		use(Skill.BEARING);
+		shot(10, "bearing1");
+		shot(7, "bearing2");
+		shot(20, "bearing3");
+		clearCows();
 		server(40, player -> {
-			player.getInventory().clearContent();
-			Kit.give(player);
+			var level = player.serverLevel();
+			var base = player.blockPosition().offset(0, 0, 8);
+			for (int y = 0; y < 6; y++)
+				level.setBlockAndUpdate(base.above(y), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState());
+			for (int x = -2; x <= 2; x++)
+				for (int z = -2; z <= 2; z++)
+					for (int y = 4; y < 7; y++)
+						if (x != 0 || z != 0)
+							level.setBlockAndUpdate(base.offset(x, y, z), net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()
+								.setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
 		});
-		step(5, () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player)));
-		shot(10, "inventory");
-		step(2, () -> Minecraft.getInstance().setScreen(null));
+		shot(10, "tree");
+		use(Skill.FELL);
+		shot(5, "fell1");
+		shot(8, "fell2");
+		shot(14, "fell3");
+		server(30, player -> {});
+		cows(3, 3);
+		use(Skill.FLOOR);
+		shot(12, "floor1");
+		shot(15, "floor2");
+		clearCows();
+		playerCamera();
 		step(40, () -> {
 			Minecraft mc = Minecraft.getInstance();
 			Screenshot.grab(mc.gameDirectory, "done.png", mc.getMainRenderTarget(), c -> {});

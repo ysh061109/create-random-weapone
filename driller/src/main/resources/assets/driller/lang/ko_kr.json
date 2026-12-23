@@ -1,10 +1,12 @@
 {
-  "itemGroup.driller": "드릴 기사",
-  "item.driller.power_drill": "전동 드릴",
-  "item.driller.circular_saw": "원형 톱",
-  "item.driller.saw_blade": "톱날",
-  "driller.kit": "전동 드릴과 원형 톱을 받았습니다. 드릴 우클릭은 찌르기, 웅크리고 우클릭은 불도저, 톱 우클릭은 회전 톱날입니다.",
-  "driller.tip.drill1": "우클릭: 드릴 찌르기. 앞으로 내민 드릴이 닿는 대상을 연달아 갈아 뒤로 밉니다.",
-  "driller.tip.drill2": "웅크리고 우클릭: 드릴 불도저. 드릴 세 개가 앞으로 굴러가며 길을 평평하게 밀고, 길에 있던 대상은 다치고 밀려납니다.",
-  "driller.tip.saw1": "우클릭: 회전 톱날. 톱날 둘이 2초 동안 몸 둘레를 돌며 스치는 대상을 벱니다."
+  "driller.menu.title": "드릴과 톱",
+  "driller.skill.flatten": "피스톤 평탄화",
+  "driller.skill.stab": "드릴 찌르기",
+  "driller.skill.bearing": "회전 톱",
+  "driller.skill.fell": "벌목 톱",
+  "driller.skill.floor": "톱날 바닥",
+  "driller.cooldown": "%s 대기 %s초",
+  "driller.kit": "렌치, 기계식 드릴, 기계식 톱을 받았습니다. 렌치를 들고 허공에 우클릭하면 스킬 창이 열립니다.",
+  "item.driller.drill_head": "드릴 머리",
+  "item.driller.saw_blade": "톱날"
 }

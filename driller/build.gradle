@@ -8,7 +8,7 @@ version = mod_version
 base.archivesName = "driller-${minecraft_version}"
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-// 시험 코드는 따로 두어 배포 jar에 들어가지 않게 합니다.
+// Tests live in their own source set so they never end up in the released jar.
 sourceSets {
     gametest {
         compileClasspath += sourceSets.main.output
@@ -50,8 +50,26 @@ legacyForge {
     }
 }
 
+// Each mod repository only serves its own groups, so one of them being down cannot break the rest.
 repositories {
+    maven {
+        url = 'https://maven.createmod.net'
+        content { includeGroupByRegex 'com\\.simibubi.*|net\\.createmod.*|dev\\.engine-room.*' }
+    }
+    maven {
+        url = 'https://maven.ithundxr.dev/mirror'
+        content { includeGroup 'com.tterrag.registrate' }
+    }
     mavenCentral()
+}
+
+dependencies {
+    modImplementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+    modImplementation "net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}"
+    modCompileOnly "dev.engine-room.flywheel:flywheel-forge-api-${minecraft_version}:${flywheel_version}"
+    modRuntimeOnly "dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}"
+    modImplementation "com.tterrag.registrate:Registrate:${registrate_version}"
+    implementation "io.github.llamalad7:mixinextras-forge:${mixin_extras_version}"
 }
 
 tasks.withType(JavaCompile).configureEach {
