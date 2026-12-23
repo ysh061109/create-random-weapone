@@ -42,8 +42,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  * "물에 젖은 적에게 불이 닿으면 증기 폭발"을 더했습니다.
  */
 public final class Skills {
-	private static final String PUMP = "block:create:mechanical_pump[facing=south]";
-	private static final String PIPE = "block:create:fluid_pipe[north=true,south=true,east=false,west=false,up=false,down=false]";
+	/* 파이프·펌프의 블록 모델은 가운데 조각뿐이라(이음새는 블록 엔티티가 그림) 양끝까지 있는 아이템 모델을 씁니다. */
+	private static final String PUMP = "create:mechanical_pump";
+	private static final String PIPE = "create:fluid_pipe";
 	private static final String TANK = "block:create:fluid_tank[bottom=true,shape=window,top=true]";
 	private static final String BURNER = "block:create:blaze_burner[blaze=kindled]";
 	private static final String WATER = "plumber:water_blob", LAVA = "plumber:lava_blob";
@@ -290,6 +291,11 @@ public final class Skills {
 		return new Quaternionf().rotationY((float) Math.atan2(n.x, n.z)).rotateX((float) -Math.asin(n.y));
 	}
 
+	/** 펌프 아이템 모델은 x축으로 놓여 있어 반의 반 바퀴 더 돌립니다. */
+	private static Quaternionf pumpAim(Vec3 d) {
+		return aim(d).rotateY((float) (Math.PI / 2));
+	}
+
 	private static Vector3f size(double x, double y, double z) {
 		return new Vector3f((float) x, (float) y, (float) z);
 	}
@@ -303,15 +309,16 @@ public final class Skills {
 	/** 기계식 펌프 노즐에서 1.5초 동안 물줄기를 뿜습니다. 조준을 따라 움직이고, 밀어내고 적시며 불을 끕니다. */
 	private static final class Hose extends Run {
 		private static final int TICKS = 30, PARTS = 8, EVERY = 6, MAX_HITS = 4;
-		private final Ghost pump, pipe, tank;
+		private final Ghost pump, pipe, tank, feed;
 		private final Ghost[] stream = new Ghost[PARTS];
 
 		Hose(Player owner, ServerLevel level) {
 			super(owner, level);
 			Vec3 look = owner.getLookAngle(), tip = nozzle(look);
-			pump = add(PUMP, tip.subtract(look.scale(0.3)), aim(look), 0.55f);
+			pump = add(PUMP, tip.subtract(look.scale(0.3)), pumpAim(look), 0.55f);
 			pipe = add(PIPE, tip.subtract(look.scale(0.85)), aim(look), 0.55f);
 			tank = add(TANK, back(), aim(flat(owner)), 0.55f);
+			feed = add(PIPE, back(), aim(look), 0.3f);
 			for (int i = 0; i < PARTS; i++)
 				stream[i] = add(WATER, tip, aim(look), size(0.01, 0.01, 0.01));
 			sound(tip, SoundEvents.BUCKET_EMPTY, 1.2f, 0.8f);
@@ -329,9 +336,11 @@ public final class Skills {
 			Vec3 end = wall(tip, tip.add(look.scale(PlumberConfig.HOSE_RANGE.get())));
 			double length = Math.min(end.distanceTo(tip), age * 3.0); // 처음에는 앞으로 뻗어 나갑니다
 			Quaternionf q = aim(look);
-			place(pump, tip.subtract(look.scale(0.3)), q, 0.55f);
+			place(pump, tip.subtract(look.scale(0.3)), pumpAim(look), 0.55f);
 			place(pipe, tip.subtract(look.scale(0.85)), q, 0.55f);
 			place(tank, back(), aim(flat(owner)), 0.55f);
+			Vec3 rear = tip.subtract(look.scale(1.1)), line = rear.subtract(back()); // 등의 탱크에서 노즐까지 잇는 관
+			place(feed, back().add(line.scale(0.5)), aim(line), size(0.35, 0.35, line.length()), 2);
 			double part = length / PARTS;
 			for (int i = 0; i < PARTS; i++) { // 토막이 살짝 겹쳐 한 줄기로 보입니다
 				double thick = 0.24 + 0.025 * i + 0.04 * Math.sin(age * 1.7 - i);
@@ -377,7 +386,7 @@ public final class Skills {
 			owner.hurtMarked = true;
 			owner.clearFire();
 			Quaternionf down = aim(new Vec3(0, -1, 0));
-			pump = add(PUMP, start.add(0, 0.4, 0), down, 0.6f);
+			pump = add(PUMP, start.add(0, 0.4, 0), pumpAim(new Vec3(0, -1, 0)), 0.6f);
 			column = add(WATER, start.add(0, 0.2, 0), down, size(0.3, 0.3, 0.3));
 			strike(new AABB(start, start).inflate(3, 2, 3), target -> {
 				if (!sees(target))
@@ -399,7 +408,7 @@ public final class Skills {
 				Vec3 feet = owner.position().add(0, -0.2, 0);
 				double length = Math.max(0.3, feet.y - start.y);
 				Quaternionf down = aim(new Vec3(0, -1, 0));
-				place(pump, feet, down, 0.6f);
+				place(pump, feet, pumpAim(new Vec3(0, -1, 0)), 0.6f);
 				place(column, feet.add(0, -length / 2 - 0.2, 0), down, size(0.3, 0.3, length), 2);
 				Fx.burst(level, Registrations.WATER.get(), feet.add(0, -0.4, 0), 8, 0.2, 0.15);
 			} else if (age == JET + 1) {
