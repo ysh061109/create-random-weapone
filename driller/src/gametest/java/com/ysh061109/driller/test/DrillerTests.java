@@ -28,6 +28,7 @@ public class DrillerTests {
 
 	/** 바닥(y=1)을 돌로 깔고 그 위에 선 가짜 플레이어(남쪽을 봄). 'empty' 템플릿에는 바닥이 없습니다. */
 	private static ServerPlayer worker(GameTestHelper helper, String name) {
+		Skills.stopAll(); // 앞 시험의 톱이 옆 시험의 대상을 때리지 않게
 		for (int x = 0; x < 9; x++)
 			for (int z = 0; z < 20; z++)
 				helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);

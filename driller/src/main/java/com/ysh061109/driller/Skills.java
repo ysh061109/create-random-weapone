@@ -112,9 +112,14 @@ public final class Skills {
 
 	@SubscribeEvent
 	public static void onStopping(ServerStoppingEvent event) {
+		stopAll();
+		READY.clear();
+	}
+
+	/** 돌고 있는 장치를 모두 치웁니다(서버 종료, 시험). */
+	public static void stopAll() {
 		ACTIVE.forEach(r -> r.ghosts.forEach(Ghost::remove));
 		ACTIVE.clear();
-		READY.clear();
 	}
 
 	/** 수평으로 보고 있는 방향. */
