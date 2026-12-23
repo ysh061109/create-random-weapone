@@ -345,7 +345,9 @@ public final class Skills {
 		}
 
 		private Vec3 spot(int i) {
-			return owner.position().add(forward.scale(1.5)).add(side.scale((i - 1) * 0.8)).add(0, 0.8, 0);
+			// 달리는 동안 서버 위치와 화면 보간이 몸보다 뒤처집니다: 그만큼 앞에 놓아야 몸에 파묻히지 않습니다
+			double lead = Math.min(age, 2.5) * SPEED;
+			return owner.position().add(forward.scale(1.5 + lead)).add(side.scale((i - 1) * 0.8)).add(0, 0.8, 0);
 		}
 
 		@Override
