@@ -2,6 +2,7 @@ package com.ysh061109.driller;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -49,7 +50,7 @@ public final class Tools {
 	/** 우클릭하면 나갈 스킬, 없으면 null. */
 	public static Skill skillFor(Player player) {
 		for (Skill skill : Skill.values())
-			if (skill.sneak == player.isShiftKeyDown() && ready(player, skill))
+			if (skill != Skill.FARM && skill.sneak == player.isShiftKeyDown() && ready(player, skill))
 				return skill;
 		return null;
 	}
@@ -72,10 +73,14 @@ public final class Tools {
 	/** 땅을 보고 눌러도 바로 나갑니다(드릴·톱이 설치되지 않음). 상자·문·레버와 렌치로 만지는 Create 블록은 그대로 둡니다. */
 	@SubscribeEvent
 	public static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
-		Skill skill = event.getHand() == InteractionHand.MAIN_HAND ? skillFor(event.getEntity()) : null;
-		if (skill == null)
+		if (event.getHand() != InteractionHand.MAIN_HAND)
 			return;
 		BlockState state = event.getLevel().getBlockState(event.getPos());
+		// 톱으로 나무(원목·묘목)를 누르면 벌목 톱 대신 나무 공장
+		boolean tree = (state.is(BlockTags.LOGS) || state.is(BlockTags.SAPLINGS)) && ready(event.getEntity(), Skill.FARM);
+		Skill skill = tree ? Skill.FARM : skillFor(event.getEntity());
+		if (skill == null)
+			return;
 		var block = state.getBlock();
 		if (state.hasBlockEntity() || block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof LeverBlock
 			|| block instanceof ButtonBlock || block instanceof FenceGateBlock

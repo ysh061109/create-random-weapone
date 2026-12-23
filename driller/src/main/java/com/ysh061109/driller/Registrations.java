@@ -18,6 +18,9 @@ public final class Registrations {
 	public static final RegistryObject<Item> DRILL_HEAD = ITEMS.register("drill_head", () -> new Item(new Item.Properties()));
 	public static final RegistryObject<Item> BLADE = ITEMS.register("saw_blade", () -> new Item(new Item.Properties()));
 
+	public static final RegistryObject<Item> HAND = ITEMS.register("deployer_hand", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> HAND_POLE = ITEMS.register("deployer_pole", () -> new Item(new Item.Properties()));
+
 	public static final RegistryObject<SimpleParticleType> SPARK = PARTICLES.register("spark", () -> new SimpleParticleType(true));
 	public static final RegistryObject<SimpleParticleType> SMOKE = PARTICLES.register("smoke", () -> new SimpleParticleType(true));
 	public static final RegistryObject<SimpleParticleType> DUST = PARTICLES.register("dust", () -> new SimpleParticleType(true));

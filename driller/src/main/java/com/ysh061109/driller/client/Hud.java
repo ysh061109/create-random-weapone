@@ -31,7 +31,7 @@ public final class Hud {
 			long left = END[skill.ordinal()] - mc.level.getGameTime();
 			g.fill(x, y, x + 118, y + 18, 0x90101014);
 			g.renderItem(Ghost.item(skill.held), x + 1, y + 1);
-			Component name = Component.translatable(skill.sneak ? "driller.hud.sneak" : "driller.hud.use",
+			Component name = Component.translatable(skill == Skill.FARM ? "driller.hud.tree" : skill.sneak ? "driller.hud.sneak" : "driller.hud.use",
 				Component.translatable(skill.key()));
 			g.drawString(mc.font, name, x + 20, y + 1, 0xFFF2E6C9);
 			Component state = left > 0 ? Component.translatable("driller.hud.wait", (left + 19) / 20)

@@ -18,7 +18,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** 서버 → 클라이언트: 대기시간(HUD 표시용). */
 public final class Network {
-	private static final String VERSION = "2";
+	private static final String VERSION = "3";
 	private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
 		new ResourceLocation(DrillerMod.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 

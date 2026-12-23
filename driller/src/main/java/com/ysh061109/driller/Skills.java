@@ -1,24 +1,32 @@
 package com.ysh061109.driller;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import com.simibubi.create.content.kinetics.saw.TreeCutter;
+import com.simibubi.create.foundation.utility.BlockHelper;
 import com.ysh061109.driller.net.Network;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -50,6 +58,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  * <li>벌목 톱: 움직이는 장치에 단 톱 줄. 나무는 통째로 벱니다</li>
  * <li>회전 톱: 베어링에 단 톱 팔(벌목장)</li>
  * <li>톱날 바닥: 위를 보게 놓은 톱은 올라선 것을 벱니다</li>
+ * <li>나무 공장: 베어링에 단 톱과 배치기</li>
  * </ul>
  */
 public final class Skills {
@@ -60,7 +69,9 @@ public final class Skills {
 	private static final String SAW = "block:create:mechanical_saw[axis_along_first=false,facing=south,flipped=false]";
 	private static final String SAW_UP = "block:create:mechanical_saw[axis_along_first=false,facing=up,flipped=false]";
 	private static final String BEARING = "block:create:mechanical_bearing[facing=up]";
+	private static final String DEPLOYER = "block:create:deployer[axis_along_first=false,facing=down]";
 	private static final String HEAD = "driller:drill_head", BLADE = "driller:saw_blade";
+	private static final String HAND = "driller:deployer_hand", HAND_POLE = "driller:deployer_pole";
 
 	private static final List<Run> ACTIVE = new ArrayList<>();
 	private static final Map<UUID, Map<Skill, Long>> READY = new HashMap<>();
@@ -93,6 +104,7 @@ public final class Skills {
 			case WAVE -> new Wave(player, level);
 			case SPIN -> new Spin(player, level);
 			case FLOOR -> new Floor(player, level);
+			case FARM -> new Farm(player, level);
 		});
 		return true;
 	}
@@ -215,6 +227,28 @@ public final class Skills {
 				return false;
 			float hardness = state.getDestroySpeed(level, pos);
 			return hardness >= 0 && hardness <= DrillerConfig.MAX_HARDNESS.get();
+		}
+
+		BlockPos trunkBase(BlockPos pos) {
+			while (level.getBlockState(pos.below()).is(BlockTags.LOGS) && breakable(pos.below()))
+				pos = pos.below();
+			return pos;
+		}
+
+		/** Create 톱이 나무를 베는 그대로: 밑동을 자르면 TreeCutter가 남은 줄기와 잎을 쓰러뜨립니다. 나온 것은 쓴 사람이 받습니다. */
+		boolean fell(BlockPos base) {
+			BlockState state = level.getBlockState(base);
+			BlockHelper.destroyBlockAs(level, base, owner, ItemStack.EMPTY, 1f, this::collect);
+			if (level.getBlockState(base).is(BlockTags.LOGS))
+				return false; // 보호 구역 등에서 취소됨
+			TreeCutter.findTree(level, base, state)
+				.destroyBlocks(level, ItemStack.EMPTY, owner, (pos, stack) -> collect(stack));
+			return true;
+		}
+
+		private void collect(ItemStack stack) {
+			if (!owner.getInventory().add(stack) && !stack.isEmpty())
+				owner.drop(stack, false);
 		}
 
 		void sound(Vec3 at, SoundEvent event, float volume, float pitch) {
@@ -381,7 +415,7 @@ public final class Skills {
 
 	/** 폭 3, 높이 2의 톱 줄이 빠르게 밀고 나갑니다. 닿은 적을 띄우고, 나무는 통째로 벱니다. */
 	private static final class Wave extends Run {
-		private static final int WIDTH = 3, CELLS = WIDTH * 2, MAX_LOGS = 128, MAX_LEAVES = 200;
+		private static final int WIDTH = 3, CELLS = WIDTH * 2;
 		private final Vec3 forward, side, origin;
 		private final Quaternionf facing;
 		private final int length = DrillerConfig.WAVE_LENGTH.get();
@@ -432,7 +466,7 @@ public final class Skills {
 			return true;
 		}
 
-		/** 잎은 그 자리만, 원목은 이어진 나무 전체를 벱니다(Create의 톱처럼). */
+		/** 잎은 그 자리만, 원목은 Create의 톱 벌목(TreeCutter)으로 나무째 벱니다. */
 		private void cut(BlockPos from) {
 			BlockState state = level.getBlockState(from);
 			if (state.is(BlockTags.LEAVES) && breakable(from)) {
@@ -441,29 +475,8 @@ public final class Skills {
 			}
 			if (!state.is(BlockTags.LOGS) || !breakable(from))
 				return;
-			var queue = new ArrayDeque<BlockPos>();
-			var seen = new HashSet<BlockPos>();
-			queue.add(from);
-			seen.add(from);
-			int logs = 0, leaves = 0;
-			while (!queue.isEmpty()) {
-				BlockPos pos = queue.poll();
-				boolean log = level.getBlockState(pos).is(BlockTags.LOGS);
-				if (!breakable(pos) || (log ? ++logs > MAX_LOGS : ++leaves > MAX_LEAVES))
-					continue;
-				level.destroyBlock(pos, false, owner);
-				if (!log)
-					continue; // 잎에서 더 번지지 않습니다: 옆 나무까지 사라지지 않게
-				for (int x = -1; x <= 1; x++)
-					for (int y = 0; y <= 1; y++)
-						for (int z = -1; z <= 1; z++) {
-							BlockPos next = pos.offset(x, y, z);
-							BlockState there = level.getBlockState(next);
-							if ((there.is(BlockTags.LOGS) || there.is(BlockTags.LEAVES)) && seen.add(next))
-								queue.add(next);
-						}
-			}
-			sound(Vec3.atCenterOf(from), SoundEvents.GRINDSTONE_USE, 1f, 0.8f);
+			if (fell(trunkBase(from)))
+				sound(Vec3.atCenterOf(from), SoundEvents.GRINDSTONE_USE, 1f, 0.8f);
 		}
 	}
 
@@ -583,6 +596,178 @@ public final class Skills {
 				sound(origin, SoundEvents.GRINDSTONE_USE, 1f, 1.8f);
 			}
 			return true;
+		}
+	}
+
+	/**
+	 * Create 나무 공장: 가운데 베어링이 섀시 팔 넷을 돌립니다. 톱 팔 둘이 밑동을 베고, 뒤따르는 배치기 팔 둘이 그 자리에
+	 * 묘목을 다시 심습니다. 흙 위에서 자란 나무만 베므로 원목 건축물은 남습니다.
+	 */
+	private static final class Farm extends Run {
+		private static final int TICKS = 120, ARMS = 4, CHASSIS_LENGTH = 5, RADIUS = 7;
+		private static final double SPEED = Math.PI * 2 / 60, END = CHASSIS_LENGTH + 1;
+		private final Vec3 centre;
+		private final BlockPos middle;
+		private final Ghost[][] beams = new Ghost[ARMS][CHASSIS_LENGTH];
+		private final Ghost[] heads = new Ghost[ARMS], tools = new Ghost[ARMS], poles = new Ghost[ARMS];
+		/** 다시 심을 자리와 묘목. */
+		private final Map<BlockPos, Block> stumps = new LinkedHashMap<>();
+
+		Farm(Player owner, ServerLevel level) {
+			super(owner, level);
+			this.middle = owner.blockPosition();
+			this.centre = Vec3.atCenterOf(middle);
+			add(BEARING, centre, new Quaternionf(), 1f);
+			for (int i = 0; i < ARMS; i++) {
+				for (int k = 0; k < CHASSIS_LENGTH; k++)
+					beams[i][k] = add(CHASSIS, centre, new Quaternionf(), 1f);
+				heads[i] = add(saws(i) ? SAW : DEPLOYER, centre, new Quaternionf(), 1f);
+				if (saws(i))
+					tools[i] = add(BLADE, centre, new Quaternionf(), 1f);
+				else {
+					tools[i] = add(HAND, centre, new Quaternionf(), 1f);
+					poles[i] = add(HAND_POLE, centre, new Quaternionf(), 1f);
+				}
+			}
+			sound(centre, SoundEvents.PISTON_EXTEND, 1.4f, 0.8f);
+		}
+
+		/** 0, 2번 팔은 톱, 1, 3번 팔은 배치기(톱보다 90도 뒤). */
+		private static boolean saws(int arm) {
+			return arm % 2 == 0;
+		}
+
+		private static double angle(int arm, int tick) {
+			return tick * SPEED - arm * Math.PI * 2 / ARMS;
+		}
+
+		@Override
+		boolean step() {
+			if (!owner.isAlive() || ++age > TICKS) {
+				stumps.forEach(this::plant);
+				return false;
+			}
+			double open = Math.min(1, age / 8.0);
+			for (int i = 0; i < ARMS; i++) {
+				double a = angle(i, age);
+				Vec3 out = new Vec3(Math.sin(a), 0, Math.cos(a));
+				Quaternionf along = turn(out), ahead = turn(new Vec3(Math.cos(a), 0, -Math.sin(a)));
+				double lift = saws(i) ? 0 : 1;
+				for (int k = 0; k < CHASSIS_LENGTH; k++)
+					place(beams[i][k], centre.add(out.scale((k + 1) * open)).add(0, lift, 0), along, 1f);
+				Vec3 end = centre.add(out.scale(END * open)).add(0, lift, 0);
+				if (saws(i)) {
+					place(heads[i], end, ahead, 1f);
+					place(tools[i], end, head(ahead, 0), 1f);
+					Fx.burst(level, Registrations.SPARK.get(), end.add(ahead.transform(new Vector3f(0, 0, 0.6f)).x, 0,
+						ahead.transform(new Vector3f(0, 0, 0.6f)).z), 3, 0.2, 0.12);
+					sweep(i, this::fellColumn);
+				} else {
+					Quaternionf down = new Quaternionf(ahead).rotateX((float) (Math.PI / 2));
+					place(heads[i], end, ahead, 1f);
+					place(poles[i], end.add(0, -0.3, 0), head(down, 0), 1f);
+					place(tools[i], end.add(0, -0.3, 0), head(down, 0), 1f);
+					sweep(i, this::plantColumn);
+				}
+			}
+			if (age % 6 == 1) {
+				strike(new AABB(centre, centre).inflate(RADIUS, 1.5, RADIUS), target -> {
+					Vec3 away = target.position().subtract(centre).multiply(1, 0, 1);
+					if (away.length() > RADIUS || !swept(away.x, away.z) || !sees(target) || !count(target))
+						return;
+					hurt(target, DrillerConfig.DAMAGE.get(Skill.FARM).get());
+					push(target, new Vec3(away.z, 0, -away.x).normalize().scale(0.35).add(0, 0.15, 0));
+				});
+				sound(centre, SoundEvents.GRINDSTONE_USE, 0.8f, 1.1f);
+			}
+			return true;
+		}
+
+		/** 지난 6틱 동안 톱 팔이 지나간 방향인지. */
+		private boolean swept(double x, double z) {
+			for (int i = 0; i < ARMS; i += 2)
+				if (behind(Math.atan2(x, z), angle(i, age)) < SPEED * 6 + 0.15)
+					return true;
+			return false;
+		}
+
+		/** 각도 b에서 거꾸로 얼마나 돌아야 a인지(0 이상 2π 미만). */
+		private static double behind(double a, double b) {
+			double d = (b - a) % (Math.PI * 2);
+			return d < 0 ? d + Math.PI * 2 : d;
+		}
+
+		/** 이번 틱에 팔이 지나간 칸들. */
+		private void sweep(int arm, BiConsumer<Integer, Integer> column) {
+			double now = angle(arm, age);
+			for (int x = -RADIUS; x <= RADIUS; x++)
+				for (int z = -RADIUS; z <= RADIUS; z++) {
+					double r = Math.sqrt(x * x + z * z);
+					if (r > 0 && r <= RADIUS + 0.5 && behind(Math.atan2(x, z), now) < SPEED)
+						column.accept(x, z);
+				}
+		}
+
+		private void fellColumn(int x, int z) {
+			for (int y = -1; y <= 2; y++) {
+				BlockPos pos = middle.offset(x, y, z);
+				if (!level.getBlockState(pos).is(BlockTags.LOGS) || !breakable(pos))
+					continue;
+				BlockPos base = trunkBase(pos);
+				if (!level.getBlockState(base.below()).is(BlockTags.DIRT))
+					return;
+				Map<BlockPos, Block> trunks = new LinkedHashMap<>(); // 2×2 나무는 네 칸 모두
+				for (BlockPos near : BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, 0, 1))) {
+					Block sapling = sapling(level.getBlockState(near));
+					if (sapling != null && level.getBlockState(near.below()).is(BlockTags.DIRT))
+						trunks.put(near.immutable(), sapling);
+				}
+				if (fell(base)) {
+					trunks.forEach((at, sapling) -> {
+						if (level.getBlockState(at).isAir())
+							stumps.put(at, sapling);
+					});
+					Fx.burst(level, Registrations.DUST.get(), Vec3.atCenterOf(base), 12, 0.4, 0.12);
+					sound(Vec3.atCenterOf(base), SoundEvents.GRINDSTONE_USE, 1f, 0.8f);
+				}
+				return;
+			}
+		}
+
+		private void plantColumn(int x, int z) {
+			for (Iterator<Map.Entry<BlockPos, Block>> it = stumps.entrySet().iterator(); it.hasNext();) {
+				var stump = it.next();
+				if (stump.getKey().getX() != middle.getX() + x || stump.getKey().getZ() != middle.getZ() + z)
+					continue;
+				plant(stump.getKey(), stump.getValue());
+				it.remove();
+			}
+		}
+
+		/** 가방(방금 벤 나무에서 나온 것 포함)에 묘목이 있으면 하나 씁니다. 없어도 벤 자리는 다시 심습니다. */
+		private void plant(BlockPos pos, Block sapling) {
+			BlockState state = sapling.defaultBlockState();
+			if (!level.getBlockState(pos).canBeReplaced() || !state.canSurvive(level, pos))
+				return;
+			var inventory = owner.getInventory();
+			for (int i = 0; i < inventory.getContainerSize(); i++)
+				if (inventory.getItem(i).is(sapling.asItem())) {
+					inventory.removeItem(i, 1);
+					break;
+				}
+			level.setBlockAndUpdate(pos, state);
+			sound(Vec3.atCenterOf(pos), SoundEvents.GRASS_PLACE, 1f, 1f);
+		}
+
+		/** 원목의 이름에서 묘목을 찾습니다(oak_log → oak_sapling). 없으면 null. */
+		private static Block sapling(BlockState log) {
+			if (!log.is(BlockTags.LOGS))
+				return null;
+			ResourceLocation id = BuiltInRegistries.BLOCK.getKey(log.getBlock());
+			String tree = id.getPath().replace("stripped_", "").replaceAll("_(log|wood)$", "");
+			String name = tree.equals("mangrove") ? "mangrove_propagule" : tree + "_sapling";
+			Block block = BuiltInRegistries.BLOCK.get(new ResourceLocation(id.getNamespace(), name));
+			return block instanceof SaplingBlock ? block : null;
 		}
 	}
 }

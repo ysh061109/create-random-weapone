@@ -204,4 +204,32 @@ public class DrillerTests {
 		return " 체력 " + cow.getHealth() + " 원인 " + (source == null ? "없음" : source.getMsgId() + " " + source.getEntity())
 			+ " 위치 " + cow.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO)));
 	}
+
+	/** 톱으로 나무를 우클릭하면 나무 공장: 나무째 베고 그 자리에 묘목을 심는다. */
+	@GameTest(template = "empty", batch = "driller10", timeoutTicks = 220)
+	public static void treeFarmFellsAndReplants(GameTestHelper helper) {
+		ServerPlayer player = worker(helper, "farm");
+		helper.setBlock(new BlockPos(3, 1, 6), Blocks.DIRT);
+		helper.setBlock(new BlockPos(6, 1, 2), Blocks.DIRT);
+		for (int y = 2; y <= 7; y++) {
+			helper.setBlock(new BlockPos(3, y, 6), Blocks.OAK_LOG);
+			helper.setBlock(new BlockPos(6, y, 2), Blocks.BIRCH_LOG);
+			helper.setBlock(new BlockPos(1, y, 4), Blocks.OAK_LOG); // 돌 위의 원목(건축물)
+		}
+		hold(player, Tools.SAW);
+		BlockPos tree = helper.absolutePos(new BlockPos(3, 2, 6));
+		net.minecraftforge.common.ForgeHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, tree,
+			new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(tree),
+				net.minecraft.core.Direction.NORTH, tree, false));
+		helper.runAfterDelay(140, () -> {
+			for (int y = 3; y <= 7; y++) {
+				helper.assertBlock(new BlockPos(3, y, 6), b -> b == Blocks.AIR, "참나무가 남아 있습니다");
+				helper.assertBlock(new BlockPos(6, y, 2), b -> b == Blocks.AIR, "자작나무가 남아 있습니다");
+			}
+			helper.assertBlock(new BlockPos(3, 2, 6), b -> b == Blocks.OAK_SAPLING, "참나무 묘목이 없습니다");
+			helper.assertBlock(new BlockPos(6, 2, 2), b -> b == Blocks.BIRCH_SAPLING, "자작나무 묘목이 없습니다");
+			helper.assertBlock(new BlockPos(1, 4, 4), b -> b == Blocks.OAK_LOG, "건축물을 베었습니다");
+			helper.succeed();
+		});
+	}
 }

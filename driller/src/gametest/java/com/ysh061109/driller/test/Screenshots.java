@@ -190,6 +190,29 @@ public class Screenshots {
 		shot(12, "floor1");
 		shot(15, "floor2");
 		clearCows();
+		server(100, player -> {
+			var level = player.serverLevel();
+			var here = player.blockPosition();
+			for (var pos : net.minecraft.core.BlockPos.betweenClosed(here.offset(-9, 0, -9), here.offset(9, 14, 16)))
+				level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+			int[][] trees = {{0, 6}, {5, 3}, {4, -4}, {-2, -6}, {2, 5}};
+			for (int[] tree : trees) {
+				var base = here.offset(tree[0], 0, tree[1]);
+				for (int y = 0; y < 5; y++)
+					level.setBlockAndUpdate(base.above(y), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState());
+				for (var leaf : net.minecraft.core.BlockPos.betweenClosed(base.offset(-1, 4, -1), base.offset(1, 5, 1)))
+					if (level.getBlockState(leaf).isAir())
+						level.setBlockAndUpdate(leaf, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()
+							.setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+			}
+		});
+		shot(10, "farm0");
+		use(Skill.FARM);
+		shot(12, "farm1");
+		shot(15, "farm2");
+		shot(40, "farm3");
+		server(70, player -> {});
+		shot(5, "farm4");
 		playerCamera();
 		step(40, () -> {
 			Minecraft mc = Minecraft.getInstance();
