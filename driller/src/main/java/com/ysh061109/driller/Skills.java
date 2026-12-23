@@ -33,6 +33,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -124,6 +128,7 @@ public final class Skills {
 		final ServerLevel level;
 		final List<Ghost> ghosts = new ArrayList<>();
 		final Vec3 spawn;
+		private final Map<UUID, Integer> hits = new HashMap<>();
 		int age;
 
 		Run(Player owner, ServerLevel level) {
@@ -149,8 +154,23 @@ public final class Skills {
 			ghost.move(at.subtract(spawn).toVector3f(), rotation, new Vector3f(scale, scale, scale), 2);
 		}
 
+		/** 팀원(아군 공격이 꺼진 팀)과 갑옷 거치대, 관전자·크리에이티브는 맞지도 밀리지도 않습니다. */
 		boolean enemy(LivingEntity e) {
-			return e != owner && e.isAlive() && !e.isSpectator();
+			if (e == owner || !e.isAlive() || e.isSpectator() || e instanceof ArmorStand
+				|| e instanceof Player p && p.isCreative())
+				return false;
+			return !owner.isAlliedTo(e) || owner.getTeam() == null || owner.getTeam().isAllowFriendlyFire();
+		}
+
+		/** 벽 뒤의 대상은 맞지 않습니다. */
+		boolean sees(LivingEntity target) {
+			Vec3 from = owner.getEyePosition();
+			return open(from, target.getBoundingBox().getCenter()) || open(from, target.getEyePosition());
+		}
+
+		private boolean open(Vec3 from, Vec3 to) {
+			return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner))
+				.getType() == HitResult.Type.MISS;
 		}
 
 		void strike(AABB area, Consumer<LivingEntity> action) {
@@ -159,12 +179,27 @@ public final class Skills {
 
 		void hurt(LivingEntity target, double amount) {
 			target.invulnerableTime = 0; // 날이 계속 갈고 있습니다: 매번 맞습니다
-			target.hurt(level.damageSources().playerAttack(owner), (float) amount);
+			if (!target.hurt(level.damageSources().playerAttack(owner), (float) amount))
+				return;
 			Fx.burst(level, Registrations.DUST.get(), target.getBoundingBox().getCenter(), 4, 0.3, 0.08);
+			if (owner instanceof ServerPlayer server && server.connection != null) // 쏜 사람만 듣는 적중음
+				server.playNotifySound(SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.5f, 1.2f);
+		}
+
+		/** 여러 번 베는 스킬: 한 번 쓸 때 한 대상에게 정해진 횟수까지만. */
+		boolean count(LivingEntity target) {
+			return hits.merge(target.getUUID(), 1, Integer::sum) <= DrillerConfig.MAX_HITS.get();
+		}
+
+		/** 감속된 적(톱날 바닥 등)에게 주는 연계 추가 피해. */
+		double combo(LivingEntity target, Skill skill) {
+			double base = DrillerConfig.DAMAGE.get(skill).get();
+			return target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) ? base + DrillerConfig.COMBO_BONUS.get() : base;
 		}
 
 		void push(LivingEntity target, Vec3 motion) {
-			target.setDeltaMovement(target.getDeltaMovement().add(motion));
+			double keep = 1 - Math.min(1, target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+			target.setDeltaMovement(target.getDeltaMovement().add(motion.scale(keep)));
 			target.hurtMarked = true;
 		}
 
@@ -207,7 +242,7 @@ public final class Skills {
 		private final Quaternionf facing;
 		private final int length = DrillerConfig.FLATTEN_LENGTH.get();
 		private final Ghost[] chassis = new Ghost[CELLS], casing = new Ghost[CELLS], heads = new Ghost[CELLS];
-		private final List<Ghost> poles = new ArrayList<>();
+		private final Ghost[] poles = new Ghost[DrillerConfig.FLATTEN_LENGTH.get()];
 		private final Set<UUID> hit = new HashSet<>();
 		private int broken;
 
@@ -219,9 +254,11 @@ public final class Skills {
 			this.origin = Vec3.atCenterOf(owner.blockPosition());
 			this.facing = turn(forward);
 			add(PISTON, origin.add(forward), facing, 1f);
+			for (int k = 0; k < poles.length; k++) // 피스톤 속에 숨겨 두고 뻗을 때 따라 나옵니다
+				poles[k] = add(POLE, origin.add(forward), facing, 1f);
 			for (int i = 0; i < CELLS; i++) {
-				chassis[i] = add(CHASSIS, cell(i, 1), facing, 0.98f);
-				casing[i] = add(DRILL, cell(i, 2), facing, 0.98f);
+				chassis[i] = add(CHASSIS, cell(i, 1), facing, 1f);
+				casing[i] = add(DRILL, cell(i, 2), facing, 1f);
 				heads[i] = add(HEAD, cell(i, 2), head(facing, 0), 1f);
 			}
 			sound(origin, SoundEvents.PISTON_EXTEND, 1.4f, 0.7f);
@@ -240,14 +277,12 @@ public final class Skills {
 			double d = age <= out ? Math.min(length, age * SPEED) : Math.max(0, length - (age - out) * 2.0);
 			float spin = age * 1.1f;
 			for (int i = 0; i < CELLS; i++) {
-				place(chassis[i], cell(i, 1 + d), facing, 0.98f);
-				place(casing[i], cell(i, 2 + d), facing, 0.98f);
+				place(chassis[i], cell(i, 1 + d), facing, 1f);
+				place(casing[i], cell(i, 2 + d), facing, 1f);
 				place(heads[i], cell(i, 2 + d), head(facing, spin), 1f);
 			}
-			while (poles.size() < (int) d)
-				poles.add(add(POLE, origin.add(forward), facing, 1f));
-			for (int k = 0; k < poles.size(); k++)
-				place(poles.get(k), origin.add(forward.scale(Math.max(1, d - k))), facing, 1f);
+			for (int k = 0; k < poles.length; k++)
+				place(poles[k], origin.add(forward.scale(Math.max(1, d - k))), facing, 1f);
 			if (age > out) {
 				if (age == out + 1)
 					sound(origin, SoundEvents.PISTON_CONTRACT, 1.2f, 0.7f);
@@ -259,6 +294,8 @@ public final class Skills {
 			Fx.burst(level, Registrations.SPARK.get(), front, 10, 1.6, 0.16);
 			Fx.burst(level, Registrations.SMOKE.get(), front, 3, 1.6, 0.03);
 			strike(new AABB(cell(0, d), cell(CELLS - 1, 2.6 + d)).inflate(0.6), target -> {
+				if (!sees(target))
+					return;
 				if (hit.add(target.getUUID())) {
 					hurt(target, DrillerConfig.DAMAGE.get(Skill.FLATTEN).get());
 					push(target, forward.scale(0.8).add(0, 0.35, 0));
@@ -286,7 +323,7 @@ public final class Skills {
 		private static final double SPEED = 1.05;
 		private final Vec3 forward, side;
 		private final Quaternionf facing;
-		private final Ghost[] casing = new Ghost[3], heads = new Ghost[3];
+		private final Ghost[] chassis = new Ghost[3], casing = new Ghost[3], heads = new Ghost[3];
 		private final Set<UUID> hit = new HashSet<>();
 
 		Dash(Player owner, ServerLevel level) {
@@ -295,6 +332,7 @@ public final class Skills {
 			this.side = new Vec3(-forward.z, 0, forward.x);
 			this.facing = turn(forward);
 			for (int i = 0; i < 3; i++) {
+				chassis[i] = add(CHASSIS, spot(i).subtract(forward.scale(0.8)), facing, 0.8f);
 				casing[i] = add(DRILL, spot(i), facing, 0.8f);
 				heads[i] = add(HEAD, spot(i), head(facing, 0), 0.8f);
 			}
@@ -316,14 +354,15 @@ public final class Skills {
 			owner.hurtMarked = true;
 			owner.fallDistance = 0;
 			for (int i = 0; i < 3; i++) {
+				place(chassis[i], spot(i).subtract(forward.scale(0.8)), facing, 0.8f);
 				place(casing[i], spot(i), facing, 0.8f);
 				place(heads[i], spot(i), head(facing, age * 1.4f), 0.8f);
 			}
 			Vec3 bit = owner.position().add(forward.scale(2.2)).add(0, 0.8, 0);
 			Fx.burst(level, Registrations.SPARK.get(), bit, 6, 0.6, 0.18);
 			strike(new AABB(owner.position().add(0, 0.8, 0), bit.add(forward.scale(0.8))).inflate(1.3, 1.2, 1.3), target -> {
-				if (hit.add(target.getUUID())) {
-					hurt(target, DrillerConfig.DAMAGE.get(Skill.DASH).get());
+				if (sees(target) && hit.add(target.getUUID())) {
+					hurt(target, combo(target, Skill.DASH));
 					push(target, forward.scale(1.0).add(0, 0.4, 0));
 				}
 			});
@@ -349,8 +388,8 @@ public final class Skills {
 			this.origin = owner.position().add(0, 0.5, 0);
 			this.facing = turn(forward);
 			for (int i = 0; i < CELLS; i++) {
-				chassis[i] = add(CHASSIS, cell(i, 0.6), facing, 0.9f);
-				saws[i] = add(SAW, cell(i, 1.6), facing, 0.98f);
+				chassis[i] = add(CHASSIS, cell(i, 0.6), facing, 1f);
+				saws[i] = add(SAW, cell(i, 1.6), facing, 1f);
 				blades[i] = add(BLADE, cell(i, 1.6), head(facing, 0), 1f);
 			}
 			sound(origin, SoundEvents.PISTON_EXTEND, 1.2f, 1.2f);
@@ -365,15 +404,15 @@ public final class Skills {
 			if (!owner.isAlive() || ++age > length)
 				return false;
 			for (int i = 0; i < CELLS; i++) {
-				place(chassis[i], cell(i, 0.6 + age), facing, 0.9f);
-				place(saws[i], cell(i, 1.6 + age), facing, 0.98f);
+				place(chassis[i], cell(i, 0.6 + age), facing, 1f);
+				place(saws[i], cell(i, 1.6 + age), facing, 1f);
 				place(blades[i], cell(i, 1.6 + age), head(facing, 0), 1f);
 			}
 			Vec3 front = cell(1, 2.3 + age);
 			Fx.burst(level, Registrations.SPARK.get(), front.add(0, 0.5, 0), 6, 1.1, 0.14);
 			strike(new AABB(cell(0, age), cell(CELLS - 1, 2.6 + age)).inflate(0.7), target -> {
-				if (hit.add(target.getUUID())) {
-					hurt(target, DrillerConfig.DAMAGE.get(Skill.WAVE).get());
+				if (sees(target) && hit.add(target.getUUID())) {
+					hurt(target, combo(target, Skill.WAVE));
 					push(target, forward.scale(0.4).add(0, 0.6, 0));
 				}
 			});
@@ -423,18 +462,19 @@ public final class Skills {
 
 	/** 베어링에 단 긴 톱 팔 넷이 4초 동안 플레이어를 따라다니며 반경 4.5칸을 벱니다. */
 	private static final class Spin extends Run {
-		private static final int TICKS = 80, EVERY = 8, ARMS = 4;
-		private static final double REACH = 4.5;
+		private static final int TICKS = 80, EVERY = 8, ARMS = 4, POLES = 3;
+		private static final double REACH = 4.5, HEIGHT = 0.8;
 		private final Ghost base;
-		private final Ghost[] inner = new Ghost[ARMS], outer = new Ghost[ARMS], saws = new Ghost[ARMS], blades = new Ghost[ARMS];
+		private final Ghost[][] poles = new Ghost[ARMS][POLES];
+		private final Ghost[] saws = new Ghost[ARMS], blades = new Ghost[ARMS];
 
 		Spin(Player owner, ServerLevel level) {
 			super(owner, level);
-			Vec3 at = owner.position().add(0, 0.8, 0);
-			base = add(BEARING, owner.position().add(0, 0.3, 0), new Quaternionf(), 0.6f);
+			Vec3 at = owner.position().add(0, HEIGHT, 0);
+			base = add(BEARING, at, new Quaternionf(), 1f);
 			for (int i = 0; i < ARMS; i++) {
-				inner[i] = add(POLE, at, new Quaternionf(), 1f);
-				outer[i] = add(POLE, at, new Quaternionf(), 1f);
+				for (int k = 0; k < POLES; k++)
+					poles[i][k] = add(POLE, at, new Quaternionf(), 1f);
 				saws[i] = add(SAW, at, new Quaternionf(), 1f);
 				blades[i] = add(BLADE, at, new Quaternionf(), 1f);
 			}
@@ -445,24 +485,25 @@ public final class Skills {
 		boolean step() {
 			if (!owner.isAlive() || ++age > TICKS)
 				return false;
-			Vec3 centre = owner.position().add(0, 0.8, 0);
-			double turn = age * 0.33, open = Math.min(1, age / 5.0); // 처음에는 팔이 펼쳐집니다
-			place(base, owner.position().add(0, 0.3, 0), new Quaternionf().rotationY((float) turn), 0.6f);
+			Vec3 centre = owner.position().add(0, HEIGHT, 0);
+			double turn = age * 0.3, open = Math.min(1, age / 5.0); // 처음에는 팔이 펼쳐집니다
+			place(base, centre, new Quaternionf().rotationY((float) turn), 1f);
 			for (int i = 0; i < ARMS; i++) {
 				double a = turn + i * Math.PI * 2 / ARMS;
 				Vec3 out = new Vec3(Math.sin(a), 0, Math.cos(a));
 				Quaternionf q = turn(out);
-				Vec3 end = centre.add(out.scale(3.3 * open));
-				place(inner[i], centre.add(out.scale(1.2 * open)), q, 1f);
-				place(outer[i], centre.add(out.scale(2.2 * open)), q, 1f);
+				// 베어링(±0.5) 바깥으로 연장봉이 1칸씩 이어지고 그 끝에 톱이 붙습니다
+				for (int k = 0; k < POLES; k++)
+					place(poles[i][k], centre.add(out.scale((k + 1) * open)), q, 1f);
+				Vec3 end = centre.add(out.scale((POLES + 1) * open));
 				place(saws[i], end, q, 1f);
 				place(blades[i], end, head(q, 0), 1f);
-				Fx.burst(level, Registrations.SPARK.get(), centre.add(out.scale(4.0 * open)), 3, 0.3, 0.12);
+				Fx.burst(level, Registrations.SPARK.get(), centre.add(out.scale(4.7 * open)), 3, 0.3, 0.12);
 			}
 			if (age % EVERY == 1)
 				strike(new AABB(centre, centre).inflate(REACH, 1.6, REACH), target -> {
 					Vec3 away = target.position().subtract(owner.position()).multiply(1, 0, 1);
-					if (away.length() > REACH)
+					if (away.length() > REACH || !sees(target) || !count(target))
 						return;
 					hurt(target, DrillerConfig.DAMAGE.get(Skill.SPIN).get());
 					if (away.lengthSqr() > 1.0E-4)
@@ -491,7 +532,7 @@ public final class Skills {
 			// 톱날 모델은 +z로 튀어나오므로 위로 세웁니다
 			this.upward = new Quaternionf(facing).rotateX((float) (-Math.PI / 2));
 			for (int i = 0; i < bases.length; i++) {
-				bases[i] = add(SAW_UP, cell(i, -0.9), facing, 0.98f);
+				bases[i] = add(SAW_UP, cell(i, -0.9), facing, 1f);
 				blades[i] = add(BLADE, cell(i, -0.9), head(upward, 0), 1f);
 			}
 			sound(origin, SoundEvents.PISTON_EXTEND, 1.4f, 0.9f);
@@ -521,15 +562,16 @@ public final class Skills {
 			double y = -0.9 + 0.65 * open;
 			if (age <= RISE + 1 || age >= TICKS - RISE)
 				for (int i = 0; i < bases.length; i++) {
-					place(bases[i], cell(i, y), facing, 0.98f);
+					place(bases[i], cell(i, y), facing, 1f);
 					place(blades[i], cell(i, y), head(upward, 0), 1f);
 				}
 			for (int n = 0; n < 3; n++)
 				Fx.burst(level, Registrations.SPARK.get(), cell(level.random.nextInt(bases.length), 0.5), 2, 0.2, 0.12);
 			if (age >= RISE && age % EVERY == 0) {
 				strike(new AABB(cell(0, 0), cell(bases.length - 1, 0)).inflate(0.5, 0, 0.5).expandTowards(0, 1.0, 0), target -> {
-					hurt(target, DrillerConfig.DAMAGE.get(Skill.FLOOR).get());
-					target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 2), owner);
+					target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1), owner);
+					if (count(target))
+						hurt(target, DrillerConfig.DAMAGE.get(Skill.FLOOR).get());
 				});
 				sound(origin, SoundEvents.GRINDSTONE_USE, 1f, 1.8f);
 			}

@@ -143,4 +143,54 @@ public class DrillerTests {
 		player.setShiftKeyDown(false);
 		helper.succeed();
 	}
+
+	/** 벽 뒤의 대상은 톱에 맞지 않는다. */
+	@GameTest(template = "empty", batch = "driller7", timeoutTicks = 100)
+	public static void wallsBlockTheSpinningSaw(GameTestHelper helper) {
+		ServerPlayer player = worker(helper, "wall");
+		for (int y = 2; y <= 5; y++)
+			for (int z = 0; z <= 3; z++)
+				helper.setBlock(new BlockPos(5, y, z), Blocks.GLASS);
+		Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(7, 2, 1));
+		click(player, Tools.SAW, true);
+		helper.runAfterDelay(50, () -> {
+			helper.assertTrue(cow.getHealth() == cow.getMaxHealth(), "벽 너머의 소가 맞았습니다");
+			for (int y = 2; y <= 5; y++)
+				for (int z = 0; z <= 3; z++)
+					helper.setBlock(new BlockPos(5, y, z), Blocks.AIR);
+			helper.succeed();
+		});
+	}
+
+	/** 아군 공격이 꺼진 팀원은 맞지 않는다. */
+	@GameTest(template = "empty", batch = "driller8", timeoutTicks = 100)
+	public static void teammatesAreSpared(GameTestHelper helper) {
+		ServerPlayer player = worker(helper, "team");
+		Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(7, 2, 1));
+		var board = helper.getLevel().getScoreboard();
+		var team = board.addPlayerTeam("driller_test");
+		team.setAllowFriendlyFire(false);
+		board.addPlayerToTeam(player.getScoreboardName(), team);
+		board.addPlayerToTeam(cow.getScoreboardName(), team);
+		click(player, Tools.SAW, true);
+		helper.runAfterDelay(50, () -> {
+			boolean spared = cow.getHealth() == cow.getMaxHealth();
+			board.removePlayerTeam(team);
+			helper.assertTrue(spared, "팀원이 맞았습니다");
+			helper.succeed();
+		});
+	}
+
+	/** 회전 톱은 한 대상에게 정해진 횟수(6 × 3)까지만 피해를 준다. */
+	@GameTest(template = "empty", batch = "driller9", timeoutTicks = 140)
+	public static void spinningSawDamageIsCapped(GameTestHelper helper) {
+		ServerPlayer player = worker(helper, "cap");
+		var golem = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(6, 2, 1));
+		click(player, Tools.SAW, true);
+		helper.runAfterDelay(100, () -> {
+			float lost = golem.getMaxHealth() - golem.getHealth();
+			helper.assertTrue(lost > 0 && lost <= 18.01f, "피해 " + lost);
+			helper.succeed();
+		});
+	}
 }
