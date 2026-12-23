@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="plumber"
+version="${version}"
+displayName="배관공"
+authors="ysh061109"
+description='''
+렌치를 지니고 Create의 펌프·파이프·블레이즈 버너·유체 탱크를 우클릭하면 바로 발동하는 직업. 물로 적시고 불로 지지면 증기 폭발.
+'''
+
+[[dependencies.plumber]]
+modId="forge"
+mandatory=true
+versionRange="[47.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.plumber]]
+modId="create"
+mandatory=true
+versionRange="[6.0.0,6.1.0)"
+ordering="AFTER"
+side="BOTH"

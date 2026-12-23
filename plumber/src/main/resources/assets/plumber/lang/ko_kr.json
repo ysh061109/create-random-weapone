@@ -1,0 +1,18 @@
+{
+  "plumber.skill.hose": "물대포",
+  "plumber.skill.leap": "물 분사 도약",
+  "plumber.skill.lava": "용암 분사",
+  "plumber.skill.turret": "블레이즈 포탑",
+  "plumber.skill.tank": "탱크 투척",
+  "plumber.hud.use": "우클릭 %s",
+  "plumber.hud.sneak": "웅크+우클릭 %s",
+  "plumber.hud.ready": "준비",
+  "plumber.hud.wait": "%s초",
+  "plumber.cooldown": "%s 대기 %s초",
+  "plumber.steam": "증기 폭발!",
+  "plumber.kit": "렌치, 펌프, 파이프, 블레이즈 버너, 유체 탱크를 받았습니다. 부품을 들고 우클릭하면 바로 발동합니다.",
+  "item.plumber.water_blob": "물줄기",
+  "item.plumber.lava_blob": "용암 덩이",
+  "item.plumber.blaze_head": "블레이즈 머리",
+  "item.plumber.blaze_rods": "블레이즈 막대"
+}
