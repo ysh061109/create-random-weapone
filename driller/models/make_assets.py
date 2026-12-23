@@ -206,7 +206,7 @@ def saw_elems():
     return e
 
 
-def display_tool(scale_tp=0.9, scale_fp=0.42, rot=(0, 0, 0), gui=(30, 135, 0), gui_scale=0.9, fp_tr=(0.4, 1.4, 1.2)):
+def display_tool(scale_tp=0.9, scale_fp=0.42, rot=(0, 0, 0), gui=(30, 135, 0), gui_scale=0.9, fp_tr=(-0.6, 4.2, 0.4)):
     r = list(rot)
     return {
         'thirdperson_righthand': {'rotation': r, 'translation': [0, 2.7, 0.9], 'scale': [scale_tp] * 3},
@@ -296,7 +296,7 @@ if __name__ == '__main__':
     atlas()
     write('power_drill', model(drill_elems(), display_tool(rot=(0, 0, 0), gui=(25, 140, 0), gui_scale=0.85)))
     write('circular_saw', model(saw_elems(), display_tool(rot=(0, 0, 0), gui=(25, 140, 0), gui_scale=0.85)))
-    disp = display_tool(scale_tp=0.6, scale_fp=0.5, gui=(10, 30, 0), gui_scale=1.0)
+    disp = display_tool(scale_tp=0.6, scale_fp=0.4, gui=(10, 30, 0), gui_scale=1.0)
     for k in ('thirdperson_righthand', 'thirdperson_lefthand'):
         disp[k]['rotation'] = [0, 90, 0]
     write('saw_blade', model(saw_blade_elems(), disp))

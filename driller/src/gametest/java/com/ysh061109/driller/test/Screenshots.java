@@ -92,6 +92,27 @@ public class Screenshots {
 		});
 	}
 
+	/** 스킬은 뒤에서 보면 몸에 가려지므로, 옆에 둔 화면 전용 거치대를 카메라로 씁니다. */
+	private static void sideCamera() {
+		step(1, () -> {
+			Minecraft mc = Minecraft.getInstance();
+			var stand = new net.minecraft.world.entity.decoration.ArmorStand(mc.level, mc.player.getX() - 7.5,
+				mc.player.getY() + 0.6, mc.player.getZ() + 4.0);
+			stand.setYRot(-90);
+			stand.yRotO = -90;
+			stand.yHeadRot = stand.yHeadRotO = -90;
+			stand.setXRot(10);
+			stand.xRotO = 10;
+			stand.setOldPosAndRot();
+			mc.options.setCameraType(CameraType.FIRST_PERSON);
+			mc.setCameraEntity(stand);
+		});
+	}
+
+	private static void playerCamera() {
+		step(1, () -> Minecraft.getInstance().setCameraEntity(Minecraft.getInstance().player));
+	}
+
 	private static void script() {
 		step(0, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
 		server(40, player -> {
@@ -112,7 +133,7 @@ public class Screenshots {
 		shot(8, "tp_drill");
 		hold(Registrations.SAW.get());
 		shot(8, "tp_saw");
-		step(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		sideCamera();
 		// 드릴 찌르기
 		cows(3, 4);
 		use(Registrations.DRILL.get(), false);
@@ -141,7 +162,7 @@ public class Screenshots {
 		shot(6, "saw1");
 		shot(7, "saw2");
 		shot(9, "saw3");
-		step(1, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
+		playerCamera();
 		server(40, player -> {
 			player.getInventory().clearContent();
 			Kit.give(player);
