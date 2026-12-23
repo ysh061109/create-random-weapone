@@ -221,6 +221,10 @@ public class Screenshots {
 		}
 		if (mc.level == null || mc.player == null || next >= STEPS.size())
 			return;
+		// 카메라를 거치대로 옮기면 클라이언트가 위치를 보내지 않아 장치가 몸과 어긋나 찍힙니다: 직접 보냅니다
+		if (mc.getCameraEntity() != mc.player)
+			mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos(
+				mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.onGround()));
 		Screenshot.grab(mc.gameDirectory, String.format("frame_%05d.png", frame++), mc.getMainRenderTarget(), c -> {});
 		if (--wait <= 0) {
 			STEPS.get(next++).action.run();
