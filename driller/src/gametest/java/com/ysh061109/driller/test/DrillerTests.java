@@ -155,7 +155,7 @@ public class DrillerTests {
 		Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(7, 2, 1));
 		click(player, Tools.SAW, true);
 		helper.runAfterDelay(50, () -> {
-			helper.assertTrue(cow.getHealth() == cow.getMaxHealth(), "벽 너머의 소가 맞았습니다");
+			helper.assertTrue(cow.getHealth() == cow.getMaxHealth(), "벽 너머의 소가 맞았습니다" + why(helper, cow));
 			for (int y = 2; y <= 5; y++)
 				for (int z = 0; z <= 3; z++)
 					helper.setBlock(new BlockPos(5, y, z), Blocks.AIR);
@@ -177,7 +177,7 @@ public class DrillerTests {
 		helper.runAfterDelay(50, () -> {
 			boolean spared = cow.getHealth() == cow.getMaxHealth();
 			board.removePlayerTeam(team);
-			helper.assertTrue(spared, "팀원이 맞았습니다");
+			helper.assertTrue(spared, "팀원이 맞았습니다" + why(helper, cow));
 			helper.succeed();
 		});
 	}
@@ -193,5 +193,11 @@ public class DrillerTests {
 			helper.assertTrue(lost > 0 && lost <= 18.01f, "피해 " + lost);
 			helper.succeed();
 		});
+	}
+
+	private static String why(GameTestHelper helper, Cow cow) {
+		var source = cow.getLastDamageSource();
+		return " 체력 " + cow.getHealth() + " 원인 " + (source == null ? "없음" : source.getMsgId() + " " + source.getEntity())
+			+ " 위치 " + cow.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO)));
 	}
 }
