@@ -32,6 +32,10 @@ public class DrillerTests {
 		for (int x = 0; x < 9; x++)
 			for (int z = 0; z < 20; z++)
 				helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+		for (int x = 0; x < 9; x++) // 앞 시험이 같은 자리에 남긴 블록을 치웁니다(질식 피해 방지)
+			for (int y = 2; y < 10; y++)
+				for (int z = 0; z < 20; z++)
+					helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
 		ServerPlayer player = FakePlayerFactory.get(helper.getLevel(), new com.mojang.authlib.GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
 		var pos = helper.absolutePos(new BlockPos(3, 2, 1));
 		player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
@@ -60,7 +64,7 @@ public class DrillerTests {
 
 	private static void hurtSoon(GameTestHelper helper, Cow cow, int ticks) {
 		helper.runAfterDelay(ticks, () -> {
-			helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "소가 다치지 않았습니다");
+			helper.assertTrue(cow.getLastHurtByMob() != null, "소가 다치지 않았습니다" + why(helper, cow));
 			helper.succeed();
 		});
 	}
@@ -80,7 +84,7 @@ public class DrillerTests {
 					helper.assertBlock(new BlockPos(x, y, 6), b -> b == Blocks.AIR, "벽이 남아 있습니다");
 			helper.assertBlock(new BlockPos(3, 1, 6), b -> b == Blocks.STONE, "바닥까지 부서졌습니다");
 			helper.assertBlock(new BlockPos(3, 2, 9), b -> b == Blocks.CHEST, "상자가 부서졌습니다");
-			helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "소가 다치지 않았습니다");
+			helper.assertTrue(cow.getLastHurtByMob() != null, "소가 다치지 않았습니다" + why(helper, cow));
 			helper.succeed();
 		});
 	}
@@ -111,7 +115,7 @@ public class DrillerTests {
 		helper.runAfterDelay(40, () -> {
 			for (int y = 2; y <= 8; y++)
 				helper.assertBlock(new BlockPos(3, y, 7), b -> b == Blocks.AIR, "나무가 남아 있습니다: " + y);
-			helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "소가 다치지 않았습니다");
+			helper.assertTrue(cow.getLastHurtByMob() != null, "소가 다치지 않았습니다" + why(helper, cow));
 			helper.succeed();
 		});
 	}
