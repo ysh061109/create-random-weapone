@@ -55,9 +55,6 @@ public class DrillerTests {
 		helper.runAfterDelay(50, () -> {
 			for (int y = 2; y <= 4; y++)
 				for (int x = 2; x <= 4; x++)
-					System.out.println("WALL " + x + "," + y + " " + helper.getBlockState(new BlockPos(x, y, 6)) + " active=" + Skills.active() + " at " + player.blockPosition());
-			for (int y = 2; y <= 4; y++)
-				for (int x = 2; x <= 4; x++)
 					helper.assertBlock(new BlockPos(x, y, 6), b -> b == Blocks.AIR, "벽이 남아 있습니다");
 			helper.assertBlock(new BlockPos(3, 1, 6), b -> b == Blocks.STONE, "바닥까지 부서졌습니다");
 			helper.assertBlock(new BlockPos(3, 2, 9), b -> b == Blocks.CHEST, "상자가 부서졌습니다");

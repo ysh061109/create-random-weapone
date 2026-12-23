@@ -265,8 +265,6 @@ public final class Skills {
 		private void dig(int k) {
 			for (int i = 0; i < 9; i++) {
 				BlockPos pos = BlockPos.containing(cell(i, k));
-				if (k == 5)
-					System.out.println("DIG " + start + " " + forward + " " + pos + " " + level.getBlockState(pos) + " " + breakable(pos) + " age=" + age);
 				if (breakable(pos))
 					level.destroyBlock(pos, false, owner);
 			}
