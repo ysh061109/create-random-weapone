@@ -100,7 +100,8 @@ public class ForemanTests {
 	@GameTest(template = "empty", batch = "foreman3", timeoutTicks = 100)
 	public static void pressFlattens(GameTestHelper helper) {
 		ServerPlayer player = worker(helper, "press");
-		Cow cow = cow(helper, 3, 9);
+		// 소는 프레스 한 방에 죽으므로 골렘으로 확인합니다
+		var cow = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(3, 2, 9));
 		player.setXRot(11.5f);
 		click(player, Tools.PRESS, false);
 		helper.runAfterDelay(25, () -> {
