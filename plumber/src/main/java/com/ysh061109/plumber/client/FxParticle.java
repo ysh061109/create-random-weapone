@@ -36,9 +36,9 @@ public class FxParticle extends TextureSheetParticle {
 				gravity = -0.08f;
 			}
 			case DRIP -> {
-				lifetime = 7 + random.nextInt(6);
-				startSize = 0.045f + random.nextFloat() * 0.02f;
-				endSize = 0.035f;
+				lifetime = 10 + random.nextInt(7);
+				startSize = 0.075f + random.nextFloat() * 0.03f;
+				endSize = 0.055f;
 				gravity = 0.55f;
 				friction = 0.92f;
 				hasPhysics = true;

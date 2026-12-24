@@ -17,7 +17,7 @@ public class SoakedEffect extends MobEffect {
 
 	@Override
 	public boolean isDurationEffectTick(int duration, int amplifier) {
-		return duration % 3 == 0;
+		return duration % 2 == 0;
 	}
 
 	@Override
@@ -25,8 +25,8 @@ public class SoakedEffect extends MobEffect {
 		if (!(entity.level() instanceof ServerLevel level))
 			return;
 		// 눈높이 아래에서만 떨어뜨려 젖은 사람의 시야를 가리지 않습니다
-		double wide = entity.getBbWidth() * 0.4, tall = entity.getBbHeight();
-		level.sendParticles(Registrations.DRIP.get(), entity.getX(), entity.getY() + tall * 0.4, entity.getZ(), 2,
+		double wide = entity.getBbWidth() * 0.55, tall = entity.getBbHeight();
+		level.sendParticles(Registrations.DRIP.get(), entity.getX(), entity.getY() + tall * 0.4, entity.getZ(), 4,
 			wide, tall * 0.12, wide, 0);
 	}
 }
