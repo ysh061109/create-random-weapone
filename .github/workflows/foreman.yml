@@ -1,0 +1,60 @@
+name: foreman
+
+on:
+  push:
+    branches: [main]
+    paths: ["foreman/**", ".github/workflows/foreman.yml", "!foreman/dist/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build jar
+        run: |
+          mkdir -p out
+          ./gradlew -p foreman build 2>&1 | tee out/build.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Game tests
+        run: |
+          ./gradlew -p foreman runGameTestServer 2>&1 | tee out/gametest.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Screenshots in a world
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri ffmpeg
+          mkdir -p foreman/run out/video out/shots
+          printf 'onboardAccessibility:false\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:6\nlang:ko_kr\nguiScale:2\nfullscreen:false\n' > foreman/run/options.txt
+          for try in 1 2 3; do
+            rm -rf foreman/run/screenshots foreman/run/saves
+            timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -p foreman runShots 2>&1 | tee out/client.log
+            [ -f foreman/run/screenshots/done.png ] && break
+          done
+          ffmpeg -y -loglevel error -framerate 20 -i foreman/run/screenshots/frame_%05d.png -c:v libx264 -pix_fmt yuv420p -crf 23 out/video/foreman.mp4 || true
+          cp foreman/run/screenshots/*.png out/shots/ 2>/dev/null || true
+          rm -f out/shots/frame_*.png
+
+      - name: Publish results
+        if: always()
+        run: |
+          mkdir -p out/jar
+          cp foreman/build/libs/*.jar out/jar/ 2>/dev/null || true
+          cd out
+          echo "${{ github.sha }} ${{ job.status }}" > status.txt
+          git init -q -b ci-output-foreman
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "ci: ${{ github.sha }} ${{ job.status }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-output-foreman
