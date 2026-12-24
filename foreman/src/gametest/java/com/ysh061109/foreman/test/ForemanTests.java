@@ -2,6 +2,10 @@ package com.ysh061109.foreman.test;
 
 import java.util.UUID;
 
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import com.ysh061109.foreman.ForemanConfig;
 import com.ysh061109.foreman.ForemanMod;
 import com.ysh061109.foreman.Ghost;
 import com.ysh061109.foreman.Kit;
@@ -12,7 +16,9 @@ import com.ysh061109.foreman.Tools;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cow;
@@ -154,11 +160,79 @@ public class ForemanTests {
 		click(player, Tools.EJECTOR, false);
 		helper.assertTrue(player.getDeltaMovement().y > 0.8, "튀어 오르지 않습니다");
 		Cow cow = cow(helper, 3, 1);
-		double floor = cow.getY();
-		helper.runAfterDelay(20, () -> {
-			helper.assertTrue(cow.getY() > floor + 3, "적이 날아가지 않았습니다: " + (cow.getY() - floor));
+		double floor = cow.getY(), before = cow.getZ();
+		helper.runAfterDelay(18, () -> {
+			helper.assertTrue(cow.getY() > floor + 1.5, "적이 뜨지 않았습니다: " + (cow.getY() - floor));
+			helper.assertTrue(cow.getZ() > before + 4, "앞으로 던져지지 않았습니다: " + (cow.getZ() - before));
 			helper.succeed();
 		});
+	}
+
+	@GameTest(template = "empty", batch = "foreman10", timeoutTicks = 100)
+	public static void sneakingDoesNotTriggerTheEjector(GameTestHelper helper) {
+		ServerPlayer player = worker(helper, "sneak");
+		click(player, Tools.EJECTOR, false);
+		Cow cow = cow(helper, 3, 1);
+		cow.setShiftKeyDown(true);
+		double before = cow.getZ();
+		helper.runAfterDelay(25, () -> {
+			helper.assertTrue(Math.abs(cow.getZ() - before) < 0.5, "웅크렸는데 던져졌습니다");
+			helper.succeed();
+		});
+	}
+
+	/** Create의 규칙: 1틱에 RPM/480칸, 비켜 선 대상은 가운데로 모입니다. */
+	@GameTest(template = "empty", batch = "foreman11", timeoutTicks = 100)
+	public static void beltMovesAtCreateSpeed(GameTestHelper helper) {
+		ServerPlayer player = worker(helper, "speed");
+		Cow cow = cow(helper, 3, 4);
+		cow.setPos(cow.getX() + 0.5, cow.getY(), cow.getZ());
+		click(player, Tools.BELT, false);
+		double[] z = new double[1];
+		helper.runAfterDelay(5, () -> z[0] = cow.getZ());
+		helper.runAfterDelay(15, () -> {
+			double moved = cow.getZ() - z[0], expected = 10 * ForemanConfig.BELT_RPM.get() / 480.0;
+			helper.assertTrue(Math.abs(moved - expected) < 0.5, "속도가 다릅니다: " + moved + " / " + expected);
+			helper.assertTrue(Math.abs(cow.getX() - player.getX()) < 0.15, "가운데로 모이지 않습니다: " + (cow.getX() - player.getX()));
+			helper.succeed();
+		});
+	}
+
+	/** 두 휠은 반대로 돌고, 둘 다 윗면이 가운데(틈)를 향해 움직여야 합니다. */
+	@GameTest(template = "empty", batch = "foreman12", timeoutTicks = 100)
+	public static void wheelsRollInward(GameTestHelper helper) {
+		ServerPlayer player = worker(helper, "roll");
+		player.setXRot(11.5f);
+		click(player, Tools.WHEEL, false);
+		var before = new java.util.HashMap<Integer, Quaternionf>();
+		helper.runAfterDelay(12, () -> wheels(helper, player).forEach(w -> before.put(w.getId(), rotation(w))));
+		helper.runAfterDelay(13, () -> {
+			var wheels = wheels(helper, player);
+			helper.assertTrue(wheels.size() == 2, "휠이 둘이 아닙니다: " + wheels.size());
+			double centre = player.getX();
+			for (var wheel : wheels) {
+				Quaternionf turn = rotation(wheel).mul(before.get(wheel.getId()).conjugate());
+				if (turn.w < 0)
+					turn.set(-turn.x, -turn.y, -turn.z, -turn.w);
+				Vector3f top = new Vector3f(turn.x, turn.y, turn.z).cross(0, 1, 0); // 윗점의 속도
+				double x = wheel.getX() + wheel.saveWithoutId(new CompoundTag()).getCompound("transformation")
+					.getList("translation", 5).getFloat(0);
+				helper.assertTrue(top.x * (centre - x) > 0, "윗면이 바깥으로 돕니다: " + top.x + " at " + (x - centre));
+				helper.assertTrue(Math.abs(Math.abs(x - centre) - 1) < 0.05, "축 간격이 2칸이 아닙니다: " + (x - centre));
+			}
+			helper.succeed();
+		});
+	}
+
+	private static java.util.List<? extends Display.ItemDisplay> wheels(GameTestHelper helper, ServerPlayer player) {
+		return helper.getLevel().getEntities(EntityType.ITEM_DISPLAY,
+			e -> e.distanceToSqr(player) < 100 && e.saveWithoutId(new CompoundTag()).getCompound("item")
+				.getString("id").equals("create:crushing_wheel"));
+	}
+
+	private static Quaternionf rotation(Display.ItemDisplay display) {
+		var list = display.saveWithoutId(new CompoundTag()).getCompound("transformation").getList("left_rotation", 5);
+		return new Quaternionf(list.getFloat(0), list.getFloat(1), list.getFloat(2), list.getFloat(3));
 	}
 
 	@GameTest(template = "empty", batch = "foreman8", timeoutTicks = 100)

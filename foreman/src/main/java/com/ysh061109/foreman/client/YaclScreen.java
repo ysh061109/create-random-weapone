@@ -34,6 +34,7 @@ public final class YaclScreen {
 			.option(slider(text("grip_range"), ForemanConfig.GRIP_RANGE, 13, 4, 13, "%s칸"))
 			.option(slider(text("belt_length"), ForemanConfig.BELT_LENGTH, 10, 3, 20, "%s칸"))
 			.option(slider(text("belt_seconds"), ForemanConfig.BELT_SECONDS, 6, 2, 20, "%s초"))
+			.option(slider(text("belt_rpm"), ForemanConfig.BELT_RPM, 160, 16, 256, "%s RPM"))
 			.option(slider(text("wheel_seconds"), ForemanConfig.WHEEL_SECONDS, 3, 1, 10, "%s초"))
 			.option(slider(text("ejector_seconds"), ForemanConfig.EJECTOR_SECONDS, 8, 2, 30, "%s초"));
 

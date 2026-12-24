@@ -2,11 +2,9 @@ package com.ysh061109.foreman;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -26,6 +24,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
@@ -39,10 +40,12 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
  * Create의 공장 기계를 적을 다루는 기술로 바꾼 것입니다. 장치는 모두 Create의 모델입니다. 피해보다 제어가 중심이고,
- * "프레스로 납작하게 → 분쇄 바퀴"가 연계입니다.
+ * "압착기로 납작하게 → 분쇄 휠"가 연계입니다.
  */
 public final class Skills {
-	private static final String PRESS = "create:mechanical_press", WHEEL = "create:crushing_wheel", PAD = "create:weighted_ejector";
+	private static final String WHEEL = "create:crushing_wheel", HEAD = "foreman:press_head", LID = "foreman:ejector_lid";
+	/** 화면에 보이는 회전 속도 128 RPM(틱당 38.4°). */
+	private static final float RAD_PER_TICK = (float) Math.toRadians(128 * 0.3);
 	private static final String GRIP = "foreman:grip_base", BAR = "foreman:grip_bar", HAND = "foreman:grip_hand";
 	private static final String BELT_START = "foreman:belt_start", BELT = "foreman:belt_middle", BELT_END = "foreman:belt_end";
 
@@ -189,6 +192,10 @@ public final class Skills {
 			return hits.merge(target.getUUID(), 1, Integer::sum) <= max;
 		}
 
+		int hits(LivingEntity target) {
+			return hits.getOrDefault(target.getUUID(), 0);
+		}
+
 		void push(LivingEntity target, Vec3 motion) {
 			double keep = 1 - Math.min(1, target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
 			target.setDeltaMovement(target.getDeltaMovement().add(motion.scale(keep)));
@@ -250,7 +257,7 @@ public final class Skills {
 		return new Vector3f((float) x, (float) y, (float) z);
 	}
 
-	/** 늘어나는 집게: X자 살이 펼쳐지며 뻗습니다. 적을 잡으면 끌어오고, 벽을 잡으면 내가 끌려갑니다. */
+	/** 연장 팔: X자 살이 펼쳐지며 뻗습니다. 적을 잡으면 끌어오고, 벽을 잡으면 내가 끌려갑니다. */
 	private static final class Grip extends Run {
 		private static final int LINKS = 26, OUT = 5, BACK = 8;
 		private static final float S = 0.75f;
@@ -335,44 +342,55 @@ public final class Skills {
 		}
 	}
 
-	/** 조준한 곳 위에 커다란 프레스가 나타나 0.7초 뒤 내려찍습니다. 바닥의 먼지 고리가 경고입니다. */
+	/**
+	 * Create의 압착기 그대로: 본체는 공중에 고정되고 머리만 본체 한 칸 길이만큼 내려옵니다(사이에 빈 칸 하나).
+	 * 내려오는 곡선도 Create(PressingBehaviour)와 같고, 크기만 키웠습니다. 바닥의 먼지 테두리가 경고입니다.
+	 */
 	private static final class Press extends Run {
-		private static final int WARN = 14, FALL = 4, HOLD = 10, RISE = 10;
-		private static final double RADIUS = 2.5, TOP = 5, S = 3;
-		private final Vec3 ground;
-		private final Ghost press;
+		private static final int WARN = 8, CYCLE = 24;
+		private static final double S = 4, HALF = 2.0;
+		private final Vec3 ground, forward, side;
+		private final Ghost casing, shaft, head;
 		private final Quaternionf facing;
 
 		Press(Player owner, ServerLevel level) {
 			super(owner, level);
 			this.ground = ground(16);
-			this.facing = aim(flat(owner));
-			press = add(PRESS, ground.add(0, TOP, 0), flipped(facing), 0.1f);
+			this.forward = flat(owner);
+			this.side = new Vec3(-forward.z, 0, forward.x);
+			this.facing = aim(forward);
+			casing = add("block:create:mechanical_press[facing=south]", ground.add(0, S * 1.5, 0), facing, 0.1f);
+			shaft = add("block:create:shaft[axis=z]", ground.add(0, S * 1.5, 0), facing, 0.1f);
+			head = add(HEAD, ground.add(0, S, 0), flipped(facing), 0.1f);
 			sound(ground, SoundEvents.PISTON_EXTEND, 1.6f, 0.6f);
 		}
 
-		private void at(double height, double scale, int ticks) {
-			part(press, ground.add(0, height, 0), facing, size(scale, scale, scale), 8, 0, 8, ticks);
+		/** Create의 getRenderedHeadOffset: 0(위) → 1(바닥). */
+		private static double headOffset(int ticks) {
+			if (ticks < CYCLE * 2 / 3)
+				return Math.min(1, Math.max(0, Math.pow(ticks / (double) CYCLE * 2, 3)));
+			return Math.min(1, Math.max(0, (CYCLE - ticks) / (double) CYCLE * 3));
 		}
 
 		@Override
 		boolean step() {
-			if (!owner.isAlive() || ++age > WARN + FALL + HOLD + RISE)
+			if (!owner.isAlive() || ++age > WARN + CYCLE + 4)
 				return false;
-			if (age <= WARN) {
-				at(TOP, S * Math.min(1, age / 4.0), 2);
-				if (age % 2 == 0)
-					for (int i = 0; i < 20; i++) {
-						double a = i * Math.PI / 10 + age * 0.1;
-						Fx.burst(level, Registrations.CHIP.get(), ground.add(Math.cos(a) * RADIUS, 0.1, Math.sin(a) * RADIUS), 1, 0, 0);
-					}
-			} else if (age <= WARN + FALL) {
-				double t = (age - WARN) / (double) FALL;
-				at(TOP * (1 - t * t), S, 1);
-				if (age == WARN + FALL)
-					slam();
-			} else if (age > WARN + FALL + HOLD)
-				at(TOP * (age - WARN - FALL - HOLD) / (double) RISE, S, 2);
+			int run = Math.max(0, Math.min(CYCLE, age - WARN));
+			double scale = S * Math.min(1, age / 4.0);
+			Vec3 middle = ground.add(0, S * 1.5, 0);
+			place(casing, middle, facing, size(scale, scale, scale), 2);
+			place(shaft, middle, new Quaternionf(facing).rotateZ(age * RAD_PER_TICK), size(scale, scale, scale), 2);
+			part(head, ground.add(0, S * (1 - headOffset(run)), 0), facing, size(scale, scale, scale), 8, 0, 8, 1);
+			if (age <= WARN + CYCLE / 2 && age % 2 == 0)
+				for (int i = -4; i <= 4; i++) {
+					double t = i / 4.0 * HALF;
+					for (Vec3 p : new Vec3[] { forward.scale(t).add(side.scale(HALF)), forward.scale(t).add(side.scale(-HALF)),
+						side.scale(t).add(forward.scale(HALF)), side.scale(t).add(forward.scale(-HALF)) })
+						Fx.burst(level, Registrations.CHIP.get(), ground.add(p).add(0, 0.1, 0), 1, 0, 0);
+				}
+			if (run == CYCLE / 2)
+				slam();
 			return true;
 		}
 
@@ -386,10 +404,12 @@ public final class Skills {
 			}
 			Fx.burst(level, Registrations.CHIP.get(), ground.add(0, 0.3, 0), 30, 1.2, 0.3);
 			Vec3 above = ground.add(0, 1, 0);
-			strike(new AABB(ground, ground).inflate(RADIUS, 2, RADIUS), target -> {
+			strike(new AABB(ground, ground).inflate(HALF + 1, 2, HALF + 1), target -> {
 				Vec3 away = target.position().subtract(ground);
 				Vec3 middle = target.getBoundingBox().getCenter();
-				if (away.horizontalDistance() > RADIUS || wall(above, middle).distanceToSqr(middle) > 0.01)
+				double reach = HALF + target.getBbWidth() / 2;
+				if (Math.abs(away.dot(forward)) > reach || Math.abs(away.dot(side)) > reach
+					|| wall(above, middle).distanceToSqr(middle) > 0.01)
 					return;
 				hurt(target, ForemanConfig.DAMAGE.get(Skill.PRESS).get());
 				squash(target);
@@ -408,63 +428,112 @@ public final class Skills {
 		}
 	}
 
-	/** 발밑에서 바라보는 쪽으로 벨트를 깝니다. 적은 실려 가고(웅크려서 쓰면 내 쪽으로), 아군은 빨라집니다. */
+	/**
+	 * 발밑에서 바라보는 쪽으로 벨트를 깝니다. 움직임은 Create의 BeltMovementHandler를 따릅니다: 속도는 RPM/480칸/틱,
+	 * 속도를 덮어쓰지 않고 위치를 밀어 주므로 거슬러 걸을 수 있고, 가만히 있으면 가운데로 모이며, 몹은 느려지고,
+	 * 앞이 막히면 줄지어 섭니다. 적·아군을 가리지 않고 실어 나릅니다. 웅크려서 쓰면 반대로 돕니다.
+	 */
 	private static final class Belt extends Run {
+		private static final double HALF_WIDTH = 0.75, HEIGHT = 0.14;
 		private final Vec3 origin, forward, side, flow;
 		private final int length, life = ForemanConfig.BELT_SECONDS.get() * 20;
-		private final Ghost[] pieces;
+		private final double speed = ForemanConfig.BELT_RPM.get() / 480.0;
+		private final boolean reverse;
+		private final Ghost start, end;
+		private final Ghost[] moving;
 		private final Quaternionf facing;
+		private double phase;
 
 		Belt(Player owner, ServerLevel level) {
 			super(owner, level);
 			this.forward = Vec3.directionFromRotation(0, owner.getDirection().toYRot());
 			this.side = new Vec3(-forward.z, 0, forward.x);
-			this.flow = owner.isShiftKeyDown() ? forward.scale(-1) : forward;
+			this.reverse = owner.isShiftKeyDown();
+			this.flow = reverse ? forward.scale(-1) : forward;
 			this.origin = owner.position().add(forward.scale(1));
 			Vec3 knee = origin.add(0, 0.5, 0);
 			double open = wall(knee, knee.add(forward.scale(ForemanConfig.BELT_LENGTH.get()))).distanceTo(knee);
 			this.length = Math.max(2, (int) Math.round(open));
 			this.facing = aim(forward);
-			pieces = new Ghost[length];
-			for (int i = 0; i < length; i++)
-				pieces[i] = add(i == 0 ? BELT_START : i == length - 1 ? BELT_END : BELT, origin, flipped(facing), 0.01f);
+			start = add(BELT_START, origin, flipped(facing), 0.01f);
+			end = add(BELT_END, origin, flipped(facing), 0.01f);
+			moving = new Ghost[length - 1];
+			for (int i = 0; i < moving.length; i++)
+				moving[i] = add(BELT, origin, flipped(facing), 0.01f);
 			sound(origin, SoundEvents.CHAIN_PLACE, 1.4f, 0.7f);
+		}
+
+		private void piece(Ghost ghost, double along, double height, boolean laid, int ticks) {
+			double s = laid ? 1 : 0.01;
+			part(ghost, origin.add(forward.scale(along + 0.5)).add(0, height, 0), facing, size(s, s, s), 8, 11.5f, 8, ticks);
+		}
+
+		/** 가운데 칸들을 흐르는 방향으로 밀었다가 한 칸이 차면 되감아, 벨트가 도는 것처럼 보이게 합니다. */
+		private void scroll() {
+			double travelled = age * speed * (reverse ? -1 : 1), next = travelled - Math.floor(travelled);
+			boolean wrapped = reverse ? next > phase : next < phase;
+			phase = next;
+			for (int i = 0; i < moving.length; i++)
+				piece(moving[i], i + phase, HEIGHT - 0.004, age > i, wrapped ? 0 : 1);
 		}
 
 		@Override
 		boolean step() {
 			if (++age > life || !owner.isAlive())
 				return false;
-			if (age <= length + 2) // 하나씩 깔립니다
-				for (int i = 0; i < Math.min(length, age); i++)
-					part(pieces[i], origin.add(forward.scale(i + 0.5)).add(0, 0.14, 0), facing, size(1, 1, 1), 8, 11.5f, 8, 2);
-			if (age % 2 == 0)
-				for (int i = 0; i < 3; i++) {
-					Vec3 p = origin.add(forward.scale(level.random.nextDouble() * length))
-						.add(side.scale((level.random.nextDouble() - 0.5) * 0.7)).add(0, 0.3, 0);
-					level.sendParticles(Registrations.CHIP.get(), p.x, p.y, p.z, 0, flow.x * 0.25, 0, flow.z * 0.25, 1);
-				}
+			if (age <= length + 2) { // 하나씩 깔립니다
+				piece(start, 0, HEIGHT, true, 2);
+				piece(end, length - 1, HEIGHT, age >= length, 2);
+			}
+			scroll();
 			for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
-				new AABB(origin, origin.add(forward.scale(length))).inflate(1, 1.2, 1), e -> e.isAlive() && !e.isSpectator())) {
+				new AABB(origin, origin.add(forward.scale(length))).inflate(1, 1.2, 1),
+				e -> e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand)
+					&& !(e instanceof Player p && p.getAbilities().flying))) {
 				Vec3 rel = target.position().subtract(origin);
-				double along = rel.dot(forward), across = Math.abs(rel.dot(side));
-				if (along < -0.2 || along > length + 0.2 || across > 0.8 || rel.y < -0.6 || rel.y > 0.8)
+				double along = rel.dot(forward), across = rel.dot(side);
+				if (along < 0 || along > length || Math.abs(across) > HALF_WIDTH || rel.y < -0.3 || rel.y > 0.5)
 					continue;
-				if (enemy(target))
-					drag(target, new Vec3(flow.x * 0.32, target.getDeltaMovement().y, flow.z * 0.32));
-				else if (age % 5 == 0 && !(target instanceof ArmorStand))
-					target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 30, 1, false, false, true));
+				transport(target, across);
 			}
 			if (age % 8 == 0)
 				sound(origin.add(forward.scale(length / 2.0)), SoundEvents.CHAIN_STEP, 1f, 0.7f);
 			return true;
 		}
+
+		private void transport(LivingEntity target, double across) {
+			Vec3 movement = flow.scale(speed);
+			Vec3 centering = side.scale(-across * Math.min(speed, 0.1) * 4);
+			target.fallDistance = 0;
+			if (target instanceof ServerPlayer player) { // 플레이어의 위치는 자기 클라이언트가 정합니다
+				Network.belt(player, movement, centering);
+				return;
+			}
+			target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 1, false, false));
+			movement = movement.add(centering);
+			AABB box = target.getBoundingBox();
+			Vec3 ahead = movement.normalize().scale(0.5);
+			AABB check = box.move(ahead).inflate(-Math.abs(ahead.x), 0, -Math.abs(ahead.z));
+			if (!level.getEntities(target, check, e -> !(e instanceof HangingEntity) && !e.isSpectator()
+				&& e.getPistonPushReaction() != PushReaction.IGNORE).isEmpty()) {
+				target.setDeltaMovement(0, target.getDeltaMovement().y, 0);
+				return;
+			}
+			float step = target.maxUpStep();
+			target.setMaxUpStep(1);
+			target.move(MoverType.SELF, movement);
+			target.setMaxUpStep(step);
+			target.setOnGround(true);
+		}
 	}
 
-	/** 조준한 곳에 분쇄 바퀴 두 개. 주변의 적을 빨아들여 갈고, 납작해진 적은 더 아프게 갑니다. */
+	/**
+	 * Create처럼 휠 두 개를 사이에 한 칸을 두고 놓고(축 간격 2칸) 서로 반대로, 윗면이 가운데로 말려 들게 돌립니다.
+	 * 주변의 적을 끌어당기고, 가운데 물린 적은 붙든 채 갑니다. 납작해진 적은 더 아프게 갑니다.
+	 */
 	private static final class Wheels extends Run {
-		private static final int EVERY = 10, MAX_HITS = 6, RISE = 6;
-		private static final double PULL = 5, BITE = 1.8, APART = 1.08;
+		private static final int EVERY = 10, MAX_HITS = 4, RISE = 6;
+		private static final double PULL = 5, BITE = 1.8, HOLD = 1.0, APART = 1.0;
 		private final Vec3 ground, forward, side;
 		private final Ghost left, right;
 		private final int life = ForemanConfig.WHEEL_SECONDS.get() * 20;
@@ -491,8 +560,8 @@ public final class Skills {
 			double open = Math.min(1, Math.min(age, life + RISE - age) / (double) RISE);
 			Vec3 centre = ground.add(0, 1.05 * open, 0);
 			float scale = (float) Math.max(0.05, open);
-			place(left, centre.add(side.scale(-APART)), wheel(age * 0.45f), size(scale, scale, scale), 2);
-			place(right, centre.add(side.scale(APART)), wheel(-age * 0.45f), size(scale, scale, scale), 2);
+			place(left, centre.add(side.scale(-APART)), wheel(age * RAD_PER_TICK), size(scale, scale, scale), 2);
+			place(right, centre.add(side.scale(APART)), wheel(-age * RAD_PER_TICK), size(scale, scale, scale), 2);
 			Fx.burst(level, Registrations.CHIP.get(), centre, 4, 0.2, 0.2);
 			if (age % 2 == 0) // 빨려 드는 먼지
 				for (int i = 0; i < 4; i++) {
@@ -507,7 +576,9 @@ public final class Skills {
 				Vec3 middle = target.getBoundingBox().getCenter();
 				if (distance > PULL || wall(eye, middle).distanceToSqr(middle) > 0.01)
 					return;
-				if (distance > 0.3) // 가운데로 끌어당깁니다(달리면 빠져나갈 수 있는 세기)
+				if (distance <= HOLD && hits(target) < MAX_HITS) // 물렸습니다: Create처럼 가운데에 붙듭니다
+					drag(target, to.scale(0.5).add(0, Math.min(0, target.getDeltaMovement().y), 0));
+				else if (distance > 0.3) // 가운데로 끌어당깁니다(달리면 빠져나갈 수 있는 세기)
 					push(target, to.normalize().scale(Math.min(0.11, distance * 0.08)));
 				if (distance <= BITE && age % EVERY == 0 && count(target, MAX_HITS)) {
 					boolean flattened = isSquashed(target);
@@ -522,37 +593,54 @@ public final class Skills {
 		}
 	}
 
-	/** 발밑에 사출기를 놓고 앞으로 높이 튀어 나갑니다. 남은 사출기를 밟은 적은 공중으로 날아갑니다(낙하 피해). */
+	/**
+	 * Create의 투척기 그대로: 올라선 것은 누구든 투척기가 보는 쪽으로 같은 포물선을 그리며 던져지고, 뚜껑이 젖혀졌다가
+	 * 다시 장전됩니다. 웅크리면 발동하지 않습니다. 적은 던져질 때 피해를 입습니다.
+	 */
 	private static final class Ejector extends Run {
-		private static final int ARM = 10, SAFE = 100;
-		private final Vec3 pad;
-		private final Ghost plate;
+		private static final int ARM = 10, SAFE = 100, RELOAD = 20;
+		private static final double S = 1.2;
+		private final Vec3 pad, forward;
+		private final Ghost base, lid;
 		private final Quaternionf facing;
 		private final int life = ForemanConfig.EJECTOR_SECONDS.get() * 20;
-		private final Set<UUID> thrown = new HashSet<>();
 		private boolean flying = true;
-		private int pop;
+		private int flew, fired = -RELOAD;
 
 		Ejector(Player owner, ServerLevel level) {
 			super(owner, level);
 			this.pad = owner.position();
-			this.facing = aim(flat(owner));
-			plate = add(PAD, pad, flipped(facing), 1f);
-			part(plate, pad, facing, size(1.2, 1, 1.2), 8, 0, 8, 1);
-			Vec3 forward = flat(owner);
-			owner.setDeltaMovement(forward.x * 1.25, 1.0, forward.z * 1.25);
-			owner.hurtMarked = true;
+			this.forward = flat(owner);
+			this.facing = aim(forward);
+			base = add("block:create:weighted_ejector[facing=south]", pad.add(0, S / 2, 0), facing, (float) S);
+			lid = add(LID, pad, flipped(facing), (float) S);
+			lid(0, 1);
+			launch(owner);
 			Fx.burst(level, Registrations.DUST.get(), pad.add(0, 0.3, 0), 14, 0.5, 0.08);
 			sound(pad, SoundEvents.PISTON_EXTEND, 1.5f, 1.3f);
 		}
 
+		/** Create의 applyLidAngle: 앞쪽 경첩(모델 픽셀 y 11.25, z 0.75)을 축으로 뒤쪽이 들립니다. */
+		private void lid(double degrees, int ticks) {
+			Quaternionf model = flipped(facing);
+			Vector3f hinge = new Vector3f(0, 11.25f / 16, 0.75f / 16 - 0.5f).mul((float) S).rotate(model);
+			part(lid, pad.add(hinge.x, hinge.y, hinge.z), model.rotateX((float) Math.toRadians(-degrees)),
+				size(S, S, S), 8, 11.25f, 0.75f, ticks);
+		}
+
+		private void launch(LivingEntity target) {
+			target.setDeltaMovement(forward.x * 1.25, 1.0, forward.z * 1.25);
+			target.setOnGround(false);
+			target.hurtMarked = true;
+		}
+
 		@Override
 		boolean step() {
-			if (++age > Math.max(life, flying ? SAFE : 0) || !owner.isAlive())
+			if (++age > Math.max(life, flying ? flew + SAFE : 0) || !owner.isAlive())
 				return false;
 			if (flying) {
 				owner.fallDistance = 0;
-				if (age > ARM && owner.onGround() || age >= SAFE)
+				if (age - flew > ARM && owner.onGround() || age - flew >= SAFE)
 					flying = false;
 			}
 			if (age > life) {
@@ -560,22 +648,32 @@ public final class Skills {
 				ghosts.clear();
 				return true;
 			}
-			if (pop > 0 && --pop == 0)
-				part(plate, pad, facing, size(1.2, 1, 1.2), 8, 0, 8, 3);
+			if (age - fired == 4)
+				lid(0, 10);
 			if (age % 20 == 0)
 				Fx.burst(level, Registrations.STAR.get(), pad.add(0, 0.9, 0), 1, 0.2, 0);
-			if (age <= ARM)
+			if (age <= ARM || age - fired < RELOAD)
 				return true;
-			strike(new AABB(pad.add(-0.8, -0.2, -0.8), pad.add(0.8, 1.0, 0.8)), target -> {
-				if (!thrown.add(target.getUUID()))
-					return;
-				hurt(target, ForemanConfig.DAMAGE.get(Skill.EJECTOR).get());
-				drag(target, new Vec3(0, 1.35, 0));
-				pop = 6;
-				part(plate, pad, facing, size(1.2, 1.9, 1.2), 8, 0, 8, 1);
-				Fx.burst(level, Registrations.DUST.get(), pad.add(0, 0.4, 0), 16, 0.5, 0.1);
-				sound(pad, SoundEvents.PISTON_EXTEND, 1.6f, 1.6f);
-			});
+			List<LivingEntity> riders = level.getEntitiesOfClass(LivingEntity.class,
+				new AABB(pad.add(-0.6, -0.2, -0.6), pad.add(0.6, 1.0, 0.6)),
+				e -> e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand) && !e.isShiftKeyDown());
+			if (riders.isEmpty())
+				return true;
+			fired = age;
+			for (LivingEntity rider : riders) {
+				if (enemy(rider) && count(rider, 1))
+					hurt(rider, ForemanConfig.DAMAGE.get(Skill.EJECTOR).get());
+				if (!(rider instanceof Player))
+					rider.setPos(pad.x, rider.getY() + 0.1, pad.z);
+				launch(rider);
+				if (rider == owner) {
+					flying = true;
+					flew = age;
+				}
+			}
+			lid(70, 2);
+			Fx.burst(level, Registrations.DUST.get(), pad.add(0, 0.4, 0), 16, 0.5, 0.1);
+			sound(pad, SoundEvents.PISTON_EXTEND, 1.6f, 1.6f);
 			return true;
 		}
 	}

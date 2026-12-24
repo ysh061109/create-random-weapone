@@ -77,6 +77,7 @@ if __name__ == '__main__':
         save_json(os.path.join(ROOT, 'particles', n + '.json'), {'textures': tex})
     for name, parent in (('grip_base', 'create:item/extendo_grip/item'), ('grip_bar', 'create:item/extendo_grip/thin_long'),
                          ('grip_hand', 'create:block/deployer/hand_pointing'), ('belt_start', 'create:block/belt/start'),
-                         ('belt_middle', 'create:block/belt/middle'), ('belt_end', 'create:block/belt/end')):
+                         ('belt_middle', 'create:block/belt/middle'), ('belt_end', 'create:block/belt/end'),
+                         ('press_head', 'create:block/mechanical_press/head'), ('ejector_lid', 'create:block/weighted_ejector/top')):
         save_json(os.path.join(ROOT, 'models', 'item', name + '.json'), {'parent': parent})
     print('ok')

@@ -19,7 +19,8 @@ public final class Registrations {
 
 	/** 가상 장치를 그리기 위한 아이템입니다. 얻거나 쓰는 아이템이 아닙니다. */
 	public static final RegistryObject<Item> GRIP_BASE = part("grip_base"), GRIP_BAR = part("grip_bar"), GRIP_HAND = part("grip_hand"),
-		BELT_START = part("belt_start"), BELT_MIDDLE = part("belt_middle"), BELT_END = part("belt_end");
+		BELT_START = part("belt_start"), BELT_MIDDLE = part("belt_middle"), BELT_END = part("belt_end"),
+		PRESS_HEAD = part("press_head"), EJECTOR_LID = part("ejector_lid");
 
 	public static final RegistryObject<MobEffect> SQUASHED = EFFECTS.register("squashed", SquashedEffect::new);
 

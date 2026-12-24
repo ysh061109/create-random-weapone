@@ -11,7 +11,7 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/** 처음 들어올 때(그리고 다시 태어날 때) 렌치, 집게, 프레스, 벨트, 분쇄 바퀴, 사출기를 줍니다. */
+/** 처음 들어올 때(그리고 다시 태어날 때) 렌치, 연장 팔, 압착기, 벨트, 분쇄 휠, 투척기를 줍니다. */
 public final class Kit {
 	private static final String FLAG = "foreman_kit";
 

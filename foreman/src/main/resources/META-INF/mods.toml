@@ -8,7 +8,7 @@ version="${version}"
 displayName="공장장"
 authors="ysh061109"
 description='''
-렌치를 지니고 Create의 늘어나는 집게·프레스·벨트·분쇄 바퀴·사출기를 우클릭하면 바로 발동하는 제어형 직업.
+렌치를 지니고 Create의 연장 팔·압착기·벨트·분쇄 휠·투척기를 우클릭하면 바로 발동하는 제어형 직업.
 '''
 
 [[dependencies.foreman]]
