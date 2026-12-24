@@ -18,11 +18,11 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** 서버 → 클라이언트: 대기시간(HUD 표시용). */
 public final class Network {
-	private static final String VERSION = "1";
+	private static final String VERSION = "2";
 	private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
 		new ResourceLocation(PlumberMod.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
-	public record Cooldown(int skill, int ticks) {}
+	public record Cooldown(int skill, int ticks, int spray) {}
 
 	private Network() {}
 
@@ -30,14 +30,15 @@ public final class Network {
 		CHANNEL.registerMessage(0, Cooldown.class, (Cooldown p, FriendlyByteBuf b) -> {
 			b.writeVarInt(p.skill);
 			b.writeVarInt(p.ticks);
-		}, b -> new Cooldown(b.readVarInt(), b.readVarInt()), (p, context) -> {
-			context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Hud.cooldown(p.skill, p.ticks)));
+			b.writeVarInt(p.spray);
+		}, b -> new Cooldown(b.readVarInt(), b.readVarInt(), b.readVarInt()), (p, context) -> {
+			context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Hud.cooldown(p.skill, p.ticks, p.spray)));
 			context.get().setPacketHandled(true);
 		}, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 	}
 
-	public static void cooldown(ServerPlayer player, Skill skill, int ticks) {
+	public static void cooldown(ServerPlayer player, Skill skill, int ticks, int spray) {
 		if (player.connection != null)
-			CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Cooldown(skill.ordinal(), ticks));
+			CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Cooldown(skill.ordinal(), ticks, spray));
 	}
 }

@@ -14,5 +14,19 @@
   "item.plumber.water_blob": "물줄기",
   "item.plumber.lava_blob": "용암 덩이",
   "item.plumber.blaze_head": "블레이즈 머리",
-  "item.plumber.blaze_rods": "블레이즈 막대"
+  "item.plumber.blaze_rods": "블레이즈 막대",
+  "effect.plumber.soaked": "젖음",
+  "plumber.soaked": "흠뻑 젖었습니다! 불을 조심하세요",
+  "plumber.config.title": "배관공",
+  "plumber.config.category.damage": "피해",
+  "plumber.config.category.cooldown": "대기시간",
+  "plumber.config.category.range": "거리와 시간",
+  "plumber.config.steam_bonus": "증기 폭발 추가 피해",
+  "plumber.config.burn_seconds": "화상 시간",
+  "plumber.config.hose_range": "물대포 거리",
+  "plumber.config.hose_ticks": "물대포 분사 시간(20틱 = 1초)",
+  "plumber.config.lava_range": "용암 분사 거리",
+  "plumber.config.lava_ticks": "용암 분사 시간(20틱 = 1초)",
+  "plumber.config.turret_seconds": "포탑 유지 시간",
+  "plumber.config.server_note": "멀티플레이에서는 서버의 설정 파일이 적용됩니다."
 }

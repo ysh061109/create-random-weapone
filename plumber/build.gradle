@@ -60,10 +60,16 @@ repositories {
         url = 'https://maven.ithundxr.dev/mirror'
         content { includeGroup 'com.tterrag.registrate' }
     }
+    maven {
+        url = 'https://maven.isxander.dev/releases'
+        content { includeGroupByRegex 'dev\\.isxander.*|org\\.quiltmc.*' }
+    }
     mavenCentral()
 }
 
 dependencies {
+    // optional at runtime: the settings screen
+    modImplementation("dev.isxander:yet-another-config-lib:${yacl_version}") { transitive = false }
     modImplementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
     modImplementation "net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}"
     modCompileOnly "dev.engine-room.flywheel:flywheel-forge-api-${minecraft_version}:${flywheel_version}"

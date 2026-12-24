@@ -14,10 +14,32 @@ public final class Hud {
 
 	private Hud() {}
 
-	public static void cooldown(int skill, int ticks) {
+	private static final int[] TOTAL = new int[Skill.values().length], SPRAY = new int[Skill.values().length];
+
+	public static void cooldown(int skill, int ticks, int spray) {
 		var level = Minecraft.getInstance().level;
 		if (level != null && skill >= 0 && skill < END.length)
+		{
 			END[skill] = level.getGameTime() + ticks;
+			TOTAL[skill] = ticks;
+			SPRAY[skill] = spray;
+		}
+	}
+
+	/** 탱크에 남은 양: 뿜는 동안 줄고, 대기시간 동안 다시 찹니다. */
+	private static double amount(int skill, long left) {
+		if (left <= 0)
+			return 1;
+		long gone = TOTAL[skill] - left;
+		if (gone < SPRAY[skill])
+			return 1 - gone / (double) SPRAY[skill];
+		return (gone - SPRAY[skill]) / (double) Math.max(1, TOTAL[skill] - SPRAY[skill]);
+	}
+
+	private static void gauge(GuiGraphics g, int x, int y, double amount, int colour) {
+		int filled = (int) Math.round(18 * Math.max(0, Math.min(1, amount)));
+		g.fill(x, y, x + 5, y + 18, 0x90101014);
+		g.fill(x + 1, y + 18 - filled, x + 4, y + 18, colour);
 	}
 
 	static void render(GuiGraphics g, int width, int height) {
@@ -37,6 +59,8 @@ public final class Hud {
 			Component state = left > 0 ? Component.translatable("plumber.hud.wait", (left + 19) / 20)
 				: Component.translatable("plumber.hud.ready");
 			g.drawString(mc.font, state, x + 20, y + 10, left > 0 ? 0xFFFF6B5A : 0xFF7BE07B);
+			if (skill == Skill.HOSE || skill == Skill.LAVA)
+				gauge(g, x + 119, y, amount(skill.ordinal(), left), skill == Skill.HOSE ? 0xFF4A9BEA : 0xFFF07A1E);
 			y -= 20;
 		}
 	}

@@ -7,7 +7,7 @@ import net.minecraft.client.particle.TextureSheetParticle;
 
 /** 물방울, 불길, 증기. 모두 직접 그린 텍스처를 씁니다. */
 public class FxParticle extends TextureSheetParticle {
-	public enum Kind { WATER, FLAME, STEAM }
+	public enum Kind { WATER, FLAME, STEAM, DRIP }
 
 	private final Kind kind;
 	private final float startSize, endSize, spin;
@@ -34,6 +34,14 @@ public class FxParticle extends TextureSheetParticle {
 				endSize = 0.06f;
 				friction = 0.9f;
 				gravity = -0.08f;
+			}
+			case DRIP -> {
+				lifetime = 7 + random.nextInt(6);
+				startSize = 0.045f + random.nextFloat() * 0.02f;
+				endSize = 0.035f;
+				gravity = 0.55f;
+				friction = 0.92f;
+				hasPhysics = true;
 			}
 			default -> { // STEAM
 				lifetime = 22 + random.nextInt(14);

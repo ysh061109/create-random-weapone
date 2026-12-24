@@ -168,7 +168,29 @@ public class Screenshots {
 		use(Skill.LEAP);
 		shot(4, "leap1");
 		shot(5, "leap2");
+		// 젖음과 증기 폭발
+		server(60, player -> player.setXRot(6));
+		server(2, player -> {
+			for (int i = 0; i < 2; i++) {
+				var cow = net.minecraft.world.entity.EntityType.COW.create(player.serverLevel());
+				cow.setPos(player.getX() + i * 1.6 - 0.8, player.getY(), player.getZ() + 5);
+				cow.setNoAi(true);
+				player.serverLevel().addFreshEntity(cow);
+				Skills.soak(cow);
+			}
+		});
+		shot(12, "soaked");
+		use(Skill.LAVA);
+		shot(5, "steam1");
+		shot(6, "steam2");
+		clearCows();
+		server(60, player -> player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+			com.ysh061109.plumber.Registrations.SOAKED.get(), 120, 0, false, false, true)));
+		shot(20, "fp_soaked");
 		playerCamera();
+		step(20, () -> Minecraft.getInstance().setScreen(com.ysh061109.plumber.client.YaclScreen.create(null)));
+		shot(20, "config");
+		step(5, () -> Minecraft.getInstance().setScreen(null));
 		step(60, () -> {
 			Minecraft mc = Minecraft.getInstance();
 			Screenshot.grab(mc.gameDirectory, "done.png", mc.getMainRenderTarget(), c -> {});

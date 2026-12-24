@@ -18,5 +18,7 @@ public class PlumberMod {
 		MinecraftForge.EVENT_BUS.register(Tools.class);
 		MinecraftForge.EVENT_BUS.register(Skills.class);
 		com.ysh061109.plumber.net.Network.register();
+		net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+			() -> () -> com.ysh061109.plumber.client.ConfigScreen.register());
 	}
 }

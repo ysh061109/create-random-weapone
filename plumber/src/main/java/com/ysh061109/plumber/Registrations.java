@@ -3,6 +3,7 @@ package com.ysh061109.plumber;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -20,6 +21,10 @@ public final class Registrations {
 	public static final RegistryObject<Item> BLAZE_HEAD = ITEMS.register("blaze_head", () -> new Item(new Item.Properties()));
 	public static final RegistryObject<Item> BLAZE_RODS = ITEMS.register("blaze_rods", () -> new Item(new Item.Properties()));
 
+	private static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, PlumberMod.ID);
+	public static final RegistryObject<MobEffect> SOAKED = EFFECTS.register("soaked", SoakedEffect::new);
+
+	public static final RegistryObject<SimpleParticleType> DRIP = PARTICLES.register("drip", () -> new SimpleParticleType(true));
 	public static final RegistryObject<SimpleParticleType> WATER = PARTICLES.register("water", () -> new SimpleParticleType(true));
 	public static final RegistryObject<SimpleParticleType> FLAME = PARTICLES.register("flame", () -> new SimpleParticleType(true));
 	public static final RegistryObject<SimpleParticleType> STEAM = PARTICLES.register("steam", () -> new SimpleParticleType(true));
@@ -29,5 +34,6 @@ public final class Registrations {
 	public static void register(IEventBus bus) {
 		ITEMS.register(bus);
 		PARTICLES.register(bus);
+		EFFECTS.register(bus);
 	}
 }

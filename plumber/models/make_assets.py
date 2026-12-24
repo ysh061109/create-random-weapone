@@ -47,6 +47,22 @@ def cube(name, texture, translucent):
     json.dump(model, open(os.path.join(ROOT, 'models', 'item', name + '.json'), 'w'))
 
 
+def soaked_icon():
+    """젖음 효과 아이콘: 큰 물방울과 작은 물방울."""
+    img = Image.new('RGBA', (18, 18), (0, 0, 0, 0))
+    for cx, cy, r in ((7.5, 10.5, 5.0), (13.5, 5.0, 2.6)):
+        for y in range(18):
+            for x in range(18):
+                dx, dy = x - cx, y - cy
+                top = dy < 0 and abs(dx) <= r * (1 + dy / (r * 1.9)) and dy >= -r * 1.9
+                if math.hypot(dx, dy) <= r or top:
+                    shade = 1.0 if dx + dy < -1 else 0.75
+                    light = (210, 240, 255) if math.hypot(dx + r * 0.4, dy + r * 0.1) < r * 0.3 else None
+                    col = light or (int(60 * shade + 20), int(150 * shade + 10), int(240 * shade))
+                    img.putpixel((x, y), col + (255,))
+    img.save(os.path.join(ROOT, 'textures', 'mob_effect', 'soaked.png'))
+
+
 if __name__ == '__main__':
     for d in (PART, os.path.join(ROOT, 'textures', 'item'), os.path.join(ROOT, 'models', 'item'), os.path.join(ROOT, 'particles')):
         os.makedirs(d, exist_ok=True)
@@ -56,6 +72,9 @@ if __name__ == '__main__':
         blob(f'steam_{i}', (245, 248, 250), (170, 180, 190), 0.3, 45 + i)
     for n in ('water', 'flame', 'steam'):
         json.dump({'textures': [f'plumber:{n}_{i}' for i in range(3)]}, open(os.path.join(ROOT, 'particles', n + '.json'), 'w'))
+    os.makedirs(os.path.join(ROOT, 'textures', 'mob_effect'), exist_ok=True)
+    soaked_icon()
+    json.dump({'textures': [f'plumber:water_{i}' for i in range(3)]}, open(os.path.join(ROOT, 'particles', 'drip.json'), 'w'))
     liquid('water', [(36, 92, 190), (64, 140, 230), (170, 220, 255)], 185, 1)
     liquid('lava', [(150, 30, 5), (235, 100, 10), (255, 225, 90)], 255, 2)
     cube('water_blob', 'plumber:item/water', True)

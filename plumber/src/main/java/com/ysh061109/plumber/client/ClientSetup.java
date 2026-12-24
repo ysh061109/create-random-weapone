@@ -21,6 +21,7 @@ public final class ClientSetup {
 		event.registerSpriteSet(Registrations.WATER.get(), set -> new Provider(set, FxParticle.Kind.WATER));
 		event.registerSpriteSet(Registrations.FLAME.get(), set -> new Provider(set, FxParticle.Kind.FLAME));
 		event.registerSpriteSet(Registrations.STEAM.get(), set -> new Provider(set, FxParticle.Kind.STEAM));
+		event.registerSpriteSet(Registrations.DRIP.get(), set -> new Provider(set, FxParticle.Kind.DRIP));
 	}
 
 	@SubscribeEvent

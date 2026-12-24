@@ -11,7 +11,7 @@ public final class PlumberConfig {
 
 	public static final Map<Skill, ForgeConfigSpec.IntValue> COOLDOWN = new EnumMap<>(Skill.class);
 	public static final Map<Skill, ForgeConfigSpec.IntValue> DAMAGE = new EnumMap<>(Skill.class);
-	public static final ForgeConfigSpec.IntValue STEAM_BONUS, BURN_SECONDS, HOSE_RANGE, LAVA_RANGE, TURRET_SECONDS;
+	public static final ForgeConfigSpec.IntValue STEAM_BONUS, BURN_SECONDS, HOSE_RANGE, LAVA_RANGE, TURRET_SECONDS, HOSE_TICKS, LAVA_TICKS;
 
 	static {
 		ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -31,6 +31,8 @@ public final class PlumberConfig {
 		HOSE_RANGE = b.defineInRange("hoseRange", 14, 4, 24);
 		LAVA_RANGE = b.defineInRange("lavaRange", 8, 3, 16);
 		TURRET_SECONDS = b.defineInRange("turretSeconds", 8, 2, 20);
+		HOSE_TICKS = b.comment("분사 시간(틱, 20 = 1초) / spray time in ticks").defineInRange("hoseTicks", 30, 10, 100);
+		LAVA_TICKS = b.defineInRange("lavaTicks", 40, 10, 100);
 		b.pop();
 		SPEC = b.build();
 	}

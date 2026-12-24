@@ -52,8 +52,6 @@ public final class Skills {
 
 	private static final List<Run> ACTIVE = new ArrayList<>();
 	private static final Map<UUID, Map<Skill, Long>> READY = new HashMap<>();
-	/** 젖은 대상 → 마르는 시각. */
-	private static final Map<UUID, Long> WET = new HashMap<>();
 	private static final Map<UUID, Burn> BURNS = new HashMap<>();
 
 	private record Burn(LivingEntity target, Player owner, long until) {}
@@ -79,7 +77,11 @@ public final class Skills {
 		int ticks = PlumberConfig.COOLDOWN.get(skill).get() * 20;
 		ready.put(skill, now + ticks);
 		if (player instanceof ServerPlayer server)
-			Network.cooldown(server, skill, ticks);
+			Network.cooldown(server, skill, ticks, switch (skill) {
+				case HOSE -> PlumberConfig.HOSE_TICKS.get();
+				case LAVA -> PlumberConfig.LAVA_TICKS.get();
+				default -> 0;
+			});
 		ACTIVE.add(switch (skill) {
 			case HOSE -> new Hose(player, level);
 			case LEAP -> new Leap(player, level);
@@ -119,24 +121,29 @@ public final class Skills {
 	public static void stopAll() {
 		ACTIVE.forEach(r -> r.ghosts.forEach(Ghost::remove));
 		ACTIVE.clear();
-		WET.clear();
 		BURNS.clear();
 	}
 
 	public static boolean isWet(LivingEntity e) {
-		return WET.getOrDefault(e.getUUID(), 0L) > e.level().getGameTime();
+		return e.hasEffect(Registrations.SOAKED.get());
 	}
 
 	public static boolean isBurning(LivingEntity e) {
 		return BURNS.containsKey(e.getUUID());
 	}
 
-	/** 물에 젖으면 불이 꺼지고 6초 동안 느려집니다. */
+	/** 물에 젖으면 불이 꺼지고 6초 동안 '젖음' 효과(느려지고 물방울이 떨어짐)가 붙습니다. */
 	public static void soak(LivingEntity e) {
 		e.clearFire();
 		BURNS.remove(e.getUUID());
-		WET.put(e.getUUID(), e.level().getGameTime() + 120);
-		e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 0, false, false, true));
+		boolean fresh = !isWet(e);
+		e.addEffect(new MobEffectInstance(Registrations.SOAKED.get(), 120, 0, false, false, true));
+		if (!fresh || !(e.level() instanceof ServerLevel level))
+			return;
+		Fx.burst(level, Registrations.DRIP.get(), e.position().add(0, e.getBbHeight() * 0.45, 0), 14, 0.3, 0.05);
+		level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 0.6f, 1.5f);
+		if (e instanceof ServerPlayer victim && victim.connection != null)
+			victim.displayClientMessage(Component.translatable("plumber.soaked").withStyle(ChatFormatting.AQUA), true);
 	}
 
 	private static void tickBurns() {
@@ -231,10 +238,16 @@ public final class Skills {
 			if (isWet(target)) {
 				if (!hurt(target, amount + PlumberConfig.STEAM_BONUS.get()))
 					return;
-				WET.remove(target.getUUID());
-				target.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-				Fx.burst(level, Registrations.STEAM.get(), at, 24, 0.5, 0.12);
-				sound(at, SoundEvents.FIRE_EXTINGUISH, 1.4f, 0.9f);
+				target.removeEffect(Registrations.SOAKED.get());
+				Fx.burst(level, Registrations.STEAM.get(), at, 30, 0.45, 0.14);
+				Fx.burst(level, Registrations.DRIP.get(), at, 24, 0.4, 0.3);
+				for (int i = 0; i < 24; i++) { // 둥글게 퍼지는 증기 고리
+					double a = i * Math.PI / 12;
+					spray(Registrations.STEAM.get(), at, new Vec3(Math.cos(a) * 0.35, 0.02, Math.sin(a) * 0.35));
+				}
+				sound(at, SoundEvents.GENERIC_EXPLODE, 0.8f, 1.7f);
+				sound(at, SoundEvents.LAVA_EXTINGUISH, 1.6f, 0.8f);
+				sound(at, SoundEvents.FIRE_EXTINGUISH, 1.4f, 0.7f);
 				owner.displayClientMessage(Component.translatable("plumber.steam").withStyle(ChatFormatting.AQUA), true);
 				return;
 			}
@@ -306,10 +319,45 @@ public final class Skills {
 		return p.distanceTo(a.add(ab.scale(t)));
 	}
 
+	/** 등에 멘 유체 탱크와 노즐까지 잇는 관. 탱크 속 유체는 뿜은 시간만큼 줄어듭니다. */
+	private static final class Backpack {
+		private static final float SCALE = 0.55f;
+		private static final double WIDE = SCALE * 0.76, TALL = SCALE * 0.76;
+		private final Run run;
+		private final Ghost tank, fluid, feed;
+
+		Backpack(Run run, String liquid) {
+			this.run = run;
+			Quaternionf q = aim(flat(run.owner));
+			tank = run.add(TANK, back(), q, SCALE);
+			fluid = run.add(liquid, inside(1), q, size(WIDE, TALL, WIDE));
+			feed = run.add(PIPE, back(), aim(run.owner.getLookAngle()), size(0.01, 0.01, 0.01));
+		}
+
+		private Vec3 back() {
+			return run.owner.position().add(flat(run.owner).scale(-0.45)).add(0, 1.0, 0);
+		}
+
+		/** 남은 양만큼의 유체 덩이 가운데(바닥에 붙어 있음). */
+		private Vec3 inside(double level) {
+			return back().add(0, -TALL / 2 + TALL * level / 2, 0);
+		}
+
+		void update(Vec3 look, Vec3 tip, double level) {
+			Quaternionf q = aim(flat(run.owner));
+			run.place(tank, back(), q, SCALE);
+			run.place(fluid, inside(level), q, size(WIDE, Math.max(0.01, TALL * level), WIDE), 2);
+			Vec3 line = tip.subtract(look.scale(1.1)).subtract(back());
+			run.place(feed, back().add(line.scale(0.5)), aim(line), size(0.35, 0.35, line.length()), 2);
+		}
+	}
+
 	/** 기계식 펌프 노즐에서 1.5초 동안 물줄기를 뿜습니다. 조준을 따라 움직이고, 밀어내고 적시며 불을 끕니다. */
 	private static final class Hose extends Run {
-		private static final int TICKS = 30, PARTS = 8, EVERY = 6, MAX_HITS = 4;
-		private final Ghost pump, pipe, tank, feed;
+		private static final int PARTS = 8, EVERY = 6, MAX_HITS = 4;
+		private final int ticks = PlumberConfig.HOSE_TICKS.get();
+		private final Backpack pack;
+		private final Ghost pump, pipe;
 		private final Ghost[] stream = new Ghost[PARTS];
 
 		Hose(Player owner, ServerLevel level) {
@@ -317,20 +365,15 @@ public final class Skills {
 			Vec3 look = owner.getLookAngle(), tip = nozzle(look);
 			pump = add(PUMP, tip.subtract(look.scale(0.3)), pumpAim(look), 0.55f);
 			pipe = add(PIPE, tip.subtract(look.scale(0.85)), aim(look), 0.55f);
-			tank = add(TANK, back(), aim(flat(owner)), 0.55f);
-			feed = add(PIPE, back(), aim(look), 0.3f);
+			pack = new Backpack(this, WATER);
 			for (int i = 0; i < PARTS; i++)
 				stream[i] = add(WATER, tip, aim(look), size(0.01, 0.01, 0.01));
 			sound(tip, SoundEvents.BUCKET_EMPTY, 1.2f, 0.8f);
 		}
 
-		private Vec3 back() {
-			return owner.position().add(flat(owner).scale(-0.45)).add(0, 1.0, 0);
-		}
-
 		@Override
 		boolean step() {
-			if (!owner.isAlive() || ++age > TICKS)
+			if (!owner.isAlive() || ++age > ticks)
 				return false;
 			Vec3 look = owner.getLookAngle(), tip = nozzle(look);
 			Vec3 end = wall(tip, tip.add(look.scale(PlumberConfig.HOSE_RANGE.get())));
@@ -338,9 +381,7 @@ public final class Skills {
 			Quaternionf q = aim(look);
 			place(pump, tip.subtract(look.scale(0.3)), pumpAim(look), 0.55f);
 			place(pipe, tip.subtract(look.scale(0.85)), q, 0.55f);
-			place(tank, back(), aim(flat(owner)), 0.55f);
-			Vec3 rear = tip.subtract(look.scale(1.1)), line = rear.subtract(back()); // 등의 탱크에서 노즐까지 잇는 관
-			place(feed, back().add(line.scale(0.5)), aim(line), size(0.35, 0.35, line.length()), 2);
+			pack.update(look, tip, 1 - age / (double) ticks);
 			double part = length / PARTS;
 			for (int i = 0; i < PARTS; i++) { // 토막이 살짝 겹쳐 한 줄기로 보입니다
 				double thick = 0.24 + 0.025 * i + 0.04 * Math.sin(age * 1.7 - i);
@@ -421,7 +462,9 @@ public final class Skills {
 
 	/** 파이프 끝에서 2초 동안 용암을 부채꼴로 뿜습니다. */
 	private static final class LavaJet extends Run {
-		private static final int TICKS = 40, DROPS = 16, EVERY = 8, MAX_HITS = 3;
+		private static final int DROPS = 16, EVERY = 8, MAX_HITS = 3;
+		private final int ticks = PlumberConfig.LAVA_TICKS.get();
+		private final Backpack pack;
 		private static final double CONE = 0.87;
 		private final Ghost near, far;
 		private final Ghost[] drops = new Ghost[DROPS];
@@ -431,6 +474,7 @@ public final class Skills {
 			Vec3 look = owner.getLookAngle(), tip = nozzle(look);
 			near = add(PIPE, tip.subtract(look.scale(0.28)), aim(look), 0.55f);
 			far = add(PIPE, tip.subtract(look.scale(0.83)), aim(look), 0.55f);
+			pack = new Backpack(this, LAVA);
 			for (int i = 0; i < DROPS; i++)
 				drops[i] = add(LAVA, tip, aim(look), size(0.01, 0.01, 0.01));
 			sound(tip, SoundEvents.BUCKET_EMPTY_LAVA, 1.3f, 0.8f);
@@ -438,7 +482,7 @@ public final class Skills {
 
 		@Override
 		boolean step() {
-			if (!owner.isAlive() || ++age > TICKS)
+			if (!owner.isAlive() || ++age > ticks)
 				return false;
 			Vec3 look = owner.getLookAngle(), tip = nozzle(look), from = owner.getEyePosition();
 			int range = PlumberConfig.LAVA_RANGE.get();
@@ -446,6 +490,7 @@ public final class Skills {
 			Quaternionf q = aim(look);
 			place(near, tip.subtract(look.scale(0.28)), q, 0.55f);
 			place(far, tip.subtract(look.scale(0.83)), q, 0.55f);
+			pack.update(look, tip, 1 - age / (double) ticks);
 			Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize(), up = right.cross(look);
 			for (int i = 0; i < DROPS; i++) {
 				double before = ((age - 1) * 0.9 + i * range / (double) DROPS) % range;
