@@ -226,7 +226,7 @@ public final class Skills {
 		/** 아이템 모델의 pixel(16분의 1 칸) 지점이 at에 오도록 놓을 자리와 회전. */
 		void part(Ghost ghost, Vec3 at, Quaternionf facing, Vector3f scale, float px, float py, float pz, int ticks) {
 			Quaternionf q = flipped(facing);
-			Vector3f off = new Vector3f(px / 16 - 0.5f, py / 16 - 0.5f, pz / 16 - 0.5f).mul(scale).rotate(q);
+			Vector3f off = new Vector3f(px / 16 - 0.5f, py / 16 - 0.5f, pz / 16 - 0.5f).mul(scale).rotate(facing);
 			place(ghost, at.subtract(off.x, off.y, off.z), q, scale, ticks);
 		}
 
@@ -252,8 +252,8 @@ public final class Skills {
 
 	/** 늘어나는 집게: X자 살이 펼쳐지며 뻗습니다. 적을 잡으면 끌어오고, 벽을 잡으면 내가 끌려갑니다. */
 	private static final class Grip extends Run {
-		private static final int LINKS = 16, OUT = 5, BACK = 8;
-		private static final float S = 1.2f;
+		private static final int LINKS = 26, OUT = 5, BACK = 8;
+		private static final float S = 0.75f;
 		private static final double LINK = S * 11 / 16.0;
 		private final Ghost base, hand;
 		private final Ghost[] bars = new Ghost[LINKS * 2];
@@ -275,16 +275,16 @@ public final class Skills {
 			this.reach = Math.max(1, anchor.distanceTo(start()) - (caught != null ? 0.3 : 0.2));
 			this.grapple = caught == null && wall.distanceTo(eye) < range - 0.05;
 			Vec3 from = start();
-			base = add(GRIP, from, flipped(aim(direction)), 1f);
+			base = add(GRIP, from, flipped(aim(direction)), 0.7f);
 			for (int i = 0; i < bars.length; i++)
 				bars[i] = add(BAR, from, flipped(aim(direction)), size(0.01, 0.01, 0.01));
-			hand = add(HAND, from, flipped(aim(direction)), 0.9f);
+			hand = add(HAND, from, flipped(aim(direction)), 0.7f);
 			sound(from, SoundEvents.PISTON_EXTEND, 1.1f, 1.8f);
 		}
 
 		private Vec3 start() {
 			Vec3 right = direction.cross(new Vec3(0, 1, 0)).normalize();
-			return owner.getEyePosition().add(direction.scale(1.0)).add(right.scale(0.4)).add(0, -0.45, 0);
+			return owner.getEyePosition().add(direction.scale(1.1)).add(right.scale(0.55)).add(0, -0.65, 0);
 		}
 
 		@Override
@@ -298,7 +298,7 @@ public final class Skills {
 			double length = Math.max(0.5, Math.min(LINKS * LINK, line.length()) * (age <= OUT ? age / (double) OUT : 1));
 			Vec3 d = line.normalize();
 			Quaternionf q = aim(d);
-			part(base, from, q, size(1, 1, 1), 8, 8, 8, 1);
+			part(base, from, q, size(0.7, 0.7, 0.7), 8, 8, 8, 1);
 			double open = Math.acos(Math.min(1, length / (LINKS * LINK))); // 펼칠수록 살이 눕습니다
 			for (int i = 0; i < LINKS; i++) {
 				Vec3 middle = from.add(d.scale((i + 0.5) * length / LINKS));
@@ -307,7 +307,7 @@ public final class Skills {
 					part(bars[i * 2 + k], middle, tilt, size(S, S, S), 8, 5.5f, 0, 1);
 				}
 			}
-			part(hand, from.add(d.scale(length)), q, size(0.9, 0.9, 0.9), 8, 8, 14, 1);
+			part(hand, from.add(d.scale(length)), q, size(0.7, 0.7, 0.7), 8, 8, 14, 1);
 			if (age == OUT) {
 				if (caught != null && caught.isAlive()) {
 					hurt(caught, ForemanConfig.DAMAGE.get(Skill.GRIP).get());
