@@ -39,7 +39,7 @@ public final class Tools {
 		return !player.isSpectator() && is(player.getMainHandItem(), skill.held) && carries(player, WRENCH);
 	}
 
-	/** 우클릭하면 나갈 스킬, 없으면 null. 웅크리고 누르면 부품을 그냥 설치합니다(컨베이어는 거꾸로 흐름). */
+	/** 우클릭하면 나갈 스킬, 없으면 null. 웅크리고 누르면 부품을 그냥 설치합니다(벨트는 거꾸로 흐름). */
 	public static Skill skillFor(Player player) {
 		for (Skill skill : Skill.values())
 			if (ready(player, skill) && (!player.isShiftKeyDown() || skill == Skill.BELT || skill == Skill.GRIP))

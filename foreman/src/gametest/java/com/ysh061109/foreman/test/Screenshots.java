@@ -27,6 +27,7 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -109,6 +110,14 @@ public class Screenshots {
 		});
 	}
 
+	private static void look(float pitch) {
+		step(1, () -> {
+			var player = Minecraft.getInstance().player;
+			player.setYRot(0);
+			player.setXRot(pitch);
+		});
+	}
+
 	private static void playerCamera() {
 		step(1, () -> Minecraft.getInstance().setCameraEntity(Minecraft.getInstance().player));
 	}
@@ -139,29 +148,44 @@ public class Screenshots {
 		shot(4, "grip2");
 		clearCows();
 		server(30, player -> {});
+		// 압착기·벨트·휠·투척기는 쓰는 사람의 눈으로 찍어야 머리·흐름·회전·뚜껑이 보입니다
+		playerCamera();
 		cows(2, 8);
+		look(8);
 		use(Skill.PRESS);
-		shot(8, "press1");
-		shot(9, "press2");
-		shot(8, "press3");
+		shot(10, "press1");
+		shot(8, "press2");
+		shot(3, "press3");
 		clearCows();
 		server(40, player -> {});
-		cows(2, 5);
+		cows(1, 5);
+		look(28);
 		use(Skill.BELT);
-		shot(10, "belt1");
+		shot(14, "belt1");
 		shot(12, "belt2");
 		clearCows();
 		server(140, player -> {});
-		cows(2, 8);
+		cows(1, 8);
+		look(10);
 		use(Skill.WHEELS);
 		shot(14, "wheels1");
-		shot(3, "wheels2");
+		shot(1, "wheels2");
 		shot(20, "wheels3");
 		clearCows();
 		server(60, player -> {});
+		sideCamera();
+		Vec3[] pad = new Vec3[1];
+		server(2, player -> pad[0] = player.position());
 		use(Skill.EJECTOR);
-		shot(5, "eject1");
-		shot(10, "eject2");
+		server(30, player -> { // 장전된 뒤에 올라선 적
+			var cow = net.minecraft.world.entity.EntityType.COW.create(player.serverLevel());
+			cow.setPos(pad[0]);
+			cow.setInvulnerable(true);
+			player.serverLevel().addFreshEntity(cow);
+		});
+		shot(2, "eject1");
+		shot(6, "eject2");
+		clearCows();
 		playerCamera();
 		step(20, () -> Minecraft.getInstance().setScreen(com.ysh061109.foreman.client.YaclScreen.create(null)));
 		shot(20, "config");
