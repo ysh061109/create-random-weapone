@@ -216,12 +216,14 @@ public class Screenshots {
 		camera(-2.0, 0.1, 7.3, 55, 36);
 		shot(10, "bind_armed");
 		camera(-6, 1.2, 8.7, 90, 12);
-		golem(0, 13);
-		walk(0, 9.2, 24);
+		golem(0, 11.5);
+		walk(0, 9.2, 10);
 		shot(6, "bind1");
-		shot(5, "bind2");
 		use(Skill.BETTY);
-		shot(37, "bind_boom");
+		shot(8, "bind2");
+		shot(31, "bind_boom");
+		shot(4, "bind_boom2");
+		server(20, player -> {});
 		clear();
 		// 여러 개 깔고 한 번에
 		server(30, player -> {});
