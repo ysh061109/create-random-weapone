@@ -21,19 +21,19 @@ public final class Network {
 	private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
 		new ResourceLocation(SapperMod.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
-	public record Stock(int[] count, int[] wait, int placed, int max) {}
+	public record Stock(int[] count, int[] recharge, int placed, int max) {}
 
 	private Network() {}
 
 	public static void register() {
 		CHANNEL.registerMessage(0, Stock.class, (Stock p, FriendlyByteBuf b) -> {
 			b.writeVarIntArray(p.count);
-			b.writeVarIntArray(p.wait);
+			b.writeVarIntArray(p.recharge);
 			b.writeVarInt(p.placed);
 			b.writeVarInt(p.max);
 		}, b -> new Stock(b.readVarIntArray(16), b.readVarIntArray(16), b.readVarInt(), b.readVarInt()), (p, context) -> {
 			context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-				() -> () -> Hud.stock(p.count, p.wait, p.placed, p.max)));
+				() -> () -> Hud.stock(p.count, p.recharge, p.placed, p.max)));
 			context.get().setPacketHandled(true);
 		}, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 	}
