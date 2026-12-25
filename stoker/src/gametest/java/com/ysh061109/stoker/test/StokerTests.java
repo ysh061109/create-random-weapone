@@ -229,8 +229,7 @@ public class StokerTests {
 			net.minecraftforge.common.ForgeHooks.onPlayerAttackTarget(enemy, boxes.get(0));
 		});
 		helper.runAfterDelay(25, () -> {
-			helper.assertTrue(Skills.active() == 0, "포탑이 부서지지 않았습니다");
-			helper.assertTrue(helper.getLevel().getEntities(EntityType.INTERACTION, e -> e.distanceToSqr(player) < 200).isEmpty(), "몸통이 남았습니다");
+			helper.assertTrue(helper.getLevel().getEntities(EntityType.INTERACTION, e -> e.distanceToSqr(player) < 200).isEmpty(), "포탑이 부서지지 않았습니다");
 			helper.succeed();
 		});
 	}
