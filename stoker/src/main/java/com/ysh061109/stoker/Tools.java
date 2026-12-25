@@ -44,10 +44,10 @@ public final class Tools {
 		return is(player.getMainHandItem(), skill.held) && isStoker(player);
 	}
 
-	/** 우클릭하면 나갈 스킬, 없으면 null. 케이크는 웅크려도 같습니다. */
+	/** 우클릭하면 나갈 스킬, 없으면 null. */
 	public static Skill skillFor(Player player) {
 		for (Skill skill : Skill.values())
-			if (ready(player, skill) && (skill == Skill.CAKE || skill.sneak == player.isShiftKeyDown()))
+			if (ready(player, skill) && skill.sneak == player.isShiftKeyDown())
 				return skill;
 		return null;
 	}

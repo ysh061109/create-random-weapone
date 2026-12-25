@@ -215,4 +215,66 @@ public class StokerTests {
 		helper.assertTrue(!Skills.use(player, Skill.VOLLEY), "대기시간이 없습니다");
 		helper.succeed();
 	}
+
+	@GameTest(template = "empty", batch = "stoker10", timeoutTicks = 100)
+	public static void leapLaunchesAndScorchesTheSpot(GameTestHelper helper) {
+		ServerPlayer player = stoker(helper, "leap");
+		IronGolem golem = golem(helper, 4, 2);
+		click(player, Tools.CAKE, true);
+		helper.assertTrue(player.getDeltaMovement().z > 1 && player.getDeltaMovement().y > 0.4, "튀어 나가지 않습니다: " + player.getDeltaMovement());
+		helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "뛰어오른 자리에 불이 터지지 않았습니다");
+		helper.assertTrue(!Pack.seething(player), "도약이 케이크를 먹였습니다");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty", batch = "stoker11", timeoutTicks = 100)
+	public static void armCatchesArrowsAndThrowsThemBack(GameTestHelper helper) {
+		ServerPlayer player = stoker(helper, "catch");
+		IronGolem golem = golem(helper, 3, 10);
+		Pack.update(player);
+		var arrow = new net.minecraft.world.entity.projectile.Arrow(helper.getLevel(), golem);
+		arrow.setPos(player.getX(), player.getY() + 1, player.getZ() + 1);
+		helper.getLevel().addFreshEntity(arrow);
+		var source = helper.getLevel().damageSources().arrow(arrow, golem);
+		helper.assertTrue(!net.minecraftforge.common.ForgeHooks.onPlayerAttack(player, source, 6), "화살을 막지 못했습니다");
+		helper.assertTrue(net.minecraftforge.common.ForgeHooks.onPlayerAttack(player, source, 6), "재충전 없이 또 막았습니다");
+		helper.runAfterDelay(1, () -> {
+			helper.assertTrue(arrow.getOwner() == player && arrow.getDeltaMovement().z > 1, "되던지지 않았습니다: " + arrow.getDeltaMovement());
+			helper.succeed();
+		});
+	}
+
+	@GameTest(template = "empty", batch = "stoker12", timeoutTicks = 100)
+	public static void turretCanBeBroken(GameTestHelper helper) {
+		ServerPlayer player = stoker(helper, "owner");
+		player.setXRot(20);
+		click(player, Tools.ARM, true);
+		ServerPlayer enemy = FakePlayerFactory.get(helper.getLevel(), new com.mojang.authlib.GameProfile(UUID.nameUUIDFromBytes("enemy".getBytes()), "enemy"));
+		enemy.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).setBaseValue(200);
+		helper.runAfterDelay(20, () -> {
+			var boxes = helper.getLevel().getEntities(EntityType.INTERACTION, e -> e.distanceToSqr(player) < 200);
+			helper.assertTrue(boxes.size() == 1, "포탑 몸통: " + boxes.size());
+			net.minecraftforge.common.ForgeHooks.onPlayerAttackTarget(enemy, boxes.get(0));
+		});
+		helper.runAfterDelay(25, () -> {
+			helper.assertTrue(Skills.active() == 0, "포탑이 부서지지 않았습니다");
+			helper.assertTrue(helper.getLevel().getEntities(EntityType.INTERACTION, e -> e.distanceToSqr(player) < 200).isEmpty(), "몸통이 남았습니다");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(template = "empty", batch = "stoker13", timeoutTicks = 140)
+	public static void throwingAScorchedTargetExplodesHarder(GameTestHelper helper) {
+		ServerPlayer player = stoker(helper, "combo");
+		var golem = golem(helper, 3, 8);
+		golem.addEffect(new net.minecraft.world.effect.MobEffectInstance(Registrations.SCORCHED.get(), 40));
+		player.setXRot(2);
+		click(player, Tools.ARM, false);
+		helper.runAfterDelay(90, () -> {
+			// 그을림 피해(최대 4)를 빼고도 일반 던지기(8)보다 세게 맞아야 합니다
+			float lost = golem.getMaxHealth() - golem.getHealth();
+			helper.assertTrue(lost >= 14, "콤보 피해가 없습니다: " + lost);
+			helper.succeed();
+		});
+	}
 }

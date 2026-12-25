@@ -42,5 +42,12 @@
   "item.stoker.super_rods_small": "푸른 작은 살",
   "item.stoker.super_rods_large": "푸른 큰 살",
   "item.stoker.fireball": "화염구",
-  "item.stoker.blue_fireball": "푸른 화염구"
+  "item.stoker.blue_fireball": "푸른 화염구",
+  "stoker.skill.leap": "화염 도약",
+  "stoker.grabbed": "기계팔에 붙잡혔습니다!",
+  "stoker.turret_broken": "버너 포탑이 부서졌습니다",
+  "stoker.hud.catch_ready": "요격 준비",
+  "stoker.hud.catch_wait": "요격 %s초",
+  "stoker.config.catch_seconds": "자동 요격 재충전",
+  "stoker.config.turret_health": "버너 포탑 체력"
 }

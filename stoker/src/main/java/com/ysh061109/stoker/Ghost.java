@@ -24,7 +24,7 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = StokerMod.ID)
 public final class Ghost {
-	private static final String TAG = "stoker_ghost";
+	static final String TAG = "stoker_ghost";
 
 	private final Display.ItemDisplay entity;
 	private String item;

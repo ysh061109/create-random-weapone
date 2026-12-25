@@ -13,6 +13,7 @@ import com.ysh061109.stoker.net.Network;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,15 +21,21 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -65,6 +72,7 @@ public final class Skills {
 			case THROW -> grab(player, level);
 			case TURRET -> place(player, level);
 			case CAKE -> feed(player);
+			case LEAP -> start(new Leap(player, level));
 		};
 		if (!done)
 			return false;
@@ -119,9 +127,46 @@ public final class Skills {
 		ACTIVE.removeIf(run -> {
 			if (!run.done && run.step())
 				return false;
-			run.rig.remove();
+			run.end();
 			return true;
 		});
+	}
+
+	private static Turret turretOf(Entity hitbox) {
+		for (Turret turret : TURRETS.values())
+			if (!turret.done && turret.hitbox == hitbox)
+				return turret;
+		return null;
+	}
+
+	/** 포탑을 때립니다. 주인과 팀원의 주먹은 통하지 않습니다. */
+	@SubscribeEvent
+	public static void onPunch(AttackEntityEvent event) {
+		Turret turret = turretOf(event.getTarget());
+		if (turret == null)
+			return;
+		event.setCanceled(true);
+		Player attacker = event.getEntity();
+		if (!attacker.level().isClientSide && turret.enemy(attacker)) {
+			float strength = attacker.getAttackStrengthScale(0.5f);
+			turret.damage(attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * (0.2 + 0.8 * strength * strength));
+			attacker.resetAttackStrengthTicker();
+		}
+	}
+
+	/** 화살 같은 투사체로도 부술 수 있고, 내 편의 것은 그냥 지나갑니다. */
+	@SubscribeEvent
+	public static void onImpact(ProjectileImpactEvent event) {
+		if (!(event.getRayTraceResult() instanceof EntityHitResult hit))
+			return;
+		Turret turret = turretOf(hit.getEntity());
+		if (turret == null)
+			return;
+		event.setCanceled(true);
+		if (event.getProjectile().getOwner() instanceof LivingEntity shooter && turret.enemy(shooter)) {
+			turret.damage(Math.max(2, event.getProjectile().getDeltaMovement().length() * 2.5));
+			event.getProjectile().discard();
+		}
 	}
 
 	@SubscribeEvent
@@ -137,8 +182,8 @@ public final class Skills {
 
 	/** 돌고 있는 장치를 모두 치웁니다(서버 종료, 시험). */
 	public static void stopAll() {
-		ACTIVE.forEach(r -> r.rig.remove());
-		ADDED.forEach(r -> r.rig.remove());
+		ACTIVE.forEach(Run::end);
+		ADDED.forEach(Run::end);
 		ACTIVE.clear();
 		ADDED.clear();
 		TURRETS.clear();
@@ -159,6 +204,11 @@ public final class Skills {
 		}
 
 		abstract boolean step();
+
+		/** 끝날 때 치우기. */
+		void end() {
+			rig.remove();
+		}
 
 		/** 팀원(아군 공격이 꺼진 팀)과 갑옷 거치대, 관전자·크리에이티브는 맞지 않습니다. */
 		boolean enemy(LivingEntity e) {
@@ -389,7 +439,7 @@ public final class Skills {
 		private final Arm arm;
 		private Arm.Pose pose;
 		private Vec3 landing;
-		private boolean holding, thrown;
+		private boolean holding, thrown, ablaze;
 
 		static LivingEntity aimed(Player player, ServerLevel level) {
 			Vec3 eye = player.getEyePosition();
@@ -466,6 +516,11 @@ public final class Skills {
 					sound(body, holding ? SoundEvents.ANVIL_PLACE : SoundEvents.PISTON_CONTRACT, 0.8f, 1.6f);
 					if (!holding)
 						age = SWING + 2; // 놓쳤습니다
+					else {
+						ablaze = target.hasEffect(Registrations.SCORCHED.get()); // 그을린 적은 불덩이가 됩니다
+						if (target instanceof Player victim)
+							tell(victim, Component.translatable("stoker.grabbed"));
+					}
 				}
 			} else if (age <= LIFT) {
 				grip = 0;
@@ -493,6 +548,8 @@ public final class Skills {
 			pose = pose == null ? goal : pose.mix(goal, age <= GRAB ? 0.7 : 0.4);
 			arm.pose(centre, pose, scale, grip, age * 0.4, 2);
 
+			if ((holding || thrown) && ablaze)
+				Fx.burst(level, Registrations.FLAME.get(), body, 4, 0.35, 0.02);
 			if (holding && target.isAlive()) {
 				Vec3 pull = Arm.tip(centre, pose, S).subtract(body);
 				if (pull.length() > 1.4)
@@ -520,13 +577,21 @@ public final class Skills {
 			Fx.burst(level, Registrations.FLAME.get(), at.add(0, 0.3, 0), 24, 0.6, 0.1);
 			sound(at, SoundEvents.ANVIL_LAND, 1.2f, 0.7f);
 			sound(at, SoundEvents.GENERIC_EXPLODE, 0.9f, 1.2f);
-			double damage = StokerConfig.DAMAGE.get(Skill.THROW).get();
+			double damage = StokerConfig.DAMAGE.get(Skill.THROW).get() * (ablaze ? 1.5 : 1);
+			double radius = ablaze ? 4 : 2.5;
+			if (ablaze) {
+				Fx.burst(level, Registrations.FLAME.get(), at.add(0, 0.5, 0), 70, 0.4, 0.35);
+				Fx.burst(level, Registrations.SMOKE.get(), at.add(0, 0.8, 0), 20, 1.2, 0.1);
+				sound(at, SoundEvents.GENERIC_EXPLODE, 1.3f, 0.8f);
+			}
 			if (target.isAlive() && hurt(target, damage))
 				scorch(target);
 			Vec3 above = at.add(0, 0.8, 0);
-			for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(2.5, 1.5, 2.5), this::enemy)) {
+			for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius, 1.5, radius), this::enemy)) {
 				if (other == target || !visible(above, other))
 					continue;
+				if (ablaze)
+					scorch(other);
 				if (hurt(other, damage / 2))
 					push(other, other.position().subtract(at).normalize().scale(0.6).add(0, 0.35, 0));
 			}
@@ -541,6 +606,8 @@ public final class Skills {
 		private final Arm arm;
 		private final Burner burner;
 		private final int life = StokerConfig.TURRET_SECONDS.get() * 20;
+		private final Interaction hitbox;
+		private double health = StokerConfig.TURRET_HEALTH.get();
 		private Vec3 look;
 		private Arm.Pose pose;
 		private int reload = 20;
@@ -559,8 +626,41 @@ public final class Skills {
 			stand = rig.add(Parts.id("arm_stand"));
 			arm = new Arm(rig);
 			burner = new Burner(rig);
+			hitbox = hitbox(centre.add(0, -0.5 * S, 0));
 			sound(centre, SoundEvents.PISTON_EXTEND, 1.4f, 0.8f);
 			Fx.burst(level, Registrations.SPARK.get(), centre.add(0, -0.5 * S, 0), 14, 0.5, 0.15);
+		}
+
+		/** 맞을 수 있는 보이지 않는 몸통. 때리거나 쏘면 포탑이 깎입니다. */
+		private Interaction hitbox(Vec3 foot) {
+			Interaction box = new Interaction(EntityType.INTERACTION, level);
+			CompoundTag tag = box.saveWithoutId(new CompoundTag());
+			tag.putFloat("width", 1.5f);
+			tag.putFloat("height", 2.8f);
+			box.load(tag);
+			box.setPos(foot);
+			box.getPersistentData().putBoolean(Ghost.TAG, true);
+			level.addFreshEntity(box);
+			return box;
+		}
+
+		private void damage(double amount) {
+			health -= amount;
+			Fx.burst(level, Registrations.SPARK.get(), centre.add(0, 0.6, 0), 12, 0.4, 0.25);
+			sound(centre, SoundEvents.ANVIL_PLACE, 0.6f, 1.7f);
+			if (health > 0)
+				return;
+			done = true;
+			Fx.burst(level, Registrations.SMOKE.get(), centre.add(0, 0.6, 0), 24, 0.6, 0.08);
+			Fx.burst(level, Registrations.FLAME.get(), centre.add(0, 1.2, 0), 30, 0.3, 0.2);
+			sound(centre, SoundEvents.GENERIC_EXPLODE, 0.9f, 1.3f);
+			tell(owner, Component.translatable("stoker.turret_broken"));
+		}
+
+		@Override
+		void end() {
+			hitbox.discard();
+			super.end();
 		}
 
 		@Override
@@ -598,6 +698,49 @@ public final class Skills {
 				reload = seething ? 10 : 20;
 			}
 			return true;
+		}
+	}
+
+	/** 화염 도약: 버너를 뒤로 분사해 보는 쪽으로 튀어 나갑니다. 뛰어오른 자리에 불이 터지고, 낙하 피해는 없습니다. */
+	private static final class Leap extends Run {
+		private final Vec3 direction;
+
+		Leap(Player owner, ServerLevel level) {
+			super(owner, level);
+			boolean seething = Pack.seething(owner);
+			Vec3 look = owner.getLookAngle();
+			Vec3 flat = Vec3.directionFromRotation(0, owner.getYRot());
+			double speed = seething ? 1.9 : 1.5;
+			double forward = speed * Math.max(0.35, Math.sqrt(1 - Math.min(1, look.y * look.y)));
+			double up = Math.max(0.55, Math.min(1.25, look.y * speed + 0.45));
+			Vec3 velocity = flat.scale(forward).add(0, up, 0);
+			this.direction = velocity.normalize();
+			owner.setDeltaMovement(velocity);
+			owner.hurtMarked = true;
+			owner.fallDistance = 0;
+			Vec3 feet = owner.position().add(0, 0.3, 0);
+			explode(feet, feet.add(0, 0.5, 0), 2.8, StokerConfig.DAMAGE.get(Skill.LEAP).get(), seething);
+		}
+
+		@Override
+		boolean step() {
+			if (!owner.isAlive() || ++age > 100)
+				return false;
+			owner.fallDistance = 0;
+			if (age <= 10) { // 뒤로 뿜는 불줄기
+				Pack pack = Pack.of(owner);
+				if (pack != null)
+					pack.aim(direction.scale(-1), 3);
+				var particle = Pack.seething(owner) ? Registrations.BLUE.get() : Registrations.FLAME.get();
+				Vec3 tail = owner.position().add(0, 0.7, 0).subtract(direction.scale(0.6));
+				for (int i = 0; i < 5; i++)
+					Fx.drift(level, particle, tail, direction.scale(-0.35 - level.random.nextDouble() * 0.2)
+						.add(level.random.nextGaussian() * 0.05, level.random.nextGaussian() * 0.05, level.random.nextGaussian() * 0.05));
+				Fx.drift(level, Registrations.SMOKE.get(), tail, Vec3.ZERO);
+				if (age % 4 == 1)
+					sound(owner.position(), SoundEvents.BLAZE_SHOOT, 0.7f, 0.7f);
+			}
+			return age < 12 || !owner.onGround() && !owner.isInWater();
 		}
 	}
 }

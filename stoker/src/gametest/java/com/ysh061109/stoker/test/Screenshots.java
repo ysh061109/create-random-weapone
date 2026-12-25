@@ -207,6 +207,32 @@ public class Screenshots {
 		playerCamera();
 		hold(Tools.BURNER);
 		shot(20, "hud");
+		// 화염 도약
+		clearGolems();
+		server(80, player -> {});
+		look(0, -10);
+		camera(-9, 2.0, 6, 90, 6);
+		use(Skill.LEAP);
+		shot(5, "leap1");
+		shot(6, "leap2");
+		// 자동 요격: 화살을 낚아채 되던집니다
+		playerCamera();
+		server(50, player -> {});
+		golems(0, 10);
+		look(0, 0);
+		camera(-3.5, 1.0, 3.0, 62, 10);
+		server(20, player -> {
+			player.setInvulnerable(false);
+			var shooter = player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.IronGolem.class,
+				player.getBoundingBox().inflate(30)).get(0);
+			var arrow = new net.minecraft.world.entity.projectile.Arrow(player.serverLevel(), shooter);
+			arrow.setPos(player.getX(), player.getY() + 1.3, player.getZ() + 4);
+			arrow.shoot(0, 0.03, -1, 1.6f, 0);
+			player.serverLevel().addFreshEntity(arrow);
+		});
+		shot(3, "catch1");
+		shot(3, "catch2");
+		server(20, player -> player.setInvulnerable(true));
 		step(20, () -> Minecraft.getInstance().setScreen(com.ysh061109.stoker.client.YaclScreen.create(null)));
 		shot(20, "config");
 		step(5, () -> Minecraft.getInstance().setScreen(null));
