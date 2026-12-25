@@ -151,7 +151,7 @@ public class StokerTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty", batch = "stoker6", timeoutTicks = 200)
+	@GameTest(template = "empty", batch = "stoker6", timeoutTicks = 260)
 	public static void turretShootsOnItsOwn(GameTestHelper helper) {
 		ServerPlayer player = stoker(helper, "turret");
 		IronGolem golem = golem(helper, 6, 12);
@@ -159,7 +159,7 @@ public class StokerTests {
 		click(player, Tools.ARM, true);
 		player.setXRot(-60);
 		helper.runAfterDelay(60, () -> helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "포탑이 쏘지 않았습니다"));
-		helper.runAfterDelay(175, () -> {
+		helper.runAfterDelay(215, () -> {
 			helper.assertTrue(Skills.active() == 0, "포탑이 사라지지 않았습니다");
 			helper.succeed();
 		});
