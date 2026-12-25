@@ -305,7 +305,16 @@ public final class Mine {
 	private boolean hurt(LivingEntity target, double amount) {
 		target.invulnerableTime = 0;
 		var source = type == Skill.SAW ? level.damageSources().playerAttack(owner) : level.damageSources().explosion(null, owner);
-		if (amount <= 0 || !target.hurt(source, (float) amount))
+		if (amount <= 0)
+			return false;
+		// 폭발 피해는 플레이어에게만 난이도 배율이 붙으므로, 설정값 그대로 들어가게 미리 되돌립니다
+		if (target instanceof Player && source.scalesWithDifficulty())
+			amount = switch (level.getDifficulty()) {
+				case EASY -> Math.max(amount, 2 * (amount - 1));
+				case HARD -> amount / 1.5;
+				default -> amount;
+			};
+		if (!target.hurt(source, (float) amount))
 			return false;
 		if (owner instanceof ServerPlayer server && server.connection != null)
 			server.playNotifySound(SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.5f, 1.2f);
