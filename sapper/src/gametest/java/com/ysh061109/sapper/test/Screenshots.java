@@ -219,9 +219,9 @@ public class Screenshots {
 		golem(0, 13);
 		walk(0, 9.2, 24);
 		shot(6, "bind1");
-		shot(10, "bind2");
+		shot(5, "bind2");
 		use(Skill.BETTY);
-		shot(34, "bind_boom");
+		shot(37, "bind_boom");
 		clear();
 		// 여러 개 깔고 한 번에
 		server(30, player -> {});

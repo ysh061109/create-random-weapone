@@ -72,7 +72,8 @@ public final class Mine {
 			this.flight = 1;
 			this.arming = 10;
 		} else {
-			this.from = owner.getEyePosition().add(owner.getLookAngle().scale(0.6)).add(0, -0.3, 0);
+			this.from = owner.getEyePosition().add(owner.getLookAngle().scale(1.6))
+				.add(-facing.z * 0.45, -0.8, facing.x * 0.45);
 			this.to = aim(owner);
 			this.flight = (int) Math.max(5, to.distanceTo(from) * 0.8);
 			this.arming = 20;
@@ -89,7 +90,7 @@ public final class Mine {
 		if (type == Skill.SAW)
 			blade = rig.add(part("saw_blade"));
 		this.lamp = rig.add(part("lamp_off"));
-		place(at, 0, 1);
+		place(at, 0, bury ? 1 : 0.2, 1);
 		sound(from, SoundEvents.SNOWBALL_THROW, 0.8f, 0.6f);
 	}
 
@@ -186,7 +187,7 @@ public final class Mine {
 	}
 
 	/** 지뢰의 부품을 바닥 점 foot 위에 놓습니다. */
-	private void place(Vec3 foot, double spin, int ticks) {
+	private void place(Vec3 foot, double spin, double S, int ticks) {
 		Quaternionf q = yaw(spin);
 		Vec3 centre = foot.add(0, 0.5 * S, 0);
 		if (plate != null)
@@ -221,7 +222,7 @@ public final class Mine {
 		double t = Math.min(1, age / (double) flight);
 		double arc = flight <= 1 ? 0 : Math.min(2.5, to.distanceTo(from) * 0.16);
 		at = from.lerp(to, t).add(0, arc * 4 * t * (1 - t), 0);
-		place(at, t < 1 ? age * 0.8 : 0, 1);
+		place(at, t < 1 ? age * 0.8 : 0, Math.min(1, 0.2 + t * 1.6), 1);
 		if (t >= 1) {
 			state = State.ARMING;
 			age = 0;

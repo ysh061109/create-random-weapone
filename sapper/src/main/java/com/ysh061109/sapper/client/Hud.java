@@ -34,7 +34,7 @@ public final class Hud {
 		Skill held = Tools.skillFor(mc.player);
 		if (held == null)
 			return;
-		int x = width / 2 + 98, y = height - 22;
+		int x = Math.min(width / 2 + 98, width - Skill.values().length * 22 - 2), y = height - 22;
 		long passed = mc.level.getGameTime() - received;
 		for (Skill skill : Skill.values()) {
 			int i = skill.ordinal(), left = x + i * 22;
@@ -51,6 +51,6 @@ public final class Hud {
 		}
 		Component line = Component.translatable(held == Skill.DETONATE ? "sapper.hud.detonate" : "sapper.hud.throw",
 			Component.translatable(held.key()), placed, max);
-		g.drawString(mc.font, line, x, y - 20, 0xFFF2E6C9);
+		g.drawString(mc.font, line, Math.min(x, width - mc.font.width(line) - 2), y - 20, 0xFFF2E6C9);
 	}
 }
