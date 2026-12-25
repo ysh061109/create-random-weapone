@@ -30,15 +30,15 @@ public class FxParticle extends TextureSheetParticle {
 			}
 			case SMOKE -> {
 				lifetime = 18 + random.nextInt(12);
-				startSize = 0.14f;
-				endSize = 0.5f + random.nextFloat() * 0.3f;
+				startSize = 0.08f;
+				endSize = 0.24f + random.nextFloat() * 0.14f;
 				friction = 0.9f;
 				yd += 0.015;
 			}
 			default -> { // FLAME
 				lifetime = 9 + random.nextInt(6);
-				startSize = 0.14f + random.nextFloat() * 0.08f;
-				endSize = 0.34f + random.nextFloat() * 0.14f;
+				startSize = 0.05f + random.nextFloat() * 0.04f; // 눈앞에서 뿜어도 시야를 덮지 않게 작게 시작
+				endSize = 0.26f + random.nextFloat() * 0.12f;
 				friction = 0.92f;
 			}
 		}

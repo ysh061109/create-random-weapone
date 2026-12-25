@@ -24,9 +24,16 @@ public final class Arm {
 
 	private final Rig rig;
 	private final Ghost cog, base, lower, upper, claw, gripUpper, gripLower;
+	/** 등에 멘 팔은 큰 톱니바퀴를 숨깁니다(몸을 가려 둔해 보입니다). */
+	private final boolean showCog;
 
 	public Arm(Rig rig) {
+		this(rig, true);
+	}
+
+	public Arm(Rig rig, boolean showCog) {
 		this.rig = rig;
+		this.showCog = showCog;
 		cog = rig.add(Parts.id("arm_cog"));
 		base = rig.add(Parts.id("arm_base"));
 		lower = rig.add(Parts.id("arm_lower"));
@@ -84,7 +91,7 @@ public final class Arm {
 	 * @param spin 톱니바퀴가 돈 각도
 	 */
 	public void pose(Vec3 centre, Pose p, double scale, double grip, double spin, int ticks) {
-		rig.put(cog, centre, new Quaternionf().rotationY((float) spin), scale, ticks);
+		rig.put(cog, centre, new Quaternionf().rotationY((float) spin), showCog ? scale : 0.001, ticks);
 		Vec3 pivot = centre.add(0, 4 / 16.0 * scale, 0);
 		rig.joint(base, pivot, basis(p.yaw, 0), scale, ticks);
 		Vec3 shoulder = centre.add(0, SHOULDER * scale, 0);

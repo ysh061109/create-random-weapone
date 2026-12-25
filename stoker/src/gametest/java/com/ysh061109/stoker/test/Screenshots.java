@@ -125,12 +125,16 @@ public class Screenshots {
 			stand.xRotO = pitch;
 			stand.setOldPosAndRot();
 			mc.options.setCameraType(CameraType.FIRST_PERSON);
+			mc.options.hideGui = true; // 거치대 화면에는 손과 HUD를 그리지 않습니다
 			mc.setCameraEntity(stand);
 		});
 	}
 
 	private static void playerCamera() {
-		step(1, () -> Minecraft.getInstance().setCameraEntity(Minecraft.getInstance().player));
+		step(1, () -> {
+			Minecraft.getInstance().options.hideGui = false;
+			Minecraft.getInstance().setCameraEntity(Minecraft.getInstance().player);
+		});
 	}
 
 	private static void script() {
@@ -146,7 +150,7 @@ public class Screenshots {
 		// 등 장비: 뒤 옆, 앞에서
 		camera(-2.2, 0.4, -2.4, 42, 8);
 		shot(40, "pack_back");
-		camera(2.6, 0.2, 2.2, 130, 6);
+		camera(2.6, 0.2, 2.2, -130, 6);
 		shot(20, "pack_front");
 		// 화염구: 옆에서
 		golems(0, 9);

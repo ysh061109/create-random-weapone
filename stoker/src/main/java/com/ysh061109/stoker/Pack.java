@@ -21,7 +21,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  * 화부의 등 장비: 기계팔 둘. 오른팔은 블레이즈 버너를 들고(무기), 왼팔은 케이크를 먹입니다. 화부는 불에 타지 않습니다.
  */
 public final class Pack {
-	private static final double S = 0.75, B = 0.55;
+	private static final double S = 0.66, B = 0.46;
 	private static final Map<UUID, Pack> ALL = new HashMap<>();
 
 	private final Player owner;
@@ -39,8 +39,8 @@ public final class Pack {
 		this.owner = owner;
 		this.level = level;
 		this.rig = new Rig(level, owner);
-		right = new Arm(rig);
-		left = new Arm(rig);
+		right = new Arm(rig, false);
+		left = new Arm(rig, false);
 		burner = new Burner(rig);
 		cake = rig.add(Tools.CAKE);
 		// 남에게는 서버가 알아서 알려 주지만, 태우고 있는 본인에게는 직접 알려야 합니다
@@ -111,14 +111,15 @@ public final class Pack {
 		Vec3 rightBase = local(-0.36, 0.3, 1.0), leftBase = local(-0.36, -0.3, 1.0);
 		// 오른팔: 평소에는 어깨 위로 버너를 들고, 쏠 때는 앞으로 내밉니다
 		double sway = Math.sin(age * 0.1) * 0.04;
-		Vec3 hold = aimTicks > 0 ? local(0.75, 0.72, 1.12) : local(-0.3, 0.68, 1.78 + sway);
+		Vec3 hold = aimTicks > 0 ? local(0.42, 0.98, 1.12) : local(-0.34, 0.62, 1.74 + sway);
 		Arm.Pose target = Arm.reach(rightBase, hold, Math.PI / 2 * (aimTicks > 0 ? 0.2 : 0.85), S);
 		rightPose = rightPose == null ? target : rightPose.mix(target, aimTicks > 0 ? 0.65 : 0.3);
 		right.pose(rightBase, rightPose, S, 0, seething ? age * 0.5 : age * 0.12, 2);
 		Vec3 tip = Arm.tip(rightBase, rightPose, S);
 		burnerCentre = tip.add(0, 0.42 * B, 0);
 		burner.pose(burnerCentre, aimTicks > 0 ? aim : forward(), B, aimTicks > 0, seething, level.getGameTime(), 2);
-		burner.flicker(level, burnerCentre, B, seething);
+		if (aimTicks == 0) // 쏘는 동안에는 눈앞에 연기를 피우지 않습니다
+			burner.flicker(level, burnerCentre, B, seething);
 		if (aimTicks > 0)
 			aimTicks--;
 
