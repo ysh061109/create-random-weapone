@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -31,16 +32,16 @@ import net.minecraft.world.phys.Vec3;
 public final class Mine {
 	public enum State { FLYING, ARMING, ARMED, FIRING }
 
-	private static final double S = 1.0;
-
 	final ServerLevel level;
 	final Player owner;
 	public final Skill type;
 	private final Rig rig;
 	private final Vec3 from, to, facing;
 	private final int flight, arming;
-	private final Ghost plate, body, lamp;
-	private Ghost blade;
+	// 조립한 기계: 각 부품의 자리는 바닥 점 기준(+z가 앞)이고, 바닥 아래 부분은 땅에 묻혀 보이지 않습니다
+	private final List<Part> parts = new ArrayList<>();
+	private Part body, lamp, top;
+	private final List<Ghost> blades = new ArrayList<>(), poles = new ArrayList<>(), ammo = new ArrayList<>();
 	private Interaction hitbox;
 	private State state = State.FLYING;
 	private Vec3 at;
@@ -49,10 +50,53 @@ public final class Mine {
 
 	// 발동 뒤
 	private final List<Shard> shards = new ArrayList<>();
-	private final Map<LivingEntity, Ghost[]> bound = new HashMap<>();
+	private final Map<LivingEntity, Ghost[][]> bound = new HashMap<>();
 	private final Map<LivingEntity, Integer> cuts = new HashMap<>();
 	private LivingEntity prey;
 	private Vec3 saw;
+
+	private record Part(Ghost ghost, Vector3f offset, Quaternionf turn, float scale) {}
+
+	private Part add(String name, double x, double y, double z, double scale, Quaternionf turn) {
+		Part part = new Part(rig.add(part(name)), new Vector3f((float) x, (float) y, (float) z), turn, (float) scale);
+		parts.add(part);
+		return part;
+	}
+
+	private void build() {
+		float quarter = (float) Math.PI / 2;
+		Quaternionf up = new Quaternionf();
+		switch (type) {
+			case BETTY -> { // 땅에 묻은 기계식 피스톤이 맷돌을 쏘아 올립니다
+				body = add("piston", 0, -0.15, 0, 0.7, up);
+				top = add("millstone", 0, 0.42, 0, 0.45, up);
+				lamp = add("lamp_off", 0, 0.7, 0, 0.14, up);
+			}
+			case SAW -> { // 기계 톱: 날을 세운 채 묻혀 있습니다
+				body = add("saw", 0, -0.025, 0, 0.75, up);
+				top = add("blade", 0, -0.025, 0, 0.75, new Quaternionf().rotationX(-quarter));
+				lamp = add("lamp_off", 0.27, 0.26, 0.27, 0.13, up);
+			}
+			case SHRAPNEL -> { // 앞을 보는 케이스 선풍기에 톱니바퀴를 먹여 둡니다
+				body = add("fan", 0, 0.15, 0, 0.7, new Quaternionf().rotationX(quarter));
+				top = add("propeller", 0, 0.15, 0, 0.7, new Quaternionf().rotationY((float) Math.PI));
+				for (int side = -1; side <= 1; side += 2)
+					ammo.add(add("shard", side * 0.24, 0.08, 0.4, 0.3, new Quaternionf().rotationX(quarter)).ghost());
+				lamp = add("lamp_off", 0, 0.57, 0, 0.14, up);
+			}
+			default -> { // 밧줄 도르래
+				body = add("pulley", 0, 0.05, 0, 0.7, up);
+				top = add("coil", 0, 0.05, 0, 0.7, up);
+				lamp = add("lamp_off", 0, 0.47, 0, 0.14, up);
+			}
+		}
+	}
+
+	/** 부품 하나를 바닥 점 foot 기준 자리에 놓습니다. */
+	private void put(Part part, Vec3 foot, Quaternionf q, double lift, Quaternionf turn, double k, int ticks) {
+		Vector3f o = new Vector3f(part.offset()).mul((float) k).rotate(q);
+		rig.put(part.ghost(), foot.add(o.x, o.y + lift, o.z), new Quaternionf(q).mul(turn), part.scale() * k, ticks);
+	}
 
 	private static final class Shard {
 		Ghost ghost;
@@ -80,16 +124,7 @@ public final class Mine {
 		}
 		this.at = from;
 		this.rig = new Rig(level, owner.position().add(0, 1, 0));
-		this.plate = type == Skill.SHRAPNEL ? null : rig.add(part("plate"));
-		this.body = rig.add(part(switch (type) {
-			case BETTY -> "betty";
-			case SAW -> "saw_housing";
-			case SHRAPNEL -> "shrapnel";
-			default -> "bind";
-		}));
-		if (type == Skill.SAW)
-			blade = rig.add(part("saw_blade"));
-		this.lamp = rig.add(part("lamp_off"));
+		build();
 		place(at, 0, bury ? 1 : 0.2, 1);
 		sound(from, SoundEvents.SNOWBALL_THROW, 0.8f, 0.6f);
 	}
@@ -186,23 +221,17 @@ public final class Mine {
 		return new Quaternionf().rotationY((float) (Math.atan2(facing.x, facing.z) + extra));
 	}
 
-	/** 지뢰의 부품을 바닥 점 foot 위에 놓습니다. */
-	private void place(Vec3 foot, double spin, double S, int ticks) {
+	/** 조립한 기계를 통째로 바닥 점 foot 위에 놓습니다. */
+	private void place(Vec3 foot, double spin, double k, int ticks) {
 		Quaternionf q = yaw(spin);
-		Vec3 centre = foot.add(0, 0.5 * S, 0);
-		if (plate != null)
-			rig.put(plate, centre, q, S, ticks);
-		rig.put(body, centre, q, S, ticks);
-		if (blade != null)
-			rig.put(blade, foot.add(0, 4.4 / 16 * S, 0), q, S * 0.6, ticks);
-		double up = type == Skill.SHRAPNEL ? 3.0 / 16 : type == Skill.BIND ? -1.5 / 16 : 0;
-		rig.put(lamp, centre.add(0, up, 0), q, S, ticks);
+		for (Part part : parts)
+			put(part, foot, q, 0, part.turn(), k, ticks);
 	}
 
 	void tick() {
 		age++;
 		if (!owner.isAlive() || owner.level() != level || !level.isLoaded(BlockPos.containing(at))
-			|| !body.entity().isAlive() && state != State.FIRING) {
+			|| !body.ghost().entity().isAlive() && state != State.FIRING) {
 			done = true;
 			return;
 		}
@@ -232,7 +261,7 @@ public final class Mine {
 	}
 
 	private void arm() {
-		lamp.show(part(age % 6 < 3 ? "lamp_on" : "lamp_off"));
+		lamp.ghost().show(part(age % 6 < 3 ? "lamp_on" : "lamp_off"));
 		if (age < arming)
 			return;
 		state = State.ARMED;
@@ -241,7 +270,7 @@ public final class Mine {
 		hitbox = new Interaction(EntityType.INTERACTION, level);
 		CompoundTag tag = hitbox.saveWithoutId(new CompoundTag());
 		tag.putFloat("width", 0.9f);
-		tag.putFloat("height", type == Skill.SHRAPNEL ? 0.8f : 0.55f);
+		tag.putFloat("height", type == Skill.BETTY ? 0.75f : type == Skill.SHRAPNEL ? 0.65f : 0.5f);
 		hitbox.load(tag);
 		hitbox.setPos(at);
 		hitbox.getPersistentData().putBoolean(Ghost.TAG, true);
@@ -249,7 +278,7 @@ public final class Mine {
 	}
 
 	private void watch() {
-		lamp.show(part(age % 40 < 4 ? "lamp_on" : "lamp_off"));
+		lamp.ghost().show(part(age % 40 < 4 ? "lamp_on" : "lamp_off"));
 		if (age > SapperConfig.LIFE_SECONDS.get() * 20) {
 			done = true;
 			return;
@@ -289,12 +318,16 @@ public final class Mine {
 			hitbox.discard();
 			hitbox = null;
 		}
-		lamp.show(part("lamp_on"));
+		lamp.ghost().show(part("lamp_on"));
 		sound(at, SoundEvents.PISTON_EXTEND, 1.4f, 1.6f);
 		Fx.burst(level, Registrations.SPARK.get(), at.add(0, 0.3, 0), 10, 0.15, 0.2);
 		if (type == Skill.SAW) {
-			saw = at.add(0, 4.4 / 16, 0);
+			saw = at.add(0, 0.3, 0);
 			prey = victim();
+			// 세워 둔 날이 눕고 반쪽 둘이 모여 둥근 톱날이 되어 튀어나갑니다
+			top.ghost().remove();
+			for (int i = 0; i < 2; i++)
+				blades.add(rig.add(part("blade")));
 		}
 	}
 
@@ -367,19 +400,23 @@ public final class Mine {
 	}
 
 	private void hideBody() {
-		if (plate != null)
-			plate.remove();
-		body.remove();
-		lamp.remove();
+		parts.forEach(part -> part.ghost().remove());
+		poles.forEach(Ghost::remove);
 	}
 
-	/** 도약 지뢰: 0.4초 동안 튀어 올라 돌다가 허리 높이에서 터집니다. */
+	/** 도약 지뢰: 피스톤이 맷돌을 밀어 올려 허리 높이에서 터뜨립니다. */
 	private void betty() {
 		if (age <= 8) {
-			Vec3 up = at.add(0, 1.6 * Math.sin(age / 8.0 * Math.PI / 2), 0);
-			rig.put(body, up.add(0, 0.5 * S, 0), yaw(age * 0.9), S, 1);
-			rig.put(lamp, up.add(0, 0.5 * S, 0), yaw(age * 0.9), S, 1);
-			Fx.burst(level, Registrations.SPARK.get(), up, 3, 0.1, 0.05);
+			if (age == 1)
+				for (int i = 0; i < 2; i++)
+					poles.add(rig.add(part("pole")));
+			double rise = 1.6 * Math.sin(age / 8.0 * Math.PI / 2);
+			Quaternionf q = yaw(0);
+			put(top, at, q, rise, new Quaternionf().rotationY(age * 0.9f), 1, 1);
+			put(lamp, at, q, rise, lamp.turn(), 1, 1);
+			for (int i = 0; i < poles.size(); i++) // 늘어나는 연장 막대(땅속 부분은 가려집니다)
+				rig.put(poles.get(i), at.add(0, rise + 0.2 - 0.35 - i * 0.7, 0), q, 0.7, 1);
+			Fx.burst(level, Registrations.SPARK.get(), at.add(0, rise + 0.2, 0), 3, 0.1, 0.05);
 		}
 		if (age == 9) {
 			Vec3 centre = at.add(0, 1.9, 0);
@@ -405,6 +442,15 @@ public final class Mine {
 
 	/** 파편 지뢰: 바라보던 쪽으로 톱니를 부채꼴로 쏟아 냅니다. */
 	private void shrapnel() {
+		if (age < 12) {
+			Quaternionf q = yaw(0);
+			Vec3 foot = age < 3 ? at : at.subtract(facing.scale(0.2));
+			put(top, foot, q, 0, new Quaternionf(top.turn()).rotateZ(age * 1.4f), 1, 1);
+			if (age >= 3) {
+				put(body, foot, q, 0, body.turn(), 1, 2);
+				put(lamp, foot, q, 0, lamp.turn(), 1, 2);
+			}
+		}
 		if (age == 3) {
 			Vec3 muzzle = at.add(facing.scale(0.4)).add(0, 0.5, 0);
 			Fx.burst(level, Registrations.FLASH.get(), muzzle.add(facing), 24, 0.4, 0.2);
@@ -427,17 +473,15 @@ public final class Mine {
 					push(target, facing.scale(0.9).add(0, 0.25, 0));
 			}
 			chain(at.add(facing.scale(3)), 3, true);
-			// 반동으로 판이 뒤로 젖혀집니다
-			rig.put(body, at.subtract(facing.scale(0.35)).add(0, 0.5 * S, 0), yaw(0).rotateX(-0.6f), S, 2);
-			lamp.remove();
+			ammo.forEach(Ghost::remove);
 		}
 		if (age == 12)
-			body.remove();
+			hideBody();
 		if (age > 12 && shards.isEmpty())
 			done = true;
 	}
 
-	/** 속박 지뢰: 주변의 적을 사슬로 감아 세웁니다. */
+	/** 속박 지뢰: 도르래의 밧줄로 주변의 적을 감아 세웁니다. */
 	private void bind() {
 		int ticks = SapperConfig.BIND_SECONDS.get() * 20;
 		if (age == 2) {
@@ -451,7 +495,11 @@ public final class Mine {
 				target.hurtMarked = true;
 				if (target instanceof Player victim)
 					victim.displayClientMessage(Component.translatable("sapper.bound"), true);
-				bound.put(target, new Ghost[] {rig.add(part("chain_ring")), rig.add(part("chain_ring"))});
+				Ghost[][] rings = new Ghost[2][8];
+				for (Ghost[] ring : rings)
+					for (int i = 0; i < ring.length; i++)
+						ring[i] = rig.add(part("rope"));
+				bound.put(target, rings);
 				sound(target.position(), SoundEvents.CHAIN_PLACE, 1.6f, 0.6f);
 			}
 			sound(at, SoundEvents.CHAIN_BREAK, 1.4f, 0.7f);
@@ -460,19 +508,24 @@ public final class Mine {
 			bound.forEach((target, rings) -> {
 				double squeeze = Math.max(0, 1 - (age - 2) / 7.0);
 				double size = (target.getBbWidth() + 0.35) * (1.15 + squeeze * 2);
+				// 두 겹의 밧줄 고리: 밧줄 토막 여덟 개씩이 서로 반대로 돕니다
 				for (int i = 0; i < 2; i++) {
-					Vec3 where = target.position().add(0, target.getBbHeight() * (0.22 + i * 0.36), 0);
-					Quaternionf q = new Quaternionf().rotationY((i == 0 ? 1 : -1) * (age * 0.12f + (float) squeeze * 2))
-						.rotateX(i == 0 ? 0.16f : -0.16f);
-					if (target.isAlive())
-						rig.put(rings[i], where, q, size, 2);
-					else
-						rig.put(rings[i], where, q, 0.001, 1);
+					Vec3 centre = target.position().add(0, target.getBbHeight() * (0.22 + i * 0.36), 0);
+					Quaternionf tilt = new Quaternionf().rotationX(i == 0 ? 0.16f : -0.16f);
+					float turn = (i == 0 ? 1 : -1) * (age * 0.12f + (float) squeeze * 2);
+					double radius = size / 2;
+					for (int k = 0; k < rings[i].length; k++) {
+						float angle = turn + k * (float) Math.PI / 4;
+						Vector3f o = new Vector3f((float) (Math.cos(angle) * radius), 0, (float) (Math.sin(angle) * radius)).rotate(tilt);
+						Quaternionf along = new Quaternionf(tilt).mul(new Quaternionf().rotationTo(0, 1, 0,
+							(float) -Math.sin(angle), 0, (float) Math.cos(angle)));
+						rig.put(rings[i][k], centre.add(o.x, o.y, o.z), along, target.isAlive() ? radius * 0.85 : 0.001, 2);
+					}
 				}
 				if (age % 10 == 0 && target.isAlive())
 					sound(target.position(), SoundEvents.CHAIN_STEP, 0.7f, 0.8f);
 			});
-		rig.put(body, at.add(0, 0.5 * S, 0), yaw(Math.min(age, 12) * 0.6), S, 1);
+		put(top, at, yaw(0), 0, new Quaternionf().rotationZ(Math.min(age, 14) * 0.7f), 1, 1); // 감개가 돌며 밧줄을 풉니다
 		if (age > (bound.isEmpty() ? 16 : ticks + 2))
 			done = true;
 	}
@@ -491,7 +544,12 @@ public final class Mine {
 				saw = new Vec3(next.x, saw.y + (ground.y + 0.55 - saw.y) * 0.45, next.z);
 		} else if (age <= 4)
 			saw = saw.add(0, 0.14, 0);
-		rig.put(blade, saw, new Quaternionf().rotationY(age * 1.3f).rotateX((float) Math.sin(age * 0.7) * 0.08f), 1.35, 2);
+		for (int i = 0; i < blades.size(); i++) {
+			Quaternionf q = new Quaternionf().rotationY(age * 1.3f + i * (float) Math.PI).rotateX((float) Math.sin(age * 0.7) * 0.08f);
+			// 반쪽 날의 지름 쪽(z=11)이 톱날 한가운데에 오게
+			Vector3f o = new Vector3f(0, 0, -3f / 16 * 1.3f).rotate(q);
+			rig.put(blades.get(i), saw.add(o.x, o.y, o.z), q, 1.3, 2);
+		}
 		if (age % 2 == 0)
 			Fx.burst(level, Registrations.SPARK.get(), saw.add(0, -0.35, 0), 3, 0.2, 0.12);
 		if (age % 5 == 1)

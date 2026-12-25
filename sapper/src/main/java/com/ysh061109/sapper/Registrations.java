@@ -16,8 +16,8 @@ public final class Registrations {
 	private static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, SapperMod.ID);
 
 	/** 지뢰를 그리기 위한 아이템(얻거나 쓰는 아이템이 아닙니다). */
-	public static final String[] PARTS = {"plate", "betty", "saw_housing", "saw_blade", "shrapnel", "bind", "lamp_on", "lamp_off",
-		"chain_ring", "shard"};
+	public static final String[] PARTS = {"piston", "pole", "millstone", "saw", "blade", "fan", "propeller", "pulley", "coil",
+		"rope", "lamp_on", "lamp_off", "shard"};
 
 	static {
 		for (String name : PARTS)
