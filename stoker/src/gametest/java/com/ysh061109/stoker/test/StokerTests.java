@@ -102,7 +102,7 @@ public class StokerTests {
 		wearFor(helper, player, 30);
 		helper.runAfterDelay(2, () -> click(player, Tools.BURNER, false));
 		helper.runAfterDelay(30, () -> {
-			helper.assertTrue(golem.getHealth() <= golem.getMaxHealth() - 11, "화염구 세 발이 다 맞지 않았습니다: " + golem.getHealth());
+			helper.assertTrue(golem.getHealth() <= golem.getMaxHealth() - 17, "화염구 세 발이 다 맞지 않았습니다: " + golem.getHealth());
 			helper.assertTrue(golem.hasEffect(Registrations.SCORCHED.get()), "그을리지 않았습니다");
 			helper.assertTrue(!golem.isOnFire(), "바닐라 불이 붙었습니다");
 			helper.succeed();
@@ -216,34 +216,6 @@ public class StokerTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = "empty", batch = "stoker10", timeoutTicks = 100)
-	public static void leapLaunchesAndScorchesTheSpot(GameTestHelper helper) {
-		ServerPlayer player = stoker(helper, "leap");
-		IronGolem golem = golem(helper, 4, 2);
-		click(player, Tools.CAKE, true);
-		helper.assertTrue(player.getDeltaMovement().z > 1 && player.getDeltaMovement().y > 0.4, "튀어 나가지 않습니다: " + player.getDeltaMovement());
-		helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "뛰어오른 자리에 불이 터지지 않았습니다");
-		helper.assertTrue(!Pack.seething(player), "도약이 케이크를 먹였습니다");
-		helper.succeed();
-	}
-
-	@GameTest(template = "empty", batch = "stoker11", timeoutTicks = 100)
-	public static void armCatchesArrowsAndThrowsThemBack(GameTestHelper helper) {
-		ServerPlayer player = stoker(helper, "catch");
-		IronGolem golem = golem(helper, 3, 10);
-		Pack.update(player);
-		var arrow = new net.minecraft.world.entity.projectile.Arrow(helper.getLevel(), golem);
-		arrow.setPos(player.getX(), player.getY() + 1, player.getZ() + 1);
-		helper.getLevel().addFreshEntity(arrow);
-		var source = helper.getLevel().damageSources().arrow(arrow, golem);
-		helper.assertTrue(!net.minecraftforge.common.ForgeHooks.onPlayerAttack(player, source, 6), "화살을 막지 못했습니다");
-		helper.assertTrue(net.minecraftforge.common.ForgeHooks.onPlayerAttack(player, source, 6), "재충전 없이 또 막았습니다");
-		helper.runAfterDelay(1, () -> {
-			helper.assertTrue(arrow.getOwner() == player && arrow.getDeltaMovement().z > 1, "되던지지 않았습니다: " + arrow.getDeltaMovement());
-			helper.succeed();
-		});
-	}
-
 	@GameTest(template = "empty", batch = "stoker12", timeoutTicks = 100)
 	public static void turretCanBeBroken(GameTestHelper helper) {
 		ServerPlayer player = stoker(helper, "owner");
@@ -271,9 +243,9 @@ public class StokerTests {
 		player.setXRot(2);
 		click(player, Tools.ARM, false);
 		helper.runAfterDelay(90, () -> {
-			// 그을림 피해(최대 4)를 빼고도 일반 던지기(8)보다 세게 맞아야 합니다
+			// 그을림 피해(최대 4)를 빼고도 일반 던지기(14)보다 세게 맞아야 합니다
 			float lost = golem.getMaxHealth() - golem.getHealth();
-			helper.assertTrue(lost >= 14, "콤보 피해가 없습니다: " + lost);
+			helper.assertTrue(lost >= 28, "콤보 피해가 없습니다: " + lost);
 			helper.succeed();
 		});
 	}

@@ -1,9 +1,7 @@
 package com.ysh061109.stoker;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -12,14 +10,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
@@ -28,8 +23,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public final class Pack {
 	private static final double S = 0.66, B = 0.46;
 	private static final Map<UUID, Pack> ALL = new HashMap<>();
-	private static final List<Projectile> THROW_BACK = new ArrayList<>();
-	private static final String CAUGHT = "stoker_caught";
 
 	private final Player owner;
 	private final ServerLevel level;
@@ -40,9 +33,7 @@ public final class Pack {
 	private Arm.Pose rightPose, leftPose;
 	private Vec3 aim;
 	private int aimTicks, feed = -1, age;
-	private long seetheUntil, catchAt;
-	private Vec3 catchPoint;
-	private int catching;
+	private long seetheUntil;
 
 	private Pack(Player owner, ServerLevel level) {
 		this.owner = owner;
@@ -95,64 +86,6 @@ public final class Pack {
 		Fx.burst(level, Registrations.BLUE.get(), at, 40, 0.3, 0.12);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BLAZE_AMBIENT, SoundSource.PLAYERS, 1.2f, 0.7f);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.0f, 0.6f);
-	}
-
-	/**
-	 * 자동 요격: 날아온 것을 왼팔이 낚아챕니다. 준비가 안 됐으면 false. 화살은 쏜 사람에게 되던지고,
-	 * 삼지창은 (주인이 잃지 않게) 그 자리에 떨어뜨립니다.
-	 */
-	private boolean intercept(Projectile shot) {
-		long now = level.getGameTime();
-		int seconds = StokerConfig.CATCH_SECONDS.get();
-		if (seconds <= 0 || now < catchAt)
-			return false;
-		int ticks = seconds * 20 / (seething() ? 3 : 1);
-		catchAt = now + ticks;
-		if (owner instanceof net.minecraft.server.level.ServerPlayer server)
-			com.ysh061109.stoker.net.Network.timer(server, Skill.values().length + 1, ticks);
-		catchPoint = shot.position();
-		catching = 8;
-		Fx.burst(level, Registrations.SPARK.get(), catchPoint, 14, 0.1, 0.25);
-		level.playSound(null, catchPoint.x, catchPoint.y, catchPoint.z, SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.5f, 1.9f);
-		THROW_BACK.add(shot);
-		return true;
-	}
-
-	/** 막아 낸 것은 다음 틱에 되던집니다(맞은 순간의 속도는 게임이 덮어씁니다). */
-	@SubscribeEvent
-	public static void onServerTick(TickEvent.ServerTickEvent event) {
-		if (event.phase != TickEvent.Phase.END)
-			return;
-		for (Projectile shot : THROW_BACK) {
-			Pack pack = shot.getPersistentData().hasUUID(CAUGHT) ? ALL.get(shot.getPersistentData().getUUID(CAUGHT)) : null;
-			if (pack == null || !shot.isAlive())
-				continue;
-			var shooter = shot.getOwner();
-			if (shot instanceof ThrownTrident || shooter == null) {
-				shot.setDeltaMovement(0, -0.1, 0);
-			} else {
-				shot.setOwner(pack.owner);
-				Vec3 from = pack.owner.getEyePosition().add(shooter.getEyePosition().subtract(pack.owner.getEyePosition()).normalize());
-				shot.setPos(from);
-				shot.setDeltaMovement(shooter.getBoundingBox().getCenter().subtract(from).normalize().scale(2.2));
-			}
-			shot.hurtMarked = true;
-			shot.hasImpulse = true;
-		}
-		THROW_BACK.clear();
-	}
-
-	@SubscribeEvent(priority = EventPriority.LOW)
-	public static void onShot(LivingAttackEvent event) {
-		if (!(event.getEntity() instanceof Player player) || !event.getSource().is(DamageTypeTags.IS_PROJECTILE)
-			|| !(event.getSource().getDirectEntity() instanceof Projectile shot) || shot.getOwner() == player)
-			return;
-		Pack pack = of(player);
-		if (pack == null)
-			return;
-		shot.getPersistentData().putUUID(CAUGHT, player.getUUID());
-		if (pack.intercept(shot))
-			event.setCanceled(true);
 	}
 
 	private Vec3 forward() {
@@ -211,15 +144,8 @@ public final class Pack {
 			if (feed > 26)
 				feed = -1;
 		}
-		if (catching > 0) { // 요격이 먹이기보다 먼저입니다
-			catching--;
-			goal = catchPoint;
-			pitch = 0;
-			grip = catching > 5 ? 1 : 0;
-			holding = false;
-		}
 		Arm.Pose next = Arm.reach(leftBase, goal, pitch, S);
-		leftPose = leftPose == null ? next : leftPose.mix(next, catching > 0 ? 0.9 : 0.4);
+		leftPose = leftPose == null ? next : leftPose.mix(next, 0.4);
 		left.pose(leftBase, leftPose, S, grip, -age * 0.12, 2);
 		rig.put(cake, Arm.tip(leftBase, leftPose, S), new org.joml.Quaternionf().rotationY(age * 0.2f), holding ? 0.45 : 0.001, 2);
 	}

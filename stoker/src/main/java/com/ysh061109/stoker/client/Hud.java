@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
  * 핫바 오른쪽: 손에 든 것의 스킬(웅크리면 바뀜)과 대기시간, 초가열 남은 시간. 창이 아니라 조작을 막지 않습니다.
  */
 public final class Hud {
-	private static final long[] END = new long[Skill.values().length + 2];
+	private static final long[] END = new long[Skill.values().length + 1];
 
 	private Hud() {}
 
@@ -33,7 +33,7 @@ public final class Hud {
 		for (Skill skill : Skill.values()) {
 			if (!Tools.ready(mc.player, skill))
 				continue;
-			boolean selected = skill.sneak == mc.player.isShiftKeyDown();
+			boolean selected = skill == Skill.CAKE || skill.sneak == mc.player.isShiftKeyDown();
 			long left = END[skill.ordinal()] - now;
 			g.fill(x, y, x + 128, y + 18, selected ? 0xB0241410 : 0x70101014);
 			g.renderItem(Ghost.item(skill.held), x + 1, y + 1);
@@ -45,12 +45,6 @@ public final class Hud {
 			g.drawString(mc.font, state, x + 20, y + 10, left > 0 ? 0xFFFF6B5A : 0xFF7BE07B);
 			y -= 20;
 		}
-		// 요격: 왼팔이 다음 화살을 막을 수 있는지
-		long catching = END[Skill.values().length + 1] - now;
-		g.fill(x, y + 6, x + 128, y + 18, 0x90101014);
-		g.drawString(mc.font, catching > 0 ? Component.translatable("stoker.hud.catch_wait", (catching + 19) / 20)
-			: Component.translatable("stoker.hud.catch_ready"), x + 4, y + 8, catching > 0 ? 0xFF9A948A : 0xFF7BE07B);
-		y -= 14;
 		if (seethe > 0) {
 			int full = Math.max(1, StokerConfig.SEETHE_SECONDS.get() * 20);
 			g.fill(x, y + 6, x + 128, y + 18, 0xB0101828);

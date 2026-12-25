@@ -72,7 +72,6 @@ public final class Skills {
 			case THROW -> grab(player, level);
 			case TURRET -> place(player, level);
 			case CAKE -> feed(player);
-			case LEAP -> start(new Leap(player, level));
 		};
 		if (!done)
 			return false;
@@ -698,49 +697,6 @@ public final class Skills {
 				reload = seething ? 10 : 20;
 			}
 			return true;
-		}
-	}
-
-	/** 화염 도약: 버너를 뒤로 분사해 보는 쪽으로 튀어 나갑니다. 뛰어오른 자리에 불이 터지고, 낙하 피해는 없습니다. */
-	private static final class Leap extends Run {
-		private final Vec3 direction;
-
-		Leap(Player owner, ServerLevel level) {
-			super(owner, level);
-			boolean seething = Pack.seething(owner);
-			Vec3 look = owner.getLookAngle();
-			Vec3 flat = Vec3.directionFromRotation(0, owner.getYRot());
-			double speed = seething ? 1.9 : 1.5;
-			double forward = speed * Math.max(0.35, Math.sqrt(1 - Math.min(1, look.y * look.y)));
-			double up = Math.max(0.55, Math.min(1.25, look.y * speed + 0.45));
-			Vec3 velocity = flat.scale(forward).add(0, up, 0);
-			this.direction = velocity.normalize();
-			owner.setDeltaMovement(velocity);
-			owner.hurtMarked = true;
-			owner.fallDistance = 0;
-			Vec3 feet = owner.position().add(0, 0.3, 0);
-			explode(feet, feet.add(0, 0.5, 0), 2.8, StokerConfig.DAMAGE.get(Skill.LEAP).get(), seething);
-		}
-
-		@Override
-		boolean step() {
-			if (!owner.isAlive() || ++age > 100)
-				return false;
-			owner.fallDistance = 0;
-			if (age <= 10) { // 뒤로 뿜는 불줄기
-				Pack pack = Pack.of(owner);
-				if (pack != null)
-					pack.aim(direction.scale(-1), 3);
-				var particle = Pack.seething(owner) ? Registrations.BLUE.get() : Registrations.FLAME.get();
-				Vec3 tail = owner.position().add(0, 0.7, 0).subtract(direction.scale(0.6));
-				for (int i = 0; i < 5; i++)
-					Fx.drift(level, particle, tail, direction.scale(-0.35 - level.random.nextDouble() * 0.2)
-						.add(level.random.nextGaussian() * 0.05, level.random.nextGaussian() * 0.05, level.random.nextGaussian() * 0.05));
-				Fx.drift(level, Registrations.SMOKE.get(), tail, Vec3.ZERO);
-				if (age % 4 == 1)
-					sound(owner.position(), SoundEvents.BLAZE_SHOOT, 0.7f, 0.7f);
-			}
-			return age < 12 || !owner.onGround() && !owner.isInWater();
 		}
 	}
 }

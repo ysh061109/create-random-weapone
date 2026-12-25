@@ -12,7 +12,7 @@ public final class StokerConfig {
 	public static final Map<Skill, ForgeConfigSpec.IntValue> COOLDOWN = new EnumMap<>(Skill.class);
 	public static final Map<Skill, ForgeConfigSpec.IntValue> DAMAGE = new EnumMap<>(Skill.class);
 	public static final ForgeConfigSpec.IntValue BREATH_RANGE, THROW_RANGE, TURRET_SECONDS, TURRET_RANGE, SEETHE_SECONDS,
-		SCORCH_SECONDS, CATCH_SECONDS, TURRET_HEALTH;
+		SCORCH_SECONDS, TURRET_HEALTH;
 
 	static {
 		ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -31,8 +31,7 @@ public final class StokerConfig {
 		TURRET_RANGE = b.comment("버너 포탑 사거리(칸)").defineInRange("turretRange", 14, 5, 24);
 		SEETHE_SECONDS = b.comment("초가열 시간(초)").defineInRange("seetheSeconds", 10, 3, 30);
 		SCORCH_SECONDS = b.comment("그을림(지속 화상) 시간(초)").defineInRange("scorchSeconds", 3, 0, 10);
-		CATCH_SECONDS = b.comment("자동 요격 재충전(초), 0이면 끔. 초가열이면 1/3").defineInRange("catchSeconds", 6, 0, 30);
-		TURRET_HEALTH = b.comment("버너 포탑의 체력").defineInRange("turretHealth", 16, 1, 100);
+		TURRET_HEALTH = b.comment("버너 포탑의 체력").defineInRange("turretHealth", 40, 1, 200);
 		b.pop();
 		SPEC = b.build();
 	}

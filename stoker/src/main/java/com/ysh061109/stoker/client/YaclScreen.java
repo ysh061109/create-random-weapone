@@ -35,8 +35,7 @@ public final class YaclScreen {
 			.option(slider(text("turret_range"), StokerConfig.TURRET_RANGE, 14, 5, 24, "%s칸"))
 			.option(slider(text("turret_seconds"), StokerConfig.TURRET_SECONDS, 10, 3, 30, "%s초"))
 			.option(slider(text("seethe_seconds"), StokerConfig.SEETHE_SECONDS, 10, 3, 30, "%s초"))
-			.option(slider(text("catch_seconds"), StokerConfig.CATCH_SECONDS, 6, 0, 30, "%s초"))
-			.option(slider(text("turret_health"), StokerConfig.TURRET_HEALTH, 16, 1, 100, "%s"));
+			.option(slider(text("turret_health"), StokerConfig.TURRET_HEALTH, 40, 1, 200, "%s"));
 
 		return YetAnotherConfigLib.createBuilder()
 			.title(text("title"))
