@@ -41,7 +41,8 @@ public final class Mine {
 	// 조립한 기계: 각 부품의 자리는 바닥 점 기준(+z가 앞)이고, 바닥 아래 부분은 땅에 묻혀 보이지 않습니다
 	private final List<Part> parts = new ArrayList<>();
 	private Part body, lamp, top;
-	private final List<Ghost> blades = new ArrayList<>(), poles = new ArrayList<>(), ammo = new ArrayList<>();
+	private Ghost disc;
+	private final List<Ghost> poles = new ArrayList<>(), ammo = new ArrayList<>();
 	private Interaction hitbox;
 	private State state = State.FLYING;
 	private Vec3 at;
@@ -324,10 +325,9 @@ public final class Mine {
 		if (type == Skill.SAW) {
 			saw = at.add(0, 0.3, 0);
 			prey = victim();
-			// 세워 둔 날이 눕고 반쪽 둘이 모여 둥근 톱날이 되어 튀어나갑니다
+			// 세워 둔 반쪽 날 대신 둥근 톱날이 튀어나갑니다
 			top.ghost().remove();
-			for (int i = 0; i < 2; i++)
-				blades.add(rig.add(part("blade")));
+			disc = rig.add(part("disc"));
 		}
 	}
 
@@ -544,12 +544,7 @@ public final class Mine {
 				saw = new Vec3(next.x, saw.y + (ground.y + 0.55 - saw.y) * 0.45, next.z);
 		} else if (age <= 4)
 			saw = saw.add(0, 0.14, 0);
-		for (int i = 0; i < blades.size(); i++) {
-			Quaternionf q = new Quaternionf().rotationY(age * 1.3f + i * (float) Math.PI).rotateX((float) Math.sin(age * 0.7) * 0.08f);
-			// 반쪽 날의 지름 쪽(z=11)이 톱날 한가운데에 오게
-			Vector3f o = new Vector3f(0, 0, -3f / 16 * 1.3f).rotate(q);
-			rig.put(blades.get(i), saw.add(o.x, o.y, o.z), q, 1.3, 2);
-		}
+		rig.put(disc, saw, new Quaternionf().rotationY(age * 1.3f).rotateX((float) Math.sin(age * 0.7) * 0.08f), 1.3, 2);
 		if (age % 2 == 0)
 			Fx.burst(level, Registrations.SPARK.get(), saw.add(0, -0.35, 0), 3, 0.2, 0.12);
 		if (age % 5 == 1)

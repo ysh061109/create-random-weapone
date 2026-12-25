@@ -20,6 +20,12 @@ def mines():
         os.remove(os.path.join(folder, old))
     for name, parent in MODELS.items():
         json.dump({'parent': 'create:block/' + parent}, open(os.path.join(folder, name + '.json'), 'w'))
+    # 추격 톱날: Create의 반쪽 날 두 개를 한 모델로 묶어 둥근 원판으로(가운데가 모델 중심)
+    half = 'create:block/' + MODELS['blade']
+    json.dump({'loader': 'forge:composite', 'textures': {'particle': 'create:block/axis_top'}, 'children': {
+        'front': {'parent': half, 'transform': {'translation': [0, 0, -0.1875]}},
+        'back': {'parent': half, 'transform': {'origin': 'center', 'rotation': {'y': 180}, 'translation': [0, 0, 0.1875]}},
+    }}, open(os.path.join(folder, 'disc.json'), 'w'))
 
 
 N = 32

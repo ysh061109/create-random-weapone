@@ -1,0 +1,1 @@
+{"loader": "forge:composite", "textures": {"particle": "create:block/axis_top"}, "children": {"front": {"parent": "create:block/mechanical_saw/blade_vertical_active", "transform": {"translation": [0, 0, -0.1875]}}, "back": {"parent": "create:block/mechanical_saw/blade_vertical_active", "transform": {"origin": "center", "rotation": {"y": 180}, "translation": [0, 0, 0.1875]}}}}

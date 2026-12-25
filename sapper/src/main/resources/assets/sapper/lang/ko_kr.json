@@ -34,5 +34,6 @@
   "item.sapper.rope": "밧줄",
   "item.sapper.lamp_on": "켜진 램프",
   "item.sapper.lamp_off": "꺼진 램프",
-  "item.sapper.shard": "톱니 파편"
+  "item.sapper.shard": "톱니 파편",
+  "item.sapper.disc": "회전 톱날"
 }
